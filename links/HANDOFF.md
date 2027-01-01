@@ -50,3 +50,17 @@ Pull, `npm run links -- apply fms`, `npm test`, build, push, update the preview.
   - How long a click counts: the portal shows no cookie length. Its general GoAffPro terms (dated March 2019) say the product must go in the cart within 24 hours of the click, and the order must be placed within 89 days. FMS may use a different setting, so ask them to confirm.
   - Coupons: the portal lists `$10RCFZ` ($10 off) and `RCFLIGHTZONE` (10% off). Neither was tried at checkout. The site used to say `$10RCFZ` was 10% off. That is corrected to $10.
   - Failed products: none. The portal made a link for every address. Nobody opened the 70 store pages to confirm each product is still for sale.
+- Flywing (flywingrc.com), read in the portal on 2027-01-01:
+  - Portal: `https://flywing.goaffpro.com` (GoAffPro, the same system as FMS). The account opens normally and makes links, so it looks active. The portal shows no status label.
+  - Referral code: `RCFLIGHTZONE`. It is the code the site already uses.
+  - Generated links: 3 made and saved (Airwolf, Bell 412, BO-105). All end in `?ref=RCFLIGHTZONE`, with no `utm_` tags, unlike FMS.
+  - Check result: "Every link is exactly what the site already uses." Nothing to change for the 27 flywingrc.com products.
+  - Commission: 3% on every product. The portal lists no exceptions.
+  - How long a click counts: the portal shows no cookie length. Its general GoAffPro terms are the same March 2019 text as for FMS: in the cart within 24 hours, ordered within 89 days.
+  - Coupon: the portal lists `MICHAELJ` but does not say how much it takes off. The site says 10% off. That was not tried at checkout.
+  - The portal's own short link uses `flywingrc.shop`. The plain `flywingrc.shop` address forwards to `flywingrc.com`, so keep using `flywingrc.com`.
+- Flywing USA (flywingusa.com), 12 products: **it is not confirmed that these links earn anything.**
+  - It is a separate Shopify store from flywingrc.com. The Flywing portal names only flywingrc.com.
+  - The GoAffPro tracking script loads on the flywingrc.com home page. It was not found on the flywingusa.com home page, and no other affiliate tool was seen there. Tracking could still happen in a way the page does not show.
+  - The portal will make a flywingusa.com link, but it only adds the code to the address. That does not prove the store tracks it.
+  - The owner needs to ask Flywing whether `RCFLIGHTZONE` and `MICHAELJ` count on flywingusa.com. No portal for that store was found.
