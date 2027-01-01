@@ -2,7 +2,7 @@
 import Guide from '../../components/Guide.astro';
 import Tile from '../../components/Tile.astro';
 import { inDept } from '../../lib/catalog';
-const cars = inDept('cars').filter(p => p.stock !== false && p.show), set = ['crawler', 'truck', 'racer', 'drift'].map(t => cars.filter(p => p.type === t).sort((a, b) => a.level - b.level || +!!b.action - +!!a.action || a.show! - b.show!)[0]).filter(Boolean);
+const cars = inDept('cars').filter(p => p.stock !== false && p.show), set = ['crawler', 'truck', 'drift', 'racer', 'military'].map(t => cars.filter(p => p.type === t && p.level === 1).sort((a, b) => a.level - b.level || +!!b.action - +!!a.action || a.show! - b.show!)[0]).filter(Boolean).slice(0, 4);
 ---
 <Guide slug="first-rc-car">
   <h2>Start with the ground, not the truck</h2>
@@ -15,7 +15,7 @@ const cars = inDept('cars').filter(p => p.stock !== false && p.show), set = ['cr
     <tr><td>Clean pavement</td><td><a href="/cars/drift/">Drift cars</a></td><td>Low, quick, and easily upset by pebbles.</td></tr>
   </tbody></table></div>
   <h2>Small scale numbers mean big cars</h2>
-  <p>1:24 fits in your palm. 1:10 is roughly elbow to fingertips and is the most common size, so parts are easy to find. 1:8 and up is heavy, fast and expensive to feed. The length in inches is on every car page.</p>
+  <p>1:24 is small enough for a desk, 8 to 10 inches long. 1:10 is roughly elbow to fingertips and is the most common size, so parts are easy to find. 1:8 and up is heavy, fast and expensive to feed. The length in inches is on every car page.</p>
   <h2>Brushed or brushless</h2>
   <p>Brushed motors are cheaper, simple, and good at crawling slowly. Brushless motors are faster, run cooler and last longer. If this is for a child, look for a throttle limiter on the radio before you look at top speed.</p>
   <h2>Check the battery line</h2>

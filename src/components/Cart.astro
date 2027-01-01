@@ -36,7 +36,7 @@ import Icon from './Icon.astro';
     try { const r = await fetch('/api/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ lines }) }), d = await r.json(); if (!r.ok || !d.url) throw new Error(d.error); location.href = d.url; }
     catch (x) { err.textContent = (x as Error).message && !(x instanceof SyntaxError || x instanceof TypeError) ? (x as Error).message : 'Checkout did not open. Your cart is saved, so please try again in a minute.'; pay.disabled = false; pay.textContent = 'Check out'; }
   });
-  addEventListener('storage', e => { if (e.key === KEY && store) { lines = clean(read(), store); draw(); } }); addEventListener('pageshow', e => { if (e.persisted) { pay.disabled = false; pay.textContent = 'Check out'; } });
+  addEventListener('storage', e => { if (e.key === KEY && store) { lines = clean(read(), store); draw(); } }); addEventListener('pageshow', e => { if (e.persisted) { pay.disabled = false; pay.textContent = 'Check out'; if (store) { lines = clean(read(), store); draw(); } } });
   if (location.hash === '#cart') ready.then(() => box.showModal()).catch(() => {});
 </script>
 <style is:global>

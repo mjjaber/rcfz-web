@@ -4,12 +4,12 @@ import { READY } from '../../lib/catalog';
 const cols = ['Model', 'Receiver', 'Radio', 'Battery', 'Charger'], rows: [string, number[]][] = [['RTF', [1, 1, 1, 1, 1]], ['RS', [1, 1, 1, 0, 0]], ['BNF', [1, 1, 0, 0, 0]], ['PNP', [1, 0, 0, 0, 0]], ['ARF', [1, 0, 0, 0, 0]]];
 ---
 <Guide slug="whats-in-the-box">
-  <div class="scroll box"><table><caption class="sr">What each box type includes</caption><thead><tr><td></td>{cols.map(n => <th scope="col">{n}</th>)}</tr></thead><tbody>{rows.map(([c, h]) => <tr><th scope="row"><b>{c === 'RS' ? 'Ready Set' : c}</b><span>{READY[c].short}</span></th>{h.map(v => <td class:list={{ no: !v }}>{v ? 'In the box' : 'You add it'}</td>)}</tr>)}</tbody></table></div>
+  <div class="scroll box"><table><caption class="sr">What each box type includes</caption><thead><tr><td></td>{cols.map(n => <th scope="col">{n}</th>)}</tr></thead><tbody>{rows.map(([c, h]) => <tr><th scope="row"><b>{c === 'RS' ? 'Ready Set' : c}</b><span>{READY[c].short}</span></th>{h.map(v => <td class:list={{ no: !v }}>{v ? 'Included' : 'Add it'}</td>)}</tr>)}</tbody></table></div>
   <p>ARF also leaves the motor, speed control and servos to you. A drone sold as BNF needs goggles too.</p>
   <h2>Start from what you already own</h2>
   <p>If you own nothing, buy <strong>RTF</strong>. It costs more up front and less in total, and nothing in the box needs matching to anything else. FMS also sells a "Ready Set", which leaves the battery and charger to you.</p>
-  <p>If you own a radio already, look at <strong>BNF</strong>. The model has a receiver inside. If it speaks your radio's language, you pair the two and go. Most FPV drones here are sold this way.</p>
-  <p>If nothing matches your radio, buy <strong>PNP</strong>. Motor, speed control and servos are fitted. You add a receiver that speaks your radio's language.</p>
+  <p>If you own a radio already, look at <strong>BNF</strong>. The model has a receiver inside. If it speaks your radio's language, you pair the two and go.</p>
+  <p>If nothing matches your radio, buy <strong>PNP</strong>. Motor, speed control and servos are fitted. You add a receiver that speaks your radio's language. Most FPV drones here are sold this way at their lowest price, usually without a camera too, so read the version you pick.</p>
   <h2>A radio and a receiver must match</h2>
   <p>Each brand has its own protocol. Spektrum uses DSMX, RadioMaster's newer radios use ExpressLRS, and Flysky uses AFHDS. They do not understand each other. Check the protocol in the specs before you buy a radio for a bind-and-fly model.</p>
   <h2>How many channels?</h2>
@@ -17,4 +17,4 @@ const cols = ['Model', 'Receiver', 'Radio', 'Battery', 'Charger'], rows: [string
   <h2>Cars are simpler</h2>
   <p><strong>RTR</strong> means ready to run: built, painted, with a radio. It does not promise a battery. <strong>Kit</strong> means you build it, which is the fun part for some people and a shock for others.</p>
 </Guide>
-<style is:global>.prose .box { max-width: 900px; } .prose .box th b { display: block; font-size: 1.15rem; } .prose .box th span { font-weight: 500; color: var(--mute); } .prose .box td { white-space: nowrap; font-weight: 650; } .prose .box .no { color: var(--mute); font-weight: 450; }</style>
+<style is:global>.prose .box { max-width: 900px; } .prose .box th b { display: block; font-size: 1.15rem; } .prose .box th span { font-weight: 500; color: var(--mute); } .prose .box td { white-space: nowrap; font-weight: 650; } @media (max-width: 620px) { .prose .box th, .prose .box td { font-size: .875rem; padding-right: 8px; } .prose .box th b { font-size: 1rem; } } .prose .box .no { color: var(--mute); font-weight: 450; }</style>

@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { DEPTS, READY, buyLink, chargerFor, cuts, deals, get, near, packsFor, photo, picks, products, shot, tile } from '../src/lib/catalog';
+import { DEPTS, READY, billFor, buyLink, chargerFor, cuts, deals, get, near, needs, needsText, packsFor, photo, picks, products, shot, startOf, tile } from '../src/lib/catalog';
 import { sellers } from '../src/data/sellers';
 import { guides } from '../src/data/guides';
 import { merch } from '../src/data/merch';
@@ -11,6 +11,7 @@ describe('every listing', () => {
   it('has its own address', () => expect(new Set(products.map(p => p.slug)).size).toBe(products.length));
   it('sits on a shelf that exists', () => expect(bad(p => !DEPTS[p.dept]?.types[p.type])).toEqual([]));
   it('has every photo it promises', () => expect(products.flatMap(p => [tile(p), ...p.photos.map((_, i) => photo(p, i + 1)), ...(p.action && p.action > 1 ? [shot(p)] : []), ...p.versions.filter(v => typeof v.photo === 'string').map(v => photo(p, v.photo)), ...(cuts[p.slug] ? [`/cut/${p.slug}.webp`, `/cut/${p.slug}-s.webp`] : [])]).filter(u => !pub(u))).toEqual([]));
+  it('is cut out of its background for the fly-through', () => expect(bad(p => !cuts[p.slug])).toEqual([]));
   it('points versions at photos that exist', () => expect(bad(p => p.versions.some(v => typeof v.photo === 'number' && !p.photos[v.photo - 1]))).toEqual([]));
   it('shows the lowest price that is in stock', () => expect(bad(p => { const live = p.versions.filter(v => v.stock); return live.length > 0 && Math.min(...live.map(v => v.price)) !== p.price; })).toEqual([]));
   it('has a believable price, or says it has none', () => { expect(bad(p => p.price !== null && !(p.price > 2 && p.price < 6000))).toEqual([]); expect(bad(p => !!p.was && !!p.price && p.was <= p.price)).toEqual([]); expect(products.filter(p => p.price == null).length).toBeLessThan(20); });
@@ -30,7 +31,14 @@ describe('getting paid', () => {
 
 describe('advice', () => {
   it('has all 24 picks from the live site, in order', () => { expect(picks.length).toBe(24); expect(picks.map(p => p.pick!.order)).toEqual([...Array(24).keys()]); });
-  it('suggests packs with the right cell count and nothing twice as big', () => { for (const p of products) for (const k of packsFor(p)) { expect(k.label.startsWith(`${p.battery!.cells}S`)).toBe(true); expect(k.p.stock).not.toBe(false); } });
+  it('suggests packs with the right cell count and nothing twice as big', () => { for (const p of products) for (const k of packsFor(p)) { expect(k.label.startsWith(`${p.battery!.cells}S`)).toBe(true); expect(k.p.stock).not.toBe(false); if (p.dept !== 'cars' && p.dept !== 'boats') expect(k.p.ground).toBeFalsy(); } });
+  it('says what is missing from every box', () => { for (const p of products) if (p.dept !== 'gear') for (const v of [undefined, ...p.versions]) { const t = needsText(p, v); expect(t).toMatch(/^[A-Z].+\.$/); expect(t).not.toMatch(/\b(dC|uSB|aA|eSC|rTF)\b|undefined/); } });
+  it('follows the version you choose', () => {
+    const at = (s: string, label: string) => { const p = get(s), v = p.versions.find(x => x.label === label)!; expect(v, label).toBeTruthy(); return [needs(p, v), billFor(p, v)] as const; };
+    expect(at('geprc-elegant50-v2', 'DJI O4 Pro camera')[0]).not.toMatch(/camera/i); expect(at('geprc-elegant50-v2', 'No camera (WTFPV)')[0]).toMatch(/camera/i); expect(at('flywing-bell-412-470l', 'PairReady, 3 batteries')).toEqual(['Radio (no charger listed)', null]); expect(at('rochobby-mashigan-1-10', 'RTR kit, battery and charger')).toEqual(['4 AA batteries for the radio', null]); expect(at('fms-ranger-1220mm', 'Green, RTF')).toEqual(['', null]);
+  });
+  it('only adds up a total when it can name everything left out', () => { for (const p of products) for (const v of [undefined, ...p.versions]) { const b = billFor(p, v); if (!b) continue; expect(b.note).toMatch(/^With .+\. Not counted: .+\.$/); if (/motor|servo|covering/i.test(needs(p, v) ?? '')) expect(b.total).toBeNull(); if (b.total) expect(b.total).toBeGreaterThan((v?.show ?? p.show)!); } expect(billFor(get('h-king-b-17-flying-fortress-v2-1875mm'))!.kit[0].name).toMatch(/^2 x/); });
+  it('shows the version the channel flew', () => { for (const p of picks.filter(p => p.pick!.version)) expect(p.versions[startOf(p)].label).toBe(p.pick!.version); });
   it('suggests a charger only when one is missing', () => { for (const p of products) if (chargerFor(p)) expect(p.add).toMatch(/charger/i); });
   it('never offers a sold-out model as a stand-in', () => { for (const p of products) for (const q of near(p)) { expect(q.stock).not.toBe(false); expect(q.slug).not.toBe(p.slug); } });
   it('calls something a deal only when the store cut the price', () => { expect(deals.length).toBeGreaterThan(10); for (const p of deals) expect(p.was! > p.price!).toBe(true); });

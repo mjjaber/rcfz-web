@@ -12,7 +12,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 const FILE = new URL('../src/data/products.json', import.meta.url), SITE = new URL('../src/data/site.ts', import.meta.url);
 const UA = { 'user-agent': 'rc-price-check/1.0' }, wait = ms => new Promise(r => setTimeout(r, ms)), only = process.argv[2];
 const items = JSON.parse(await readFile(FILE, 'utf8')), round = n => Math.round(n * 100) / 100, norm = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, ''), missed = [];
-let changed = 0;
+let changed = 0, failed = 0;
 /** The store wants a human in a browser. Respect that: skip the store and keep its old prices. */
 class Blocked extends Error { constructor() { super('this store is checking for bots'); } }
 const blocked = new Set();
@@ -32,7 +32,7 @@ async function get(url, init = {}, tries = 3) {
 /** Stores that publish product data next to the page. */
 const shopifyJson = async url => {
   const u = new URL(url), j = (await (await get(`${u.origin}${u.pathname}.json`)).json()).product;
-  return j.variants.map(v => ({ ref: v.title, price: +v.price, was: +v.compare_at_price || 0, stock: v.available ?? null }));
+  return j.variants.map(v => ({ ref: v.title, price: +v.price, was: +v.compare_at_price || 0, stock: v.available ?? v.available_for_sale ?? null }));
 };
 
 /** Stores that ask shopping agents to use their catalog service instead of their pages. */
@@ -105,7 +105,7 @@ async function store(id, list) {
     const before = state(p);
     try { await readOne(id, p); } catch (e) {
       if (e instanceof Blocked) { blocked.add(id); missed.push(`${id}: ${e.message}. Its ${list.length} prices were left alone. Ask the store's affiliate team for a product feed.`); return; }
-      missed.push(`${p.slug} (${id}): ${e.message}`);
+      failed++; missed.push(`${p.slug} (${id}): ${e.message}`);
     }
     if (state(p) !== before) { changed++; console.log(`${p.slug}: $${p.price}${p.stock === false ? ', sold out' : ''}`); }
     await wait(700);
@@ -115,6 +115,8 @@ async function store(id, list) {
 const groups = Object.groupBy(items.filter(p => !only || p.seller === only || p.slug === only), p => p.seller);
 await Promise.all(Object.entries(groups).map(([id, list]) => store(id, list)));
 await writeFile(FILE, '[\n' + items.map(p => JSON.stringify(p)).join(',\n') + '\n]\n');
-if (!only && !blocked.size) await writeFile(SITE, (await readFile(SITE, 'utf8')).replace(/checked: '[^']+'/, `checked: '${new Date().toISOString().slice(0, 10)}'`));
-console.log(`\n${changed} changed, ${missed.length} could not be fully read.`);
+// The date on the product pages only moves when (nearly) everything was really read.
+const dated = !only && !blocked.size && failed <= items.length * 0.03;
+if (dated) await writeFile(SITE, (await readFile(SITE, 'utf8')).replace(/checked: '[^']+'/, `checked: '${new Date().toISOString().slice(0, 10)}'`));
+console.log(`\n${changed} changed, ${missed.length} could not be fully read.${only || dated ? '' : ' The "Price checked" date was left alone.'}`);
 if (missed.length) console.log(missed.join('\n'));

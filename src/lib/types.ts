@@ -1,11 +1,11 @@
 export type Dept = 'planes' | 'helicopters' | 'drones' | 'cars' | 'boats' | 'gear';
 /** One photo: width, height, and whether its background is plain white. */
 export type Photo = [number, number, boolean];
-export interface Version { label: string; price: number; was?: number; stock: boolean; ready?: string; photo?: number | string; url?: string; ref: string; cost?: number; top?: boolean }
+export interface Version { label: string; price: number; was?: number; stock: boolean; ready?: string; photo?: number | string; url?: string; ref: string; cost?: number; top?: boolean; /** What this version still needs, when the product's own line is wrong for it. */ add?: string }
 export interface Raw {
   slug: string; name: string; brand: string; dept: Dept; type: string; level: 1 | 2 | 3; ready: string | null; add: string | null; blurb: string; specs: [string, string][]; seller: string; url: string;
   price: number | null; was?: number; stock: boolean | null; size?: number; battery?: { cells: number; mah?: number }; versions?: Version[]; photos: Photo[]; flat: boolean; action?: number; wow?: number;
-  pick?: { note: string; page: string; order: number }; rating?: [number, number]; top?: boolean;
+  pick?: { note: string; page: string; order: number; /** The version the channel flew, when it is not the cheapest. */ version?: string }; /** A battery its maker rules out for aircraft. */ ground?: boolean; rating?: [number, number]; top?: boolean;
   /** For your own store only: what you pay, the brand's minimum advertised price, or a price you set by hand. */
   cost?: number; map?: number; fixedPrice?: number;
 }

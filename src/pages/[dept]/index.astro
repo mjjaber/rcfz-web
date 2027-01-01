@@ -4,5 +4,6 @@ import Shelf from '../../components/Shelf.astro';
 import { DEPTS, deptList, inDept, type Dept } from '../../lib/catalog';
 export const getStaticPaths = () => deptList.map(dept => ({ params: { dept } }));
 const dept = Astro.params.dept as Dept, d = DEPTS[dept], items = inDept(dept);
+const show: Partial<Record<Dept, string[]>> = { helicopters: ['jczk-schweizer-300c-pro', 'flywing-airwolf-470l', 'flywing-mh-60t-jayhawk-470l'], drones: ['geprc-vapor-d5', 'geprc-cinelog30-v3', 'geprc-darkstar22'], cars: ['fms-ford-bronco-fcx18-ii', 'fms-toyota-fj45-pickup', 'zd-racing-rx-12-rally-car-1-12'], gear: ['radiomaster-tx15-max-radio', 'walksnail-goggles-l-gm3-gimbal', 'turnigy-apex-4s-lipo-packs'] };
 ---
-<Base title={`RC ${d.title.toLowerCase()}`} description={`${items.length} RC ${d.title.toLowerCase()} with real photos and prices. ${d.intro}`}><Shelf items={items} title={d.title} intro={d.intro} dept={dept} /></Base>
+<Base title={`RC ${d.title.toLowerCase()}`} description={`${items.length} RC ${d.title.toLowerCase()} with real photos and prices. ${d.intro}`}><Shelf items={items} title={d.title} intro={d.intro} dept={dept} show={show[dept]} /></Base>

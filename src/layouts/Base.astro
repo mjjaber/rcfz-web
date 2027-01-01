@@ -28,6 +28,7 @@ const codes = Object.values(sellers).filter((s, i, a) => s.code && a.findIndex(x
   <meta name="theme-color" content="#ff7a00" /><link rel="icon" href="/icon-64.png" type="image/png" /><link rel="apple-touch-icon" href="/icon-180.png" />
   <link rel="preload" href={italic} as="font" type="font/woff2" crossorigin />
   {schema && <script is:inline type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />}
+  <noscript><style is:inline>.top{background:#fff!important}.burger,[data-find],.keep{display:none!important}@media(max-width:960px){.sheet[hidden]{display:block!important}.top{position:static!important;height:auto!important}}</style></noscript>
   <slot name="head" />
 </head>
 <body class:list={{ over }}>
@@ -57,6 +58,7 @@ const codes = Object.values(sellers).filter((s, i, a) => s.code && a.findIndex(x
     </div>
     <p class="wrap fine">© {new Date().getFullYear()} {site.name}. Product names and photos belong to their makers and stores.</p>
   </footer>
+  <p class="sr" role="status" data-copied></p>
   <Search />
   {hasStore && <Cart />}
   <script>
@@ -73,15 +75,15 @@ const codes = Object.values(sellers).filter((s, i, a) => s.code && a.findIndex(x
       if (a && !e.metaKey && !e.ctrlKey) { const im = a.querySelector<HTMLElement>('.a'); if (im) im.style.viewTransitionName = 'shot'; }
       if (!c) return; const s = c.querySelector<HTMLElement>('[data-say]')!, was = s.innerHTML; if (c.dataset.busy) return; c.dataset.busy = '1'; let ok = true;
       try { await navigator.clipboard.writeText(c.dataset.copy!); } catch { const r = document.createRange(); r.selectNodeContents(c.querySelector('b')!); const g = getSelection()!; g.removeAllRanges(); g.addRange(r); try { ok = document.execCommand('copy'); } catch { ok = false; } }
-      s.textContent = ok ? 'Copied' : 'Selected'; setTimeout(() => { s.innerHTML = was; delete c.dataset.busy; }, 1600);
+      s.textContent = ok ? 'Copied' : 'Selected'; document.querySelector('[data-copied]')!.textContent = ok ? `Code ${c.dataset.copy} copied` : 'Code selected. Copy it by hand.'; setTimeout(() => { document.querySelector('[data-copied]')!.textContent = ''; s.innerHTML = was; delete c.dataset.busy; }, 1600);
     });
-    addEventListener('pageshow', () => document.querySelectorAll<HTMLElement>('.tile .a').forEach(i => (i.style.viewTransitionName = '')));
+    addEventListener('pageshow', e => { if (e.persisted) { paint(); toggle(false); } document.querySelectorAll<HTMLElement>('.tile .a').forEach(i => (i.style.viewTransitionName = '')); });
   </script>
 </body>
 </html>
 <style>
   .skip { position: absolute; left: 12px; top: -60px; z-index: 99; background: #fff; padding: 12px 18px; } .skip:focus { top: 8px; }
-  .codes { background: var(--orange); font-size: .95rem; font-weight: 650; } .codes p { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 30px; padding-block: 5px; } .codes span { display: inline-flex; align-items: center; gap: 9px; }
+  .codes { background: var(--orange); font-size: .95rem; font-weight: 650; } .codes p { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 30px; padding-block: 4px; } .codes span { display: inline-flex; align-items: center; gap: 9px; }
   .top { position: sticky; top: 0; z-index: 40; height: var(--bar); transition: background .25s; } .top > .wrap { display: flex; align-items: center; gap: 22px; height: 100%; } .top.solid, .top.open, body:not(.over) .top { background: #fff; box-shadow: 0 1px 0 var(--line); }
   .brand { flex: none; align-self: flex-start; margin-top: -26px; position: relative; z-index: 2; transition: transform .35s var(--ease), margin .35s var(--ease); transform-origin: 0 0; } .brand img { width: 138px; height: auto; transition: width .35s var(--ease); } .stuck .brand { margin-top: 8px; } .stuck .brand img { width: 104px; } .brand:hover { transform: rotate(-2deg) scale(1.03); }
   nav { margin-left: auto; } nav ul { display: flex; gap: clamp(0px, .5vw, 8px); } nav a { display: block; padding: 11px clamp(8px, .8vw, 13px); border-radius: 10px; text-decoration: none; font-weight: 700; white-space: nowrap; } nav a:hover { background: rgba(255, 255, 255, .5); } .solid nav a:hover, body:not(.over) nav a:hover { background: var(--tint); } nav a[aria-current] { box-shadow: inset 0 -3px 0 var(--orange); border-radius: 0; }
@@ -89,5 +91,5 @@ const codes = Object.values(sellers).filter((s, i, a) => s.code && a.findIndex(x
   .sheet { background: #fff; padding: 26px var(--gut) 28px; border-bottom: 1px solid var(--line); max-height: calc(100dvh - var(--bar)); overflow: auto; } .sheet ul { columns: 2; } .sheet a { display: block; padding: 9px 0; font-size: 1.45rem; text-decoration: none; }
   footer { background: var(--deep); color: #fff; } .cols { display: grid; grid-template-columns: 2.300fr repeat(3, 1fr); gap: 40px; padding-block: 70px 44px; } .who img { width: 190px; } .who p { margin-top: 22px; max-width: 50ch; } .cols li a { display: inline-block; padding: 7px 0; text-decoration: none; font-weight: 600; } .cols li a:hover { text-decoration: underline; text-underline-offset: 4px; } .fine { padding-block: 0 40px; font-size: .95rem; }
   @media (max-width: 1240px) { nav .x { display: none; } .burger { display: grid; } } @media (max-width: 960px) { nav { display: none; } .tools { margin-left: auto; } .cols { grid-template-columns: repeat(3, auto); } .who { grid-column: 1 / -1; } }
-  @media (max-width: 620px) { .codes p { justify-content: flex-start; flex-wrap: nowrap; gap: 20px; overflow-x: auto; scrollbar-width: none; white-space: nowrap; font-size: .9rem; } .brand { margin-top: 6px; } .brand img, .stuck .brand img { width: 84px; } .stuck .brand { margin-top: 6px; } .cols { grid-template-columns: 1fr 1fr; } .cols > ul:last-child { grid-column: 1 / -1; columns: 2; } }
+  @media (max-width: 620px) { .codes p { justify-content: flex-start; flex-wrap: nowrap; gap: 20px; overflow-x: auto; scrollbar-width: none; white-space: nowrap; font-size: .9rem; } .brand { margin-top: 6px; } .brand img, .stuck .brand img { width: 84px; } .stuck .brand { margin-top: 6px; } .cols { grid-template-columns: 1fr 1fr; } .cols > ul:last-child { grid-column: 1 / -1; columns: 2; } } @media (max-width: 360px) { .sheet a { font-size: 1.2rem; } }
 </style>

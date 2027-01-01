@@ -6,4 +6,4 @@ import { sellers } from '../../data/sellers';
 export const getStaticPaths = () => Object.keys(sellers).filter(id => products.some(p => p.sellerId === id)).map(id => ({ params: { id } }));
 const id = Astro.params.id!, s = sellers[id], items = products.filter(p => p.sellerId === id || (id === 'flywing' && p.sellerId === 'flywingusa'));
 ---
-<Base title={`${s.name} RC models`} description={`${items.length} picks from ${s.name}. ${s.about}${s.code ? ` ${s.code.off} with code ${s.code.text}.` : ''}`}><Shelf items={items} title={s.name} intro={s.about + (s.code ? ` ${s.code.off} with code ${s.code.text}.` : '')} /></Base>
+<Base title={`${s.name} RC models`} description={`${items.length} listings from ${s.name}. ${s.about}${s.code ? ` ${s.code.off} with code ${s.code.text}.` : ''}`}><Shelf items={items} title={s.name} intro={s.about + (s.code ? ` ${s.code.off} with code ${s.code.text}.` : '')} /></Base>

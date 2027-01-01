@@ -2,14 +2,14 @@
 import Tile from './Tile.astro';
 import Icon from './Icon.astro';
 import Banner from './Banner.astro';
-import { DEPTS, LEVELS, READY, brandSlug, full, get, type Dept, type Product } from '../lib/catalog';
+import { DEPTS, LEVELS, READY, brandSlug, full, get, inDept, type Dept, type Product } from '../lib/catalog';
 interface Props { items: Product[]; title: string; intro?: string; dept?: Dept; current?: string; show?: string[] }
 const { items, title, intro, dept, current, show } = Astro.props;
 const tally = (f: (p: Product) => string | number | null) => { const m = new Map<string, number>(); items.forEach(p => { const v = f(p); if (v != null) m.set(String(v), (m.get(String(v)) ?? 0) + 1); }); return [...m]; };
 const brands = tally(p => p.brand).sort((a, b) => a[0].localeCompare(b[0])), levels = tally(p => (p.dept === 'gear' ? null : p.level)).sort(), ready = tally(p => p.ready).filter(([r]) => READY[r]), depts = tally(p => p.dept);
 // Photos first: picks, then things with a real action shot, then the rest. Shuffled by a fixed hash so one brand never fills the page.
 const hash = (s: string) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % 1000, rank = (p: Product) => (p.stock === false ? 9 : 0) + (p.pick ? 0 : p.action && (p.wow ?? 0) >= 4 ? 1 : p.action ? 2 : 3);
-const list = [...items].sort((a, b) => rank(a) - rank(b) || hash(a.slug) - hash(b.slug)), types = dept ? Object.entries(DEPTS[dept].types).filter(([t]) => items.some(p => p.type === t) || current) : [];
+const list = [...items].sort((a, b) => rank(a) - rank(b) || hash(a.slug) - hash(b.slug)), types = dept ? Object.entries(DEPTS[dept].types).filter(([t]) => inDept(dept).some(p => p.type === t)) : [];
 ---
 <Banner title={title} intro={intro} dept={dept} show={show ? show.map(get) : list.filter((p, i, a) => a.findIndex(q => q.name.slice(0, 7) === p.name.slice(0, 7)) === i)} />
 {types.length > 1 && <nav class="kinds" aria-label={`Types of ${title.toLowerCase()}`}><ul class="wrap"><li><a href={`/${dept}/`} aria-current={!current ? 'page' : undefined}>All</a></li>{types.map(([t, n]) => <li><a href={`/${dept}/${t}/`} aria-current={current === t ? 'page' : undefined}>{n}</a></li>)}</ul></nav>}
@@ -24,7 +24,7 @@ const list = [...items].sort((a, b) => rank(a) - rank(b) || hash(a.slug) - hash(
     <label><span>Sort</span><select name="sort"><option value="">Best photos first</option><option value="low">Price, low first</option><option value="high">Price, high first</option>{dept !== 'gear' && <option value="big">Biggest first</option>}<option value="off">Biggest markdown</option></select></label>
   </form>
   <p class="tally" role="status"><b class="num" data-n>{items.length}</b> <span data-w>{items.length === 1 ? 'item' : 'items'}</span><button class="link" type="button" data-clear hidden>Clear filters</button></p>
-  <ul class="grid">{list.map((p, i) => <li data-dept={p.dept} data-brand={brandSlug(p.brand)} data-level={p.level} data-ready={p.ready ?? ''} data-price={p.show ?? ''} data-size={p.size ?? 0} data-off={p.was && p.show ? (1 - p.show / p.was).toFixed(3) : 0} data-i={i} data-text={`${full(p)} ${p.typeName} ${DEPTS[p.dept].one} ${p.versions.map(v => v.label).join(' ')} ${p.specs.filter(s => /scale|cells|battery/i.test(s[0])).map(s => s[1]).join(' ')}`.toLowerCase()}><Tile p={p} h="h2" eager={i < 4} /></li>)}</ul>
+  <ul class="grid">{list.map((p, i) => <li data-dept={p.dept} data-brand={brandSlug(p.brand)} data-level={p.dept === 'gear' ? '' : p.level} data-ready={p.ready ?? ''} data-price={p.show ?? ''} data-size={p.size ?? 0} data-off={p.was && p.show ? (1 - p.show / p.was).toFixed(3) : 0} data-i={i} data-text={`${full(p)} ${p.typeName} ${DEPTS[p.dept].one} ${p.dept === 'gear' ? '' : LEVELS[p.level]} ${p.versions.map(v => v.label).join(' ')} ${p.specs.filter(s => /scale|cells|battery/i.test(s[0])).map(s => s[1]).join(' ')}`.toLowerCase()}><Tile p={p} h="h2" eager={i < 4} /></li>)}</ul>
   <div class="none" hidden><h2>Nothing matches</h2><p class="lede">Loosen one filter and try again.</p></div>
 </section>
 <script>
@@ -46,6 +46,6 @@ const list = [...items].sort((a, b) => rank(a) - rank(b) || hash(a.slug) - hash(
 <style>
   .kinds { border-block: 1px solid var(--line); background: #fff; } .kinds ul { display: flex; gap: 4px; overflow-x: auto; padding-block: 9px; scrollbar-width: none; } .kinds li { flex: none; } .kinds a { display: block; padding: 10px 15px; border-radius: 10px; font-weight: 700; text-decoration: none; white-space: nowrap; } .kinds a:hover { background: var(--tint); } .kinds a[aria-current] { background: var(--ink); color: #fff; }
   .shelf { padding-block: 22px clamp(80px, 9vw, 150px); } .bar { display: flex; flex-wrap: wrap; gap: 10px; } .bar label { position: relative; flex: 1 1 136px; display: flex; min-height: 60px; border: 2px solid var(--line); border-radius: 12px; } .bar label:focus-within { border-color: var(--ink); } .bar span:not(.sr) { position: absolute; top: 8px; left: 14px; pointer-events: none; font-size: 13px; color: var(--mute); line-height: 1.2; } .bar select, .bar input { width: 100%; min-width: 0; border: 0; background: none; outline: none; font-weight: 650; border-radius: 10px; min-height: 56px; } .bar select { padding: 20px 8px 3px 10px; cursor: pointer; } .bar input { padding: 0 12px 0 46px; } .bar .q { flex: 2 1 240px; align-items: center; } .bar .q :global(svg) { position: absolute; left: 15px; pointer-events: none; }
-  .tally { display: flex; align-items: center; gap: .35em; min-height: 44px; margin: 10px 2px 12px; } .tally button { margin-left: 8px; } .grid > li { content-visibility: auto; contain-intrinsic-size: auto 340px; } .none { padding: 60px 0; } .none p { margin-top: 12px; }
-  @media (max-width: 760px) { .bar label { flex-basis: calc(50% - 5px); } .bar .q { flex-basis: 100%; } } @media (max-width: 620px) { .grid > li { contain-intrinsic-size: auto 260px; } }
+  .tally { display: flex; align-items: center; gap: .35em; min-height: 44px; margin: 10px 2px 12px; } .tally button { margin-left: 8px; } .grid > li { content-visibility: auto; overflow-clip-margin: 60px; contain-intrinsic-block-size: auto 340px; } .none { padding: 60px 0; } .none p { margin-top: 12px; }
+  @media (max-width: 760px) { .bar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--gut)); padding-inline: var(--gut); scroll-padding-inline: var(--gut); } .bar label { flex: none; width: 148px; } .bar .q { flex: none; width: 56vw; } } @media (max-width: 620px) { .grid > li { contain-intrinsic-block-size: auto 260px; } }
 </style>

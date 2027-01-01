@@ -2,12 +2,13 @@
 import Guide from '../../components/Guide.astro';
 import Tile from '../../components/Tile.astro';
 import { inDept } from '../../lib/catalog';
-const starters = inDept('planes').filter(p => p.type === 'trainer' && p.level === 1 && p.stock !== false && p.show).sort((a, b) => +!!b.pick - +!!a.pick || +(b.ready === 'RTF' || b.ready === 'RS') - +(a.ready === 'RTF' || a.ready === 'RS') || a.show! - b.show!).slice(0, 4);
+// Only planes that do what the guide says: they level themselves and come with everything in the box.
+const starters = inDept('planes').flatMap(p => { const v = p.versions.find(v => v.stock && v.ready === 'RTF'); return v && p.level === 1 && p.specs.some(s => /stabili|gyro/i.test(s.join(' '))) && ['trainer', 'bush'].includes(p.type) ? [{ p, v }] : []; }).sort((a, b) => +!!b.p.pick - +!!a.p.pick || a.v.show - b.v.show).slice(0, 4);
 ---
 <Guide slug="first-plane">
   <h2>Buy a boring one first</h2>
   <p>The wing goes on top, the nose is soft foam, and it flies slowly enough for you to think. That is a trainer. A Mustang with a 1.5 m wing looks better on the shelf, and it will punish every mistake you are about to make.</p>
-  <p>Look for three things: a high wing, a stabilizer that levels the plane when you let go of the stick, and "ready to fly" on the box. With those, the plane, radio and sometimes the battery come as one package that already works together.</p>
+  <p>Look for three things: a high wing, a stabilizer that levels the plane when you let go of the stick, and "ready to fly" on the box. With those, the plane, radio, battery and charger come as one package that already works together.</p>
   <h2>What it really costs</h2>
   <p>The sticker price is not always the whole price. Some starter sets include everything. Others leave out the battery and charger. Every page here says what the box leaves out. Read <a href="/guides/whats-in-the-box/">what RTF, BNF and PNP mean</a> before you compare prices.</p>
   <h2>Crash on a computer</h2>
@@ -24,6 +25,6 @@ const starters = inDept('planes').filter(p => p.type === 'trainer' && p.level ==
     <li>Use small movements. Most crashes come from too much stick, not too little.</li>
     <li>Set a timer for about two thirds of the quoted flight time, then land while you still have power to try again.</li>
   </ul>
-  <section slot="after" class="wrap sect"><div class="top-line"><h2>Good first planes</h2><a class="more" href="/planes/?level=1">All beginner planes</a></div><ul class="grid">{starters.map(p => <li><Tile p={p} /></li>)}</ul></section>
+  <section slot="after" class="wrap sect"><div class="top-line"><h2>Good first planes</h2><a class="more" href="/planes/?level=1">All beginner planes</a></div><ul class="grid">{starters.map(({ p, v }) => <li><Tile p={p} v={v} /></li>)}</ul></section>
 </Guide>
 

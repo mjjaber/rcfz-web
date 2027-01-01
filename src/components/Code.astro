@@ -5,5 +5,5 @@ const { text, label } = Astro.props as { text: string; label: string };
 ---
 <button class="code" type="button" data-copy={text} aria-label={`Copy code ${text}, ${label}`}><b>{text}</b><span data-say><Icon n="copy" size={17} /></span></button>
 <style is:global>
-  .code { display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 4px 11px; border: 2px dashed currentColor; border-radius: 9px; background: none; font-weight: 800; line-height: 1; } .code:hover { background: rgba(255, 255, 255, .35); } .code span { display: inline-flex; font-weight: 700; }
+  .code { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 11px; border: 2px dashed currentColor; border-radius: 9px; background: none; font-weight: 800; line-height: 1; } .code:hover { background: rgba(255, 255, 255, .35); } .code span { display: inline-flex; font-weight: 700; }
 </style>

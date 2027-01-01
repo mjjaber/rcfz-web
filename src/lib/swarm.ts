@@ -13,10 +13,10 @@ const ease = (t: number) => 1 - Math.pow(1 - t, 4), clamp = (v: number, a = 0, b
 
 export async function swarm(box: HTMLElement) {
   const cv = box.querySelector('canvas')!, g = cv.getContext('2d')!, tip = box.querySelector<HTMLAnchorElement>('[data-tip]')!, btns = [...box.querySelectorAll<HTMLButtonElement>('[data-m]')], still = calm();
-  const sheet = new Image(); sheet.src = `${root}scene/all.webp`; const [list] = await Promise.all([catalog(), sheet.decode()]);
+  const sheet = new Image(); sheet.src = `${root}scene/all.webp?v=${box.dataset.swarm}`; const [list] = await Promise.all([catalog(), sheet.decode()]);
   let W = 0, H = 0, D = 1, mode: Mode = 'air', cx = 0, cy = 0, vx = 0, vy = 0, mx = 0, my = 0, px = -1, py = -1, rush = 0, on = false, last = 0, hot: It | null = null, pin = false, drag = false, moved = 0, spots: Spot[] = [], ticks: Tick[] = [], seed = 7;
-  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647), put = (o: It, z: number) => { o.x = (rnd() - 0.5) * 7.2; o.y = (rnd() - 0.5) * 4.6; o.z = z; };
-  let all = list.filter(p => p.c); if (innerWidth < 700) all = all.filter((p, k) => p.a || k % 3 === 0).slice(0, 150);
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647), put = (o: It, z: number) => { o.x = (rnd() - 0.5) * 8.8; o.y = (rnd() - 0.5) * 5.4; o.z = z; };
+  const all = list.filter(p => p.c);
   const its: It[] = all.map((p, k) => { const o: It = { p, w: p.c![0], h: p.c![1], i: p.c![2], x: 0, y: 0, z: 0, sx: 0, sy: 0, sw: 0, a: 0, f: [0, 0, 0, 0], t0: -1e9, wait: 0 }; put(o, NEAR + ((k + rnd()) / all.length) * (FAR - NEAR)); return o; });
   /** The part of a sheet cell the photo really covers, 0 to 1. */
   const fill = (o: It) => Math.min(188, (140 * o.w) / o.h) / CW;
@@ -37,12 +37,13 @@ export async function swarm(box: HTMLElement) {
     for (const q of groups) { q.forEach((o, k) => set(o, x + (Math.floor(k / r) + 0.5) * cw, y0 + (r - 1 - (k % r) + 0.5) * ch, cw * 0.96)); if (mode === 'kind') ticks.push({ x: x + 4, y: H - foot + 26, t: W / groups.length < 150 && q.length < r * 2 ? NAMES[q[0].p.d] : NAMES[q[0].p.d] }); else { for (const T of [25, 50, 100, 200, 300, 500, 1000, 2000]) { const n = q.findIndex(o => o.p.p! >= T); if (n > 0) tickAt(x + Math.floor(n / r) * cw, `$${T.toLocaleString('en-US')}`); } } x += Math.ceil(q.length / r) * cw + gap; }
   };
   const size = () => { const b = box.getBoundingClientRect(); W = b.width; H = b.height; D = Math.min(2, devicePixelRatio || 1); cv.width = W * D; cv.height = H * D; layout(); };
-  const air = (o: It): Spot => { const s = (W < 700 ? W * 0.9 : W * 0.5) / o.z, far = clamp((FAR - o.z) / 1.1), near = clamp((o.z - NEAR) / 0.3); return { x: W / 2 + (o.x - cx) * s, y: H / 2 + (o.y - cy) * s, w: (W < 700 ? 150 : Math.max(200, W * 0.19)) / o.z, a: far * near }; };
+  const air = (o: It): Spot => { const s = (W < 700 ? W * 0.9 : W * 0.5) / o.z, far = clamp((FAR - o.z) / 1.1), near = clamp((o.z - NEAR) / 0.3), y = H / 2 + (o.y - cy) * s, head = clamp((y - (W < 700 ? 170 : 110)) / 90); return { x: W / 2 + (o.x - cx) * s, y, w: (W < 700 ? 150 : Math.max(200, W * 0.19)) / o.z, a: far * near * head }; };
   const go = (m: Mode) => { mode = m; pin = false; hot = null; tip.hidden = true; btns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === m))); layout(); const now = performance.now(); its.forEach((o, k) => { o.f = [o.sx, o.sy, o.sw, o.a]; o.t0 = now; o.wait = still ? 0 : ((k * 97) % its.length) / its.length * 420; }); if (!on) draw(now); };
   const sharp = (o: It, w: number) => { if (w * D < 260 || (o.big && !o.big.complete)) return o.big?.complete && o.big.naturalWidth && w * D > 200 ? o.big : null; if (!o.big) { o.big = new Image(); o.big.src = `${root}cut/${o.p.s}-s.webp`; } return o.big.complete && o.big.naturalWidth ? o.big : null; };
   const paint = (o: It, grow = 1) => { const w = o.sw * grow, h = (w * CH) / CW; if (o.a < 0.02 || o.sx + w < 0 || o.sx - w > W || o.sy + h < 0 || o.sy - h > H) return; g.globalAlpha = o.a; const b = sharp(o, w); if (b) { const bw = w * fill(o), bh = (bw * o.h) / o.w; g.drawImage(b, o.sx - bw / 2, o.sy - bh / 2, bw, bh); } else g.drawImage(sheet, (o.i % COLS) * CW, Math.floor(o.i / COLS) * CH, CW, CH, o.sx - w / 2, o.sy - h / 2, w, h); };
   const over = (x: number, y: number) => { let best: It | null = null; for (const o of its) { if (o.a < 0.4) continue; const w = o.sw * fill(o) * 0.5, h = (w * o.h) / o.w, k = mode === 'air' ? 0.86 : 1.1; if (Math.abs(x - o.sx) < w * k && Math.abs(y - o.sy) < h * k && (!best || o.sw > best.sw)) best = o; } return best; };
   const label = () => {
+    tip.style.pointerEvents = pin ? 'auto' : '';
     if (!hot) { tip.hidden = true; return; } if (tip.dataset.s !== hot.p.s) { tip.dataset.s = hot.p.s; tip.href = `${root}p/${hot.p.s}/`; tip.querySelector('b')!.textContent = `${hot.p.b} ${hot.p.n}`; tip.querySelector('span')!.textContent = hot.p.p == null ? 'Price at store' : (hot.p.f ? 'From ' : '') + money(hot.p.p); } tip.hidden = false;
     const h = (hot.sw * fill(hot) * hot.h) / hot.w, k = mode === 'air' ? 1 : Math.max(1, Math.min(4, 170 / hot.sw)), tw = tip.offsetWidth, th = tip.offsetHeight, below = hot.sy + (h * k) / 2 + 12; tip.style.transform = `translate(${clamp(hot.sx - tw / 2, 12, W - tw - 12).toFixed(1)}px, ${clamp(below + th > H - 10 ? hot.sy - (h * k) / 2 - th - 12 : below, 10, H - th - 10).toFixed(1)}px)`;
   };
@@ -58,7 +59,7 @@ export async function swarm(box: HTMLElement) {
   const at = (e: PointerEvent) => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
   cv.addEventListener('pointerdown', e => { [mx, my] = at(e); drag = mode === 'air'; moved = 0; if (e.pointerType === 'mouse') cv.setPointerCapture(e.pointerId); });
   cv.addEventListener('pointermove', e => { const [x, y] = at(e); if (e.pointerType === 'mouse' || drag) { px = e.pointerType === 'mouse' ? x : -1; py = y; } if (drag && e.buttons) { const dx = x - mx, dy = y - my, s = W * 0.28; moved += Math.abs(dx) + Math.abs(dy); cx -= dx / s; if (e.pointerType === 'mouse') cy -= dy / s; vx = (-dx / s) * 30; vy = e.pointerType === 'mouse' ? (-dy / s) * 30 : 0; if (moved > 6) { pin = false; } } else if (!e.buttons) drag = false; else moved += Math.abs(x - mx) + Math.abs(y - my); mx = x; my = y; if (!on) draw(performance.now()); });
-  cv.addEventListener('pointerup', e => { drag = false; const [x, y] = at(e); if (moved > 8) return; const o = over(x, y); if (e.pointerType === 'mouse') { if (o) location.href = `${root}p/${o.p.s}/`; } else { hot = o; pin = !!o; if (!on) draw(performance.now()); } });
+  cv.addEventListener('pointerup', e => { drag = false; if (e.button > 0) return; const [x, y] = at(e); if (moved > 8) return; const o = over(x, y); if (e.pointerType === 'mouse') { if (o && (e.ctrlKey || e.metaKey || e.shiftKey)) open(`${root}p/${o.p.s}/`, '_blank', 'noopener'); else if (o) location.href = `${root}p/${o.p.s}/`; } else { hot = o; pin = !!o; if (!on) draw(performance.now()); } });
   cv.addEventListener('pointercancel', () => (drag = false)); cv.addEventListener('pointerleave', () => { px = -1; if (!on) draw(performance.now()); });
   btns.forEach(b => b.addEventListener('click', () => go(b.dataset.m as Mode)));
   let sy = scrollY; addEventListener('scroll', () => { if (on && mode === 'air') rush = clamp(rush + (scrollY - sy) * 0.004, -2.4, 2.4); sy = scrollY; }, { passive: true });

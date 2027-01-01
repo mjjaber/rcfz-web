@@ -1,6 +1,6 @@
 ---
 import Icon from './Icon.astro';
-import type { Product } from '../lib/catalog';
-const { p, cls = '' } = Astro.props as { p: Product; cls?: string }, i = p.versions.findIndex(v => v.stock && v.show === p.show);
+import { startOf, type Product } from '../lib/catalog';
+const { p, cls = '' } = Astro.props as { p: Product; cls?: string }, i = startOf(p);
 ---
-{p.mode === 'store' ? <button class:list={['btn', cls]} type="button" data-buy data-add={i < 0 ? p.slug : `${p.slug}~${i}`}>Add to cart</button> : <a class:list={['btn', cls]} data-buy href={p.versions[i]?.buy ?? p.buy} target="_blank" rel="sponsored nofollow noopener">{p.stock === false ? 'Check stock' : 'Buy'} at {p.seller.name}<Icon n="out" /></a>}
+{p.mode === 'store' ? <button class:list={['btn', cls]} type="button" data-buy disabled={p.stock === false} data-add={i < 0 ? p.slug : `${p.slug}~${i}`}>Add to cart</button> : <a class:list={['btn', cls]} data-buy href={p.versions[i]?.buy ?? p.buy} target="_blank" rel="sponsored nofollow noopener">{p.stock === false ? 'Check stock' : 'Buy'} at {p.seller.name}<Icon n="out" /></a>}
