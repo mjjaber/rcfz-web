@@ -1,0 +1,26 @@
+---
+import Guide from '../../components/Guide.astro';
+import Tile from '../../components/Tile.astro';
+import { billFor, checked, full, get, inDept, money, readyCost, type Dept } from '../../lib/catalog';
+const cheap = (d: Dept) => inDept(d).filter(p => p.level === 1 && p.stock !== false && readyCost(p) != null).sort((a, b) => readyCost(a)! - readyCost(b)!)[0];
+const rows = ([['planes', 'Plane'], ['helicopters', 'Helicopter'], ['drones', 'Drone'], ['cars', 'Car or truck'], ['boats', 'Boat']] as [Dept, string][]).map(([d, t]) => ({ d, t, p: cheap(d) })).filter(r => r.p);
+// One real plane, taken apart. If it ever sells out of parts, the section leaves itself out.
+const ex = get('fms-red-tail-p-51d-v8-1450mm'), bill = billFor(ex), keep = bill?.kit.filter(k => k.role === 'radio' || k.role === 'cells' || k.role === 'charger').reduce((n, k) => n + k.price, 0) ?? 0;
+const next = inDept('planes').filter(p => p.level === 1 && readyCost(p) != null && p.stock !== false).sort((a, b) => readyCost(a)! - readyCost(b)!).slice(0, 4);
+---
+<Guide slug="what-it-costs">
+  <h2>The sticker price is rarely the whole price</h2>
+  <p>Some models come with everything. Many come without a radio, a receiver, a battery or a charger, and the store page mentions it once, low down. So every page here adds up what is missing, and every shelf can be sorted by what it really costs to get going.</p>
+  <h2>The cheapest honest way in</h2>
+  <p>These are beginner models we list, with everything they need counted. Prices were read from the stores on {checked}.</p>
+  <div class="scroll"><table><thead><tr><th>Kind</th><th>Model</th><th>To get going</th></tr></thead><tbody>{rows.map(r => <tr><td>{r.t}</td><td><a href={`/p/${r.p.slug}/`}>{full(r.p)}</a></td><td>{money(Math.round(readyCost(r.p)! * 100) / 100)}</td></tr>)}</tbody></table></div>
+  <p>The cheapest planes and helicopters are small and need calm air. That is fine for finding out whether you enjoy it.</p>
+  {bill?.total && <><h2>One real plane, taken apart</h2>
+    <p>The <a href={`/p/${ex.slug}/`}>{full(ex)}</a> is {money(ex.show!)}. Here is what it takes to fly it if you own nothing yet.</p>
+    <div class="scroll"><table><thead><tr><th>Part</th><th>Why</th><th>Price</th></tr></thead><tbody><tr><td>The plane</td><td>Motor, speed control and servos are already in it</td><td>{money(ex.show!)}</td></tr>{bill.kit.map(k => <tr><td><a href={`/p/${k.p.slug}/`}>{k.name}</a></td><td>{k.why}</td><td>{money(k.price)}</td></tr>)}<tr><td><b>Together</b></td><td>{bill.note}</td><td><b>{money(bill.total)}</b></td></tr></tbody></table></div>
+    <h2>The second one is cheaper</h2>
+    <p>The radio, its cells and the charger work with the next model too. That is {money(Math.round(keep * 100) / 100)} you do not spend again. Untick what you own on any product page and the total follows you around the shop.</p></>}
+  <h2>Leave a little for the first crash</h2>
+  <p>Keep some money back for a spare propeller and a second battery. They are the two things that turn a five-minute afternoon into a proper one.</p>
+  <section slot="after" class="wrap sect"><div class="top-line"><h2>Planes with the smallest full bill</h2><a class="more" href="/planes/for-beginners/">Planes for beginners</a></div><ul class="grid">{next.map(p => <li><Tile p={p} /></li>)}</ul></section>
+</Guide>

@@ -70,6 +70,13 @@ export const families: (Family & { all: Product[]; from: number | null })[] = ra
 /** Keeps model codes such as P-51D on one line. */
 export const solid = (t: string) => t.replace(/\b([A-Z]{1,3}|F\/A)-(?=\d)/g, '$1-\u2060');
 export const familyOf = (p: Product) => families.find(f => f.all.includes(p));
+const weight = (l: Product[]) => l.reduce((n, p) => n + (p.dept === 'gear' ? 0.3 : 1), 0);
+/** Brands with four or more listings get a page of their own. Machines count for more than spare packs and antennas. */
+export const brandPages: { id: string; name: string; items: Product[]; main: Dept; kinds: string; from: number | null }[] = [...new Set(products.map(p => p.brand))].map(name => {
+  const items = products.filter(p => p.brand === name), by = deptList.map(d => [d, items.filter(p => p.dept === d).length] as const).filter(x => x[1]).sort((a, b) => b[1] - a[1]), prices = items.filter(p => p.stock !== false && p.show != null).map(p => p.show!);
+  const say = ([d, n]: readonly [Dept, number]) => d === 'gear' ? `${n} ${n === 1 ? 'piece of gear' : 'pieces of gear'}` : `${n} ${n === 1 ? { planes: 'plane', helicopters: 'helicopter', drones: 'drone', cars: 'car or truck', boats: 'boat', engines: 'engine' }[d] : d === 'cars' ? 'cars and trucks' : d}`, parts = by.map(say);
+  return { id: brandSlug(name), name, items, main: by[0][0], kinds: parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}` : parts[0], from: prices.length ? Math.min(...prices) : null };
+}).filter(b => b.items.length > 3).sort((a, b) => weight(b.items) - weight(a.items) || a.name.localeCompare(b.name));
 /** Shelves cut by budget or skill, where a department has enough to fill one. */
 export const cutsOf = (d: Dept): { id: string; title: string; intro: string; items: Product[] }[] => {
   const all = inDept(d).filter(p => p.stock !== false), name = DEPTS[d].title;

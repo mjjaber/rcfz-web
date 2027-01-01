@@ -1,0 +1,27 @@
+---
+import Guide from '../../components/Guide.astro';
+import Tile from '../../components/Tile.astro';
+import { inDept, money } from '../../lib/catalog';
+const all = inDept('engines').filter(p => p.stock !== false && p.show), of = (t: string) => all.filter(p => p.type === t).sort((a, b) => a.show! - b.show!), low = (t: string) => money(of(t)[0]?.show ?? 0), set = ['hitmiss', 'single', 'steam', 'jetengine'].map(t => of(t).find(p => p.ready === 'Built') ?? of(t)[0]).filter(Boolean);
+---
+<Guide slug="first-engine">
+  <h2>Decide if you want to build it or run it</h2>
+  <p>Some of these arrive assembled and only need fuel. Others arrive as a tray of parts, and the evenings you spend putting them together are the point. Every engine page here says which one you get. If you have never run a small engine, buy one that comes assembled.</p>
+  <div class="scroll"><table><thead><tr><th>Kind</th><th>What it is like</th><th>Starts at</th></tr></thead><tbody>
+    <tr><td><a href="/engines/hitmiss/">Farm engines</a></td><td>One cylinder, a heavy flywheel and a slow, uneven beat. Easy to follow with your eyes.</td><td>{low('hitmiss')}</td></tr>
+    <tr><td><a href="/engines/single/">Singles</a></td><td>One cylinder, faster and louder. The fewest parts to understand.</td><td>{low('single')}</td></tr>
+    <tr><td><a href="/engines/steam/">Steam</a></td><td>Quiet, and it needs a boiler. Check if the boiler is in the box.</td><td>{low('steam')}</td></tr>
+    <tr><td><a href="/engines/four/">Fours and sixes</a></td><td>Real crankshafts and cams. More to tune, and more to buy around it.</td><td>{low('four')}</td></tr>
+    <tr><td><a href="/engines/veight/">V8 and V12</a></td><td>The showpieces. Not a first engine.</td><td>{low('veight')}</td></tr>
+    <tr><td><a href="/engines/jetengine/">Jet engines</a></td><td>Two very different things. Desk models turn on a small electric motor. Pulse jets burn fuel and are painfully loud.</td><td>{low('jetengine')}</td></tr>
+  </tbody></table></div>
+  <h2>The engine is not the whole bill</h2>
+  <p>Most need fuel, a battery for the spark, and sometimes an ignition module, a fuel tank or a stand. The engine page lists what the store says you still need. When the store does not say, neither do we, so ask them before you order.</p>
+  <h2>Nitro and gasoline are not the same fuel</h2>
+  <p>Nitro engines burn a methanol mix made for RC cars. Gasoline engines burn gasoline, and two-strokes need oil mixed into it. The wrong one can ruin the engine on its first run. The fuel is on every page that states it.</p>
+  <h2>Run it outside</h2>
+  <p>A small engine makes carbon monoxide just like a big one, so never run it in a closed room. Keep the fuel bottle well away, keep a fire extinguisher close, and keep fingers and sleeves off the flywheel. Exhaust parts stay hot long after it stops. Wear ear protection near a pulse jet.</p>
+  <h2>Give the first hour some patience</h2>
+  <p>New engines are tight. Follow the maker's running-in instructions, keep the first runs short, and let it cool between them. If it will not start, check fuel, spark and air in that order.</p>
+  <section slot="after" class="wrap sect"><div class="top-line"><h2>Four to start from</h2><a class="more" href="/engines/">All engines</a></div><ul class="grid">{set.map(p => <li><Tile p={p} /></li>)}</ul></section>
+</Guide>

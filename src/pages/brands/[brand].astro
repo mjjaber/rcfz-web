@@ -1,0 +1,15 @@
+---
+import Base from '../../layouts/Base.astro';
+import Shelf from '../../components/Shelf.astro';
+import { brandPages, money } from '../../lib/catalog';
+export const getStaticPaths = () => brandPages.map(b => ({ params: { brand: b.id } }));
+const b = brandPages.find(x => x.id === Astro.params.brand)!, near = brandPages.filter(x => x.id !== b.id).sort((x, y) => y.items.filter(p => p.dept === b.main).length - x.items.filter(p => p.dept === b.main).length).slice(0, 10);
+const intro = `${b.kinds}${b.from != null ? `, from ${money(b.from)}` : ''}.`;
+---
+<Base title={`${b.name} RC models and prices`} description={`${b.items.length} ${b.name} products with store photos, specs and prices. ${intro}`}>
+  <Shelf items={b.items} title={b.name} intro={intro} />
+  <nav class="wrap near" aria-label="More brands"><h2>More brands</h2><ul>{near.map(x => <li><a href={`/brands/${x.id}/`}>{x.name}<span class="num">{x.items.length}</span></a></li>)}<li><a href="/brands/">All brands</a></li></ul></nav>
+</Base>
+<style>
+  .near { padding-bottom: clamp(80px, 9vw, 150px); } .near h2 { margin-bottom: 18px; font-size: clamp(1.5rem, 2.2vw, 2.3rem); } .near ul { display: flex; flex-wrap: wrap; gap: 4px 26px; } .near a { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; font-weight: 650; text-underline-offset: 4px; } .near .num { color: var(--mute); font-weight: 500; }
+</style>
