@@ -9,7 +9,8 @@
     "preview": "astro preview",
     "check": "astro check",
     "test": "vitest run",
-    "prices": "node scripts/prices.mjs"
+    "prices": "node scripts/prices.mjs",
+    "links": "node scripts/links.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",

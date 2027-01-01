@@ -19,6 +19,8 @@ Your codes are already in, copied from the old site. They live in [`src/data/sel
 | BetaFPV | `sca_ref=11142823.PP6aML6XrN` | |
 | RadioMaster | none yet | |
 
+A portal can also give a separate link for each product. Those go in `links/<store>.csv`, and `npm run links` checks them and puts them on the site. See `links/HANDOFF.md`.
+
 **RadioMaster pays you nothing today.** Join at <https://af.uppromote.com/radiomasterrc/register>, then paste the code into `link`. All 68 of their listings update.
 
 `npm test` checks that every link, version links included, goes to the right store with the right code.

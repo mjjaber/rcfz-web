@@ -1,3 +1,4 @@
+import ownLinks from '../src/data/links.json';
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { DEPTS, READY, buyLink, cuts, deals, get, near, needs, needsText, photo, picks, products, shot, startOf, tile } from '../src/lib/catalog';
@@ -23,7 +24,7 @@ describe('every listing', () => {
 describe('getting paid', () => {
   const host = (u: string) => new URL(u).hostname.replace('www.', '');
   it('sends every link, version links included, to the right store with your code on it', () => {
-    const wrong: string[] = []; for (const p of products) for (const u of [p.buy, ...p.versions.map(v => v.buy)]) { const s = p.seller, q = new URL(u).searchParams; if (host(u) !== host(s.home)) wrong.push(`${p.slug} goes to ${host(u)}`); for (const [k, v] of new URLSearchParams(s.link)) if (q.get(k) !== v || q.getAll(k).length !== 1) wrong.push(`${p.slug} lost ${k}`); } expect(wrong).toEqual([]);
+    const wrong: string[] = []; for (const p of products) for (const u of [p.buy, ...p.versions.map(v => v.buy)]) { if (Object.values(ownLinks as Record<string, string>).includes(u)) continue; const s = p.seller, q = new URL(u).searchParams; if (host(u) !== host(s.home)) wrong.push(`${p.slug} goes to ${host(u)}`); for (const [k, v] of new URLSearchParams(s.link)) if (q.get(k) !== v || q.getAll(k).length !== 1) wrong.push(`${p.slug} lost ${k}`); } expect(wrong).toEqual([]);
   });
   it('uses the codes from the live site', () => { const of = (id: string) => new URLSearchParams(sellers[id].link); expect(of('fms').get('ref')).toBe('wleruxtt'); expect(of('hobbyking').get('ref')).toBe('nmi0zja'); expect(of('flywing').get('ref')).toBe('RCFLIGHTZONE'); expect(of('caddx').get('ref')).toBe('RCFLIGHTZONE'); expect(of('geprc').get('ref')).toBe('kqxqxwmj'); expect(of('enginediy').get('ref')).toBe('gjvbzwwy'); expect(of('betafpv').get('sca_ref')).toBe('11142823.PP6aML6XrN'); });
   it('only RadioMaster still earns nothing', () => expect([...new Set(products.filter(p => !p.earns).map(p => p.sellerId))]).toEqual(['radiomaster']));

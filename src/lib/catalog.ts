@@ -1,4 +1,5 @@
 import raw from '../data/products.json';
+import ownLinks from '../data/links.json';
 import cutData from '../data/cuts.json';
 import { sellers, type Seller } from '../data/sellers';
 import { sellPrice } from '../data/pricing';
@@ -29,6 +30,7 @@ export interface Product extends Omit<Raw, 'seller' | 'versions'> { sellerId: st
 
 /** Adds your referral code to a store address. */
 export function buyLink(s: Seller, url: string): string {
+  const made = (ownLinks as Record<string, string>)[url]; if (made) return made;
   if (!s.link) return url; if (s.link.includes('{encodedUrl}')) return s.link.replace('{encodedUrl}', encodeURIComponent(url));
   const [base, hash] = url.split('#'); return base + (base.includes('?') ? '&' : '?') + s.link + (hash ? '#' + hash : '');
 }
@@ -36,7 +38,7 @@ export const products: Product[] = (raw as unknown as Raw[]).map(r => {
   const s = sellers[r.seller]; if (!s) throw new Error(`Unknown store "${r.seller}" on ${r.slug}`);
   const own = s.mode === 'store' && r.price != null, price = (p: number, cost?: number) => own ? sellPrice({ price: p, type: r.type, seller: r.seller, cost: cost ?? (p === r.price ? r.cost : undefined), map: r.map, fixedPrice: r.fixedPrice }).price : p;
   const versions = (r.versions ?? []).map(v => ({ ...v, show: price(v.price, v.cost), buy: buyLink(s, v.url ?? r.url) })), live = versions.filter(v => v.stock);
-  return { ...r, sellerId: r.seller, seller: s, mode: own ? 'store' : 'affiliate', buy: buyLink(s, r.url), earns: !!s.link, show: r.price == null ? null : live.length ? Math.min(...live.map(v => v.show)) : price(r.price), from: new Set(live.map(v => v.show)).size > 1, profit: own ? sellPrice({ price: r.price!, type: r.type, seller: r.seller, cost: r.cost, map: r.map, fixedPrice: r.fixedPrice }).profit : undefined, was: own ? undefined : r.was, versions, typeName: DEPTS[r.dept].types[r.type] ?? r.type };
+  return { ...r, sellerId: r.seller, seller: s, mode: own ? 'store' : 'affiliate', buy: buyLink(s, r.url), earns: !!s.link || r.url in ownLinks, show: r.price == null ? null : live.length ? Math.min(...live.map(v => v.show)) : price(r.price), from: new Set(live.map(v => v.show)).size > 1, profit: own ? sellPrice({ price: r.price!, type: r.type, seller: r.seller, cost: r.cost, map: r.map, fixedPrice: r.fixedPrice }).profit : undefined, was: own ? undefined : r.was, versions, typeName: DEPTS[r.dept].types[r.type] ?? r.type };
 });
 const index = new Map(products.map(p => [p.slug, p]));
 export const get = (slug: string): Product => { const p = index.get(slug); if (!p) throw new Error(`No product called "${slug}"`); return p; };
