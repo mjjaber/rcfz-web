@@ -1,6 +1,6 @@
 # RC Flight Zone
 
-The website for rcflightzone.com: 619 RC planes, helicopters, drones, cars, boats, mini engines and gear, all with the photos from the stores that sell them, and your referral code on every link.
+The website for rcflightzone.com: 845 RC planes, helicopters, drones, cars, boats, mini engines and gear, all with the photos from the stores that sell them, and your referral code on every link.
 
 It runs on [Astro](https://astro.build) and builds to plain files, so it is fast and can be hosted almost anywhere.
 

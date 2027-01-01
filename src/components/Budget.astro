@@ -1,0 +1,19 @@
+---
+import { cuts, products, type Product } from '../lib/catalog';
+import Icon from './Icon.astro';
+/** Big price doors: what can I get for the money I have? Each one shows four different kinds of machine that really fit under it. */
+const taken = new Set<string>(), steps = [[50, 'var(--amber)'], [100, '#6cc0fa'], [200, 'var(--orange)'], [500, '#86d39a']] as const;
+const fits = (p: Product, max: number) => p.show != null && p.stock !== false && p.show <= max && p.dept !== 'gear';
+const doors = steps.map(([max, bg]) => {
+  const all = products.filter(p => fits(p, max)), one: Product[] = [];
+  const can = all.filter(p => cuts[p.slug] && !taken.has(p.slug)).sort((a, b) => b.show! - a.show!);
+  // One of each department first, then other kinds to fill the four places.
+  for (const same of [(a: Product, b: Product) => a.dept === b.dept, (a: Product, b: Product) => a.dept === b.dept && a.type === b.type]) for (const p of can) if (one.length < 4 && !taken.has(p.slug) && !one.some(q => same(p, q))) { one.push(p); taken.add(p.slug); }
+  return { max, bg, n: products.filter(p => p.show != null && p.show <= max).length, one };
+}).filter(d => d.one.length > 1);
+---
+<section class="budget wrap sect"><h2>Shop by budget</h2><ul>{doors.map(d => <li><a href={`/shop/?max=${d.max}`} style={`--bg:${d.bg}`}><span class="im" aria-hidden="true">{d.one.map(p => <img src={`/cut/${p.slug}-s.webp`} alt="" width={cuts[p.slug]![0]} height={cuts[p.slug]![1]} loading="lazy" decoding="async" />)}</span><b class="d">Under ${d.max}</b><span class="n">{d.n} things <Icon n="arrow" size={19} /></span></a></li>)}</ul></section>
+<style>
+  .budget { padding-top: 0; } ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: clamp(18px, 2vw, 32px); } a { display: block; height: 100%; padding: 16px 20px 20px; border-radius: var(--r); background: var(--bg); text-decoration: none; } .im { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; margin-bottom: 16px; } .im img { width: 100%; height: clamp(64px, 7.4vw, 124px); object-fit: contain; transition: transform .45s var(--ease); } a:hover img { transform: scale(1.1) rotate(-3deg); } b { display: block; font-size: clamp(1.4rem, 2.3vw, 2.6rem); line-height: 1; } .n { display: inline-flex; align-items: center; gap: 7px; margin-top: 9px; font-weight: 650; }
+  @media (max-width: 900px) { ul { grid-template-columns: 1fr 1fr; gap: 10px; } a { padding: 12px 14px 15px; } .im img { height: clamp(44px, 12vw, 110px); } .im { gap: 6px 8px; margin-bottom: 11px; } b { font-size: clamp(1.15rem, 5.4vw, 2.4rem); } }
+</style>

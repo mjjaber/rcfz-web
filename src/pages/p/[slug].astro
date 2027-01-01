@@ -83,7 +83,7 @@ const schema = { '@context': 'https://schema.org', '@type': 'Product', name: tit
   addEventListener('pageshow', () => { const r = $<HTMLInputElement>('input[name=v]:checked'); if (r && !r.defaultChecked) r.dispatchEvent(new Event('change')); });
   // The product leans with the mouse.
   if (matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) { const st = $<HTMLElement>('.stage')!; let a = 0, b = 0, x = 0, y = 0, run = false; const go = () => { x += (a - x) * .09; y += (b - y) * .09; main.style.translate = `${(x * 34).toFixed(1)}px ${(y * 22).toFixed(1)}px`; main.style.rotate = big.classList.contains('framed') ? '0deg' : `${(x * 3.4).toFixed(2)}deg`; if (Math.abs(a - x) + Math.abs(b - y) > .002) requestAnimationFrame(go); else run = false; }; st.addEventListener('pointermove', e => { const r = st.getBoundingClientRect(); a = (e.clientX - r.left) / r.width - .5; b = (e.clientY - r.top) / r.height - .5; if (!run) { run = true; requestAnimationFrame(go); } }); }
-  const dock = document.querySelector<HTMLElement>('[data-dock]')!; new IntersectionObserver(([e]) => { const on = !e.isIntersecting && e.boundingClientRect.top < 0; dock.classList.toggle('on', on); dock.setAttribute('aria-hidden', String(!on)); dock.inert = !on; }).observe($('.pay')!); dock.inert = true;
+  const dock = document.querySelector<HTMLElement>('[data-dock]')!; new IntersectionObserver(([e]) => { const on = !e.isIntersecting; dock.classList.toggle('on', on); dock.setAttribute('aria-hidden', String(!on)); dock.inert = !on; }).observe($('.pay')!); dock.inert = true;
 </script>
 <style>
   .thumbs.lone { display: none; }

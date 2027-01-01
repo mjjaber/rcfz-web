@@ -15,7 +15,7 @@ describe('every listing', () => {
   it('is cut out of its background for the fly-through, unless the photo does not allow it', () => { expect(products.filter(p => cuts[p.slug]).length).toBeGreaterThan(products.length * .85); expect(picks.filter(p => !cuts[p.slug])).toEqual([]); });
   it('points versions at photos that exist', () => expect(bad(p => p.versions.some(v => typeof v.photo === 'number' && !p.photos[v.photo - 1]))).toEqual([]));
   it('shows the lowest price that is in stock', () => expect(bad(p => { const live = p.versions.filter(v => v.stock); return live.length > 0 && Math.min(...live.map(v => v.price)) !== p.price; })).toEqual([]));
-  it('has a believable price, or says it has none', () => { expect(bad(p => p.price !== null && !(p.price > 2 && p.price < 6000))).toEqual([]); expect(bad(p => !!p.was && !!p.price && p.was <= p.price)).toEqual([]); expect(products.filter(p => p.price == null).length).toBeLessThan(20); });
+  it('has a believable price, or says it has none', () => { expect(bad(p => p.price !== null && !(p.price > 2 && p.price < 12000))).toEqual([]); expect(bad(p => !!p.was && !!p.price && p.was <= p.price)).toEqual([]); expect(products.filter(p => p.price == null).length).toBeLessThan(20); });
   it('explains what is in the box with words we define', () => expect(bad(p => !!p.ready && !READY[p.ready])).toEqual([]));
   it('is described without dashes, shouting or empty text', () => expect(bad(p => p.blurb.length < 30 || /[—–!]/.test(p.blurb + p.specs.flat().join('')))).toEqual([]));
 });

@@ -53,7 +53,9 @@ const ucp = async (url, p) => {
   return [];
 };
 
-const geprc = async url => {
+const geprc = async (url, p, id) => {
+  // Versions that are options on one page have their own number at the store.
+  if (id) { const q = await (await get(`https://geprc.com/wp-json/wc/store/v1/products/${id}`)).json(), c = 10 ** (q.prices?.currency_minor_unit ?? 2); return q.prices ? [{ ref: '', price: +q.prices.price / c, was: +q.prices.regular_price / c, stock: q.is_in_stock }] : []; }
   const slug = new URL(url).pathname.split('/').filter(Boolean).pop(), found = await (await get(`https://geprc.com/wp-json/wc/store/v1/products?slug=${slug}`)).json(), q = found.find(x => !x.permalink.includes('?')) ?? found[0];
   if (!q) return [];
   const c = 10 ** (q.prices.currency_minor_unit ?? 2);
@@ -90,7 +92,7 @@ async function readOne(id, p) {
   if (perPage.has(id)) for (const v of p.versions) v.url ??= p.url;
   for (const v of p.versions) {
     let seen;
-    if (perPage.has(id)) { seen = (await how[id](v.url ?? p.url, p)).map(x => ({ ...x, ref: v.ref })); await wait(700); } else seen = shared ??= await how[id](p.url, p);
+    if (perPage.has(id)) { seen = (await how[id](v.url ?? p.url, p, /^wc:(\d+)$/.exec(v.ref)?.[1])).map(x => ({ ...x, ref: v.ref })); await wait(700); } else seen = shared ??= await how[id](p.url, p);
     const m = seen.find(x => norm(x.ref) === norm(v.ref) && x.price > 0 && !x.top === !v.top);
     if (m) { put(v, m); n++; }
   }

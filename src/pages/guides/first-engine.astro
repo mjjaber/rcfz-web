@@ -2,7 +2,7 @@
 import Guide from '../../components/Guide.astro';
 import Tile from '../../components/Tile.astro';
 import { inDept, money } from '../../lib/catalog';
-const all = inDept('engines').filter(p => p.stock !== false && p.show), of = (t: string) => all.filter(p => p.type === t).sort((a, b) => a.show! - b.show!), low = (t: string) => money(of(t)[0]?.show ?? 0), set = ['hitmiss', 'single', 'steam', 'jetengine'].map(t => of(t).find(p => p.ready === 'Built') ?? of(t)[0]).filter(Boolean);
+const all = inDept('engines').filter(p => p.stock !== false && p.show), of = (t: string) => all.filter(p => p.type === t).sort((a, b) => a.show! - b.show!), low = (t: string) => money(of(t)[0]?.show ?? 0), set = ['hitmiss', 'stirling', 'steam', 'buildkit'].map(t => of(t).find(p => p.ready === 'Built') ?? of(t)[0]).filter(Boolean);
 ---
 <Guide slug="first-engine">
   <h2>Decide if you want to build it or run it</h2>
@@ -11,6 +11,8 @@ const all = inDept('engines').filter(p => p.stock !== false && p.show), of = (t:
     <tr><td><a href="/engines/hitmiss/">Farm engines</a></td><td>One cylinder, a heavy flywheel and a slow, uneven beat. Easy to follow with your eyes.</td><td>{low('hitmiss')}</td></tr>
     <tr><td><a href="/engines/single/">Singles</a></td><td>One cylinder, faster and louder. The fewest parts to understand.</td><td>{low('single')}</td></tr>
     <tr><td><a href="/engines/steam/">Steam</a></td><td>Quiet, and it needs a boiler. Check if the boiler is in the box.</td><td>{low('steam')}</td></tr>
+    <tr><td><a href="/engines/stirling/">Stirling engines</a></td><td>Nearly silent and very simple. A small flame, or even a hot cup of coffee, keeps one turning.</td><td>{low('stirling')}</td></tr>
+    <tr><td><a href="/engines/buildkit/">Kits to build</a></td><td>A table of metal parts that becomes a moving engine. Most turn on an electric motor, so there is no fuel and no noise.</td><td>{low('buildkit')}</td></tr>
     <tr><td><a href="/engines/four/">Fours and sixes</a></td><td>Real crankshafts and cams. More to tune, and more to buy around it.</td><td>{low('four')}</td></tr>
     <tr><td><a href="/engines/veight/">V8 and V12</a></td><td>The showpieces. Not a first engine.</td><td>{low('veight')}</td></tr>
     <tr><td><a href="/engines/jetengine/">Jet engines</a></td><td>Two very different things. Desk models turn on a small electric motor. Pulse jets burn fuel and are painfully loud.</td><td>{low('jetengine')}</td></tr>
