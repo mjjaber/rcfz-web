@@ -80,7 +80,7 @@ function radioParts(p: Product, a: string): Part[] {
 function packPart(p: Product, k: Pack, two: boolean): Part {
   const want = asks(p), plug = plugOf(p), trip = p.dept === 'cars' || p.dept === 'boats' ? 'runs' : 'flights', range = want && want.hi > want.lo ? `${want.lo.toLocaleString('en-US')} to ${mAh(want.hi)}` : want ? mAh(want.lo) : '';
   const fit = !want ? `${k.cells}S, the cell count it asks for` : !want.stated ? `${k.cells}S, a usual size for a model like this. The store gives no capacity` : Math.abs(k.off) < 0.04 ? (want.hi > want.lo ? `${k.cells}S, inside the ${range} it asks for` : `${k.cells}S, the size it asks for`) : k.off < 0 ? `${k.cells}S, smaller than the ${range} it asks for, so ${trip} are shorter` : `${k.cells}S, bigger than the ${range} it asks for, so measure the space first`;
-  const many = two && !k.pair, name = k.p.name.replace(/ ?\(\d-pack\)/i, '').replace(/,? (?:\d-)?packs?\b.*$/i, '').replace(/,? ?[\d,]+ ?mAh\b/i, '').replace(/ (LiPo|LiHV)$/i, '');
+  const many = two && !k.pair, name = k.p.name.replace(/ ?\(\d-pack\)/i, '').replace(/,? (?:\d-)?packs?\b.*$/i, '').replace(/,? ?[\d,]+ ?mAh\b/i, '').replace(/, (?:XT\d+|EC\d|JST|T)$/, '').replace(/ (LiPo|LiHV)$/i, '');
   return { role: 'battery', p: k.p, name: `${many ? '2 x ' : ''}${k.p.brand} ${name}, ${mAh(k.mah)}${k.pair ? ', pack of two' : ''}${k.plug ? `, ${k.plug}` : ''}`, why: `${fit}${plug && k.plug && plug !== k.plug ? `. Its plug is ${k.plug}, the model takes ${plug}` : ''}`, price: k.price * (many ? 2 : 1), buy: k.buy, key: `${k.p.slug}|${k.v?.label ?? ''}` };
 }
 

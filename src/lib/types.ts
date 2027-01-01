@@ -5,7 +5,7 @@ export interface Version { label: string; price: number; was?: number; stock: bo
 export interface Raw {
   slug: string; name: string; brand: string; dept: Dept; type: string; level: 1 | 2 | 3; ready: string | null; add: string | null; blurb: string; specs: [string, string][]; seller: string; url: string;
   price: number | null; was?: number; stock: boolean | null; size?: number; battery?: { cells: number; mah?: number }; versions?: Version[]; photos: Photo[]; flat: boolean; action?: number; wow?: number;
-  pick?: { note: string; page: string; order: number; /** The version the channel flew, when it is not the cheapest. */ version?: string }; /** A battery its maker rules out for aircraft. */ ground?: boolean; rating?: [number, number]; top?: boolean;
+  pick?: { note: string; page: string; order: number; /** The version the channel flew, when it is not the cheapest. */ version?: string }; /** A battery its maker rules out for aircraft, or sells for cars and boats only. */ ground?: boolean; rating?: [number, number]; top?: boolean;
   /** For your own store only: what you pay, the brand's minimum advertised price, or a price you set by hand. */
   cost?: number; map?: number; fixedPrice?: number;
   /** The version in the main photo, when it is not the first one at the lowest price. */ start?: string; /** What `size` measures, when it is not the usual thing for the department. */ sizeOf?: string;
