@@ -42,4 +42,11 @@ Pull, `npm run links -- apply fms`, `npm test`, build, push, update the preview.
 
 ## Notes
 
-- FMS: nothing confirmed yet.
+- FMS, read in the portal on 2027-01-01:
+  - Referral code: `wleruxtt`. It is the code the site already uses.
+  - Generated links: first 3 made, saved in the portal and put in `links/fms.csv`. All 3 end in `?ref=wleruxtt&utm_campaign=affiliate_promotions&utm_medium=affiliate&utm_source=goaffpro`. The `utm_` parts are the only difference from the site's links.
+  - Check result: "Every link ends the same way." One change to `link` for `fms` in `src/data/sellers.ts` covers all 70. The owner has not decided on this yet.
+  - Commission: 5% standard. 9% on the store's "1:12 Scale Rc Car" collection. 10% on the ROCHOBBY 1:7 Ridge Racer U4 and the EAZYRC 1:18 Chevrolet Colorado Brushless. 0% on gift cards and Worry-Free Purchase.
+  - How long a click counts: the portal shows no cookie length. Its general GoAffPro terms (dated March 2019) say the product must go in the cart within 24 hours of the click, and the order must be placed within 89 days. FMS may use a different setting, so ask them to confirm.
+  - Coupons: the portal lists `$10RCFZ` ($10 off) and `RCFLIGHTZONE` (10% off). Neither was tried at checkout.
+  - Failed products: none of the first 3. The other 67 have not been tried.
