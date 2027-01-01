@@ -1,0 +1,391 @@
+[
+  {
+    "url": "https://www.fmshobby.com/products/new-rc-flight-simulator-controller",
+    "title": "New RC Flight Simulator Controller For Beginner",
+    "price": 49.99,
+    "was": "",
+    "in_stock": true,
+    "us_only": false,
+    "images": [
+      "https://img-va.myshopline.com/image/store/1772248208561/NewRCFlightSimulatorController-1.jpg",
+      "https://img-va.myshopline.com/image/store/1772248208561/NewRCFlightSimulatorController.jpg",
+      "https://img-va.myshopline.com/image/store/1772248208561/NewRCFlightSimulatorController-2.jpg",
+      "https://img-va.myshopline.com/image/store/1772248208561/NewRCFlightSimulatorController-4.jpg"
+    ],
+    "specs": {
+      "voltage": "4~5.5V/DC(Power supply directly through the USB cable)",
+      "cells": "",
+      "mah": "",
+      "c_rating": "",
+      "plug": "",
+      "size": "166.8*132.7*66.3mm",
+      "weight": "About 250g",
+      "simulators": "APD, Aerofly, Reflex XTR 5.0, G3/G3.5/G4/G5/G6/G7, PhoenixRC 2.0/3.0S/4.0M/5, FMS, etc.",
+      "computers": "XP, WIN7, WIN8, WIN10 32-bit and 64-bit OS (desktop or laptop)",
+      "not_compatible": "this product is not compatible with the macOS operating system",
+      "models": "Helicopters, fixed-wing aircraft, gliders, 3D special aircraft, racing drones, etc.",
+      "channels": "6 (8)",
+      "data_output": "USB",
+      "usb_cable": "1.2m",
+      "gimbals_swapping": "Yes",
+      "trim_adjustment": "Yes",
+      "stick_calibration": "Yes",
+      "online_update": "No",
+      "certifications": "CE, FCC, UKCA"
+    },
+    "fits": "",
+    "notes": "Windows only. The page does not mention Windows 11, phones or tablets. It connects and gets power by USB. The page lists a 1.2m USB cable, and the photo shows a cable attached to the controller. It needs simulator software on the computer. The page has a \"Software Download Link\" to a Google Drive file, but does not say which simulator that is or whether it is free. The file was not opened. The page does not spell out what \"G3\" to \"G7\" means."
+  },
+  {
+    "url": "https://www.fmshobby.com/products/3-7v-400mah-battery-51005-plug",
+    "title": "3.7V 400mAh Battery (51005 Plug)",
+    "price": 8.99,
+    "was": "",
+    "in_stock": true,
+    "us_only": false,
+    "images": [
+      "https://img-va.myshopline.com/image/store/1772248208561/PRBAT019.jpg"
+    ],
+    "specs": {
+      "voltage": "3.7V",
+      "cells": "",
+      "mah": "400mAh",
+      "c_rating": "",
+      "plug": "51005",
+      "size": "",
+      "weight": ""
+    },
+    "fits": "500mm PA-18 Parts, 410mm T-28 Parts",
+    "notes": "CONTRADICTION: the title says 400mAh, but the cell in the photo appears to be printed \"802036-390\", which may mean 390mAh. The page does not state the C rating."
+  },
+  {
+    "url": "https://www.fmshobby.com/products/battery-7-4v-850mah-25c-xt30-plug",
+    "title": "Battery 7.4V 850mah 25C XT30 Plug",
+    "price": 9.99,
+    "was": "",
+    "in_stock": true,
+    "us_only": false,
+    "images": [
+      "https://img-va.myshopline.com/image/store/1772248208561/PRBAT002-1.jpg"
+    ],
+    "specs": {
+      "voltage": "7.4V",
+      "cells": "",
+      "mah": "850mah",
+      "c_rating": "25C",
+      "plug": "XT30",
+      "size": "",
+      "weight": ""
+    },
+    "fits": "850mm Ranger, 800mm Beaver",
+    "notes": "The page warns: \"This battery features an XT30 plug (not JST). Please confirm compatibility with your aircraft before ordering.\" The page says it is compatible with the charger, SKU FMSCHR001."
+  },
+  {
+    "url": "https://www.fmshobby.com/products/battery-7.4v-1300mah-20c-xt30-plug",
+    "title": "Battery 7.4V 1300mAh 20C XT30 Plug",
+    "price": 14.99,
+    "was": "",
+    "in_stock": true,
+    "us_only": false,
+    "images": [
+      "https://img-va.myshopline.com/image/store/1772248208561/PRBAT003-1.jpg"
+    ],
+    "specs": {
+      "voltage": "7.4V",
+      "cells": "",
+      "mah": "1300mAh",
+      "c_rating": "20C",
+      "plug": "XT30",
+      "size": "",
+      "weight": ""
+    },
+    "fits": "1280mm Easy Trainer RTF version, 800mm F4U, 800mm T-28",
+    "notes": "The store list shows \"Low inventory\". Easy Trainer: this XT30 pack is for the RTF version only. The PNP version takes the JST pack. The page says it is compatible with the charger, SKU FMSCHR001."
+  },
+  {
+    "url": "https://www.fmshobby.com/products/battery-7-4v-1300mah-20c-jst-plug",
+    "title": "Battery 7.4V 1300mAh 20C JST Plug",
+    "price": 14.99,
+    "was": "",
+    "in_stock": true,
+    "us_only": false,
+    "images": [
+      "https://img-va.myshopline.com/image/store/1772248208561/PRBAT003.jpg"
+    ],
+    "specs": {
+      "voltage": "7.4V",
+      "cells": "",
+      "mah": "1300mAh",
+      "c_rating": "20C",
+      "plug": "JST",
+      "size": "",
+      "weight": ""
+    },
+    "fits": "1500mm Moa, 800mm Zero A6M3, 800mm P-51D, 1280mm Easy Trainer PNP version",
+    "notes": "Easy Trainer: this JST pack is for the PNP version only. The RTF version takes the XT30 pack. The page says it is compatible with the charger, SKU FMSCHR001."
+  },
+  {
+    "url": "https://www.fmshobby.com/products/battery-11-1v-1300mah-25c-for-1220mm-ranger-1200mm-super-ez",
+    "title": "Battery 11.1V 3S 1300mAh 25C XT60 Plug",
+    "price": 21.99,
+    "was": "",
+    "in_stock": true,
+    "us_only": false,
+    "images": [
+      "https://img-va.myshopline.com/image/store/1772248208561/3654f2ef524043b997e4fc29e5f36717.jpg"
+    ],
+    "specs": {
+      "voltage": "11.1V",
+      "cells": "3S",
+      "mah": "1300mAh",
+      "c_rating": "25C",
+      "plug": "XT60",
+      "size": "",
+      "weight": ""
+    },
+    "fits": "1220mm Ranger V1 & V2, 1200mm Super EZ, 2300mm FOX",
+    "notes": "The page says \"1200mm Super EZ\". The site lists the Super EZ V4 as 1220mm. The page says it is compatible with the charger, SKU FMSCHR001."
+  },
+  {
+    "url": "https://www.fmshobby.com/products/battery-11-1v-2200mah-25c-xt60-plug",
+    "title": "Battery 11.1V 3S 2200mAh 25C XT60 Plug",
+    "price": 29.99,
+    "was": "",
+    "in_stock": true,
+    "us_only": false,
+    "images": [
+      "https://img-va.myshopline.com/image/store/1772248208561/PRBAT006.jpg"
+    ],
+    "specs": {
+      "voltage": "11.1V",
+      "cells": "3S",
+      "mah": "2200mAh",
+      "c_rating": "25C",
+      "plug": "XT60",
+      "size": "",
+      "weight": ""
+    },
+    "fits": "1300mm PA-18, 1220mm Ranger V1 & V2, 1500mm Maule, 64mm F-35 V2, 1400mm J-3, 1400mm Kingfisher, 1100mm A6M5 Zero, 1020mm F3A",
+    "notes": "CONTRADICTION: the page lists the 1400mm Kingfisher, but the site says the Kingfisher needs 35C or more. This pack is 25C. The page says it is compatible with the charger, SKU FMSCHR001."
+  },
+  {
+    "url": "https://www.fmshobby.com/products/battery-14-8v-4s-2700mah-30c-xt60-plug",
+    "title": "Battery 14.8V 4S 2700mah 30C XT60 Plug",
+    "price": 39.99,
+    "was": "",
+    "in_stock": true,
+    "us_only": false,
+    "images": [
+      "https://img-va.myshopline.com/image/store/1772248208561/PRBAT018-2-1.jpg"
+    ],
+    "specs": {
+      "voltage": "14.8V",
+      "cells": "4S",
+      "mah": "2700mah",
+      "c_rating": "30C",
+      "plug": "XT60",
+      "size": "",
+      "weight": ""
+    },
+    "fits": "1500mm Cessna, 1100mm MXS, 2500mm ASW-17, 64mm F-15 V2, 64mm F-18 V2, 64mm Futura, 64mm Rafale, 1700mm PA-18, 1200mm CJ6 V2, 1100mm PC-21, 64mm F-16, 64mm J-10, 980mm P-40B, 1700mm PA-18 V2",
+    "notes": "CONTRADICTION: the page lists the 2500mm ASW-17, but the site says the ASW-17 needs 35C or more. This pack is 30C. The site gives 2,600 mAh as the largest size for several of these planes. This pack is 2700."
+  },
+  {
+    "url": "https://www.fmshobby.com/products/battery-22-2v-3300mah-40c-ec5-plug",
+    "title": "Battery 22.2V 3300mAh 40C EC5 Plug",
+    "price": 74.99,
+    "was": "",
+    "in_stock": true,
+    "us_only": false,
+    "images": [
+      "https://img-va.myshopline.com/image/store/1772248208561/PRBAT020.jpg"
+    ],
+    "specs": {
+      "voltage": "22.2V",
+      "cells": "",
+      "mah": "3300mAh",
+      "c_rating": "40C",
+      "plug": "EC5",
+      "size": "",
+      "weight": ""
+    },
+    "fits": "1400mm F3A, 1700mm P-51D, 70mm Avanti V3, 70mm Viper V2, 70mm YAK-130 V2, 70mm F-16C",
+    "notes": "The page says \"70mm Viper V2\". It does not name the Viper 70mm 15th Anniversary that the site lists."
+  },
+  {
+    "url": "https://www.fmshobby.com/products/common-parts-fms-lipo-battery-2s-7-4v-380mah-without-pcm",
+    "title": "FMS LIPO Battery 2S 7.4V 380mAh without PCM",
+    "price": 9.99,
+    "was": "",
+    "in_stock": true,
+    "us_only": true,
+    "images": [
+      "https://img-va.myshopline.com/image/store/1772248208561/e6de3728a1794429b032007a583147c2.jpg"
+    ],
+    "specs": {
+      "voltage": "7.4V",
+      "cells": "2S",
+      "mah": "380mAh",
+      "c_rating": "",
+      "plug": "",
+      "size": "",
+      "weight": ""
+    },
+    "fits": "1:12 TOYOTA FJ45, FCX24 POWER WAGON, FCX24 SMASHER, FCX24 CHEVROLET K5 BLAZER, FCX24 Lemur, FCX24 Unimog421, 1:12 JIMNY, 1:18 Magnum, 1:18 Cheyenne1:18 FIRE HORSE, 1:18 Mogrich, 1:12 The People's Car, 1:12 1941 WILLYS MB, 1:12 Kubelwagen, 1:12 Kommandeurwagen, 1:12 Land Rover, FCX24M Range Rover, Discovery, Defender 90, Defender 110, FCX24 K5 PRO, FCX24 K5 Black Brushless, FCX24 Power Wagon Brushless",
+    "notes": "The page says \"This item is only in stock and available in the United States\", but the title does not. The page says \"High stability battery WITHOUT PCM (protective circuit module)\". The page does not state the plug or C rating. The label in the photo reads 5C, and the plug is small and white. The page does not name the FCX24M Toyota Tacoma or the FCX24M Camel Trophy. \"1:18 Cheyenne1:18 FIRE HORSE\" is missing a comma on the page."
+  },
+  {
+    "url": "https://www.fmshobby.com/products/fms-lipo-battery-2s-7-4v-900mah",
+    "title": "FMS LIPO BATTERY 2S 7.4V 900mAh (US Only)",
+    "price": 13.99,
+    "was": "",
+    "in_stock": true,
+    "us_only": true,
+    "images": [
+      "https://img-va.myshopline.com/image/store/1772248208561/C2259.jpg"
+    ],
+    "specs": {
+      "voltage": "7.4V",
+      "cells": "2S",
+      "mah": "900mAh",
+      "c_rating": "",
+      "plug": "",
+      "size": "",
+      "weight": ""
+    },
+    "fits": "FCX18 Land Cruiser 80, FCX18 K10, FCX18 LC80 Brushless, FCX18 Sierra, FCX18II F-100 Brushed, FCX18II F-100 Brushless, FCX18II Bronco Brushed, FCX18II LC80 Brushed, FCX18II Bronco Brushless",
+    "notes": "NOT the same as the other 900mAh pack (SKU C3179). This one (SKU C2259) has a small white plug and its label reads 5C. The other has a yellow XT30 plug and is 25C. The page does not state the plug or C rating."
+  },
+  {
+    "url": "https://www.fmshobby.com/products/fms-lipo-battery-7-4v-900mah-25c-xt30",
+    "title": "FMS LIPO BATTERY 7.4V 900mAh 25C XT30",
+    "price": 16.99,
+    "was": "",
+    "in_stock": true,
+    "us_only": false,
+    "images": [
+      "https://img-va.myshopline.com/image/store/1772248208561/C3179-edccab27-7817-48cc-9188-5792099c1d7e.jpg"
+    ],
+    "specs": {
+      "voltage": "7.4V",
+      "cells": "",
+      "mah": "900mAh",
+      "c_rating": "25C",
+      "plug": "XT30",
+      "size": "",
+      "weight": ""
+    },
+    "fits": "",
+    "notes": "NOT the same as the other 900mAh pack (SKU C2259). This one (SKU C3179) has an XT30 plug and is 25C. The page does not say which models it fits. Do not assume it fits the FCX18 cars."
+  },
+  {
+    "url": "https://www.fmshobby.com/products/lipo-battery-2s-7-4v-2000mah-2c-xt30",
+    "title": "LIPO BATTERY 2S 7.4V 2000mAh 20C XT30",
+    "price": 24.99,
+    "was": "",
+    "in_stock": true,
+    "us_only": false,
+    "images": [
+      "https://img-va.myshopline.com/image/store/1772248208561/C1629.jpg"
+    ],
+    "specs": {
+      "voltage": "7.4V",
+      "cells": "2S",
+      "mah": "2000mAh",
+      "c_rating": "20C",
+      "plug": "XT30",
+      "size": "",
+      "weight": ""
+    },
+    "fits": "",
+    "notes": "The \"2c\" in the address looks like a typo. The title and the label in the photo both say 20C. The page does not say which models it fits."
+  },
+  {
+    "url": "https://www.fmshobby.com/products/fms-lipo-battery-7-4v-2000mah-20c-xt60",
+    "title": "FMS Lipo Battery 7.4V 2000mAH 20C XT60",
+    "price": 24.99,
+    "was": "",
+    "in_stock": true,
+    "us_only": false,
+    "images": [
+      "https://img-va.myshopline.com/image/store/1772248208561/APSC23000.jpg"
+    ],
+    "specs": {
+      "voltage": "7.4V",
+      "cells": "",
+      "mah": "2000mAH",
+      "c_rating": "20C",
+      "plug": "XT60",
+      "size": "",
+      "weight": ""
+    },
+    "fits": "FSC18 Ford Bronco Brushed/Brushless",
+    "notes": "The store list shows \"Low inventory\"."
+  },
+  {
+    "url": "https://www.fmshobby.com/products/1-10-f100-lipo-battery-7-4v-3300mah-30c",
+    "title": "FMS 2S Lipo Battery 7.4V 3300mah 30C XT60 Plug",
+    "price": 29.99,
+    "was": "",
+    "in_stock": true,
+    "us_only": false,
+    "images": [
+      "https://img-va.myshopline.com/image/store/1772248208561/APSC22120.jpg"
+    ],
+    "specs": {
+      "voltage": "7.4V",
+      "cells": "2S",
+      "mah": "3300mah",
+      "c_rating": "30C",
+      "plug": "XT60",
+      "size": "",
+      "weight": ""
+    },
+    "fits": "1:6 Jimny, FCX10 LC80, FCX10 K5, FCX10 PRO LC80, 1:10 FJ40, 1:10 Mashigan, 1:10 Atlas, FCX10 Discovery/Range Rover/Defender 110, 1:10 Canyon, 1:10 F100",
+    "notes": "The page lists the FJ40, Mashigan, Atlas, Canyon and FCX10 PRO LC80. The site recommends 5,000 mAh for these, so this pack is smaller. \"1:10 F100\" does not say whether that means the 2WD or the brushless truck."
+  },
+  {
+    "url": "https://www.fmshobby.com/products/fms-2s-lipo-battery-7-4v-4400mah-30c",
+    "title": "FMS 2S LIPO BATTERY 7.4V 4400mAh 30C XT60 Plug",
+    "price": 49.99,
+    "was": "",
+    "in_stock": true,
+    "us_only": false,
+    "images": [
+      "https://img-va.myshopline.com/image/store/1772248208561/fdd1e8056797428a88a369df3b5f97ed.jpg"
+    ],
+    "specs": {
+      "voltage": "7.4V",
+      "cells": "2S",
+      "mah": "4400mAh",
+      "c_rating": "30C",
+      "plug": "XT60",
+      "size": "",
+      "weight": ""
+    },
+    "fits": "1:6 Jimny, FCX10 LC80, FCX10 K5, FCX10 PRO LC80, 1:10 FJ40, 1:10 Mashigan, 1:10 Atlas, FCX10 Discovery/Range Rover/Defender 110, 1:10 Canyon, FCX10 LC80 Brushless",
+    "notes": "The page does not list the 1:10 F100, although the 3300mAh page does. The site recommends 5,000 mAh for several of these cars, so this pack is slightly smaller."
+  },
+  {
+    "url": "https://www.fmshobby.com/products/tfl-explorer-1158-3s-1950mah-lithium-battery",
+    "title": "TFL Explorer 1158 3S 1950mAh Lithium Battery",
+    "price": 36.99,
+    "was": "",
+    "in_stock": true,
+    "us_only": false,
+    "images": [
+      "https://img-va.myshopline.com/image/store/1772248208561/FMS149B15.webp"
+    ],
+    "specs": {
+      "voltage": "",
+      "cells": "3S",
+      "mah": "1950mAh",
+      "c_rating": "",
+      "plug": "",
+      "size": "",
+      "weight": ""
+    },
+    "fits": "TFL Explorer 1158",
+    "notes": "The model comes from the title. The page has no description. The page does not state the voltage, C rating or plug. The label in the photo reads 11.1V and 30C, and the plug is yellow."
+  }
+]
