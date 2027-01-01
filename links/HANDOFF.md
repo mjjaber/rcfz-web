@@ -64,3 +64,7 @@ Pull, `npm run links -- apply fms`, `npm test`, build, push, update the preview.
   - The GoAffPro tracking script loads on the flywingrc.com home page. It was not found on the flywingusa.com home page, and no other affiliate tool was seen there. Tracking could still happen in a way the page does not show.
   - The portal will make a flywingusa.com link, but it only adds the code to the address. That does not prove the store tracks it.
   - The owner needs to ask Flywing whether `RCFLIGHTZONE` and `MICHAELJ` count on flywingusa.com. No portal for that store was found.
+- Flywing items to add, read from the store on 2027-01-01: `links/flywing-items.json` has all 265 flywingrc.com items that were not on the site. The owner asked for everything, including small parts.
+  - 10 of them are the same part listed twice by the store. Those have `duplicate_of` filled in. 10 items are out of stock.
+  - Left out: the new AW-109, BELL-204 and BELL-206 ACE helicopters and the FY-RC02 transmitter. Their pages say they are not yet available in the owner's region.
+  - Nothing was added from flywingusa.com, because tracking there is not confirmed.
