@@ -1,0 +1,32 @@
+---
+---
+<section class="jump" data-jump aria-label="A monster truck does a backflip as you scroll">
+  <div class="pin">
+    <img class="poster" src="/jump.webp" alt="A blue and yellow RC monster truck upside down above a dirt ramp" width="2000" height="1125" loading="lazy" />
+    <canvas aria-hidden="true"></canvas>
+    <div class="wrap words">
+      <h2>Send it.</h2>
+      <div class="read num" aria-hidden="true"><p><b data-deg>0</b><span>degrees round</span></p><p><b data-feet>0.0</b><span>feet up</span></p></div>
+    </div>
+  </div>
+</section>
+<script>
+  import { webgl, calm } from '../three/stage';
+  const root = document.querySelector<HTMLElement>('[data-jump]')!, canvas = root.querySelector('canvas')!, deg = root.querySelector('[data-deg]')!, feet = root.querySelector('[data-feet]')!;
+  if (calm() || !webgl()) root.classList.add('still');
+  else {
+    new IntersectionObserver(async (e, io) => {
+      if (!e[0].isIntersecting) return; io.disconnect();
+      const [{ createJump }] = await Promise.all([import('../three/jump'), document.fonts.load('900 40px "Anybody Variable"')]), api = createJump(canvas), pin = root.querySelector<HTMLElement>('.pin')!;
+      const at = () => { const r = root.getBoundingClientRect(), p = Math.max(0, Math.min(1, -r.top / (r.height - pin.offsetHeight))); api.set(p); };
+      addEventListener('scroll', at, { passive: true }); addEventListener('resize', at); at(); api.onAir = d => { deg.textContent = String(d.deg); feet.textContent = d.feet.toFixed(1); }; api.start(); root.classList.add('ready');
+    }, { rootMargin: '900px' }).observe(root);
+  }
+</script>
+<style>
+  .jump { height: 330svh; background: #e08a4a; } .pin { position: sticky; top: 0; height: 100svh; min-height: 520px; overflow: hidden; } .still { height: auto; }
+  .poster, canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } canvas { opacity: 0; transition: opacity .4s; } .ready canvas { opacity: 1; }
+  .words { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: space-between; padding-block: clamp(96px, 13vh, 150px) clamp(28px, 6vh, 64px); color: #fff; }
+  h2 { font-size: clamp(3.4rem, 13vw, 13rem); font-weight: 900; line-height: .84; font-stretch: 124%; text-shadow: 0 .02em 0 rgba(110, 42, 12, .45); } .ready h2 { opacity: 0; } .still .read { display: none; }
+  .read { display: flex; gap: clamp(20px, 4vw, 60px); } .read p { display: flex; flex-direction: column; } .read b { font: 900 clamp(2.4rem, 6vw, 5.400rem)/.9 var(--display); font-stretch: 108%; min-width: 2.3ch; text-shadow: 0 .02em 0 rgba(110, 42, 12, .45); } .read span { font-weight: 650; margin-top: 6px; text-shadow: 0 1px 3px rgba(90, 30, 5, .6); }
+</style>

@@ -1,0 +1,38 @@
+:root {
+  --sky: #2f8df0; --sky-deep: #1260cf; --sky-pale: #cfe8fb; --navy: #0b2350; --ink: #0c1a36; --white: #fff; --paper: #f4f9fe;
+  --yellow: #ffc21a; --red: #e4311d; --red-deep: #bf2412; --clay: #c4602b; --clay-deep: #8e3d17; --sand: #ffe3b8; --green: #2f8f46;
+  --line: rgba(12, 26, 54, .16); --mute: #4a5a78;
+  --display: 'Anybody Variable', 'Arial Black', sans-serif; --body: 'Instrument Sans Variable', 'Helvetica Neue', Arial, sans-serif;
+  --gut: max(clamp(16px, 4vw, 56px), env(safe-area-inset-left, 0px)); --r: 18px; --ease: cubic-bezier(.2, .8, .2, 1);
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 88px; }
+body { margin: 0; background: var(--white); color: var(--ink); font: 450 17px/1.55 var(--body); overflow-x: clip; }
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; } ul, ol { padding: 0; list-style: none; }
+h1, h2, h3, .d { font-family: var(--display); font-weight: 850; font-stretch: 118%; line-height: .98; letter-spacing: -.015em; text-wrap: balance; }
+h1 { font-size: clamp(2.5rem, 6.6vw, 6rem); } h2 { font-size: clamp(2rem, 4.9vw, 4.25rem); } h3 { font-size: clamp(1.15rem, 1.7vw, 1.5rem); line-height: 1.08; }
+p { text-wrap: pretty; } a { color: inherit; } img, canvas, svg { display: block; max-width: 100%; }
+button, input, select, textarea { font: inherit; color: inherit; } button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; box-shadow: 0 0 0 3px var(--ink); border-radius: 8px; }
+.wrap { padding-inline: var(--gut); max-width: 1680px; margin-inline: auto; width: 100%; }
+.band { padding-block: clamp(64px, 9vw, 136px); position: relative; }
+.lede { font-size: clamp(1.1rem, 1.5vw, 1.35rem); line-height: 1.45; max-width: 44ch; }
+.num { font-variant-numeric: tabular-nums; } .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: fixed; top: 8px; left: 8px; z-index: 100; background: var(--yellow); padding: 12px 18px; border-radius: 10px; transform: translateY(-200%); } .skip:focus { transform: none; }
+
+/* Buttons press like switches: a hard lower edge that flattens when pushed. */
+.btn { --b: var(--red); --e: var(--red-deep); --t: #fff; display: inline-flex; align-items: center; justify-content: center; gap: .6em; min-height: 54px; padding: .5em 1.5em .6em; border: 0; border-radius: 14px; background: var(--b); color: var(--t); font: 800 1.05rem/1.1 var(--display); font-stretch: 105%; text-decoration: none; text-align: center; box-shadow: 0 5px 0 var(--e); transition: transform .12s, box-shadow .12s, background .2s; }
+.btn:hover { transform: translateY(-2px); box-shadow: 0 7px 0 var(--e); } .btn:active { transform: translateY(5px); box-shadow: 0 0 0 var(--e); }
+.btn.y { --b: var(--yellow); --e: #cf9300; --t: var(--ink); } .btn.w { --b: #fff; --e: #b9cfe6; --t: var(--ink); } .btn.n { --b: var(--navy); --e: #04122f; } .btn.s { min-height: 44px; font-size: .95rem; padding-inline: 1.1em; }
+.btn svg { width: 1.1em; height: 1.1em; flex: none; }
+.link { font-weight: 650; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+
+/* Checkerboard trim: what modellers put under a wing so they can tell which way up it is. */
+.checks { height: 28px; background: conic-gradient(var(--c1, #fff) 25%, var(--c2, var(--red)) 0 50%, var(--c1, #fff) 0 75%, var(--c2, var(--red)) 0) 0 0 / 28px 28px; }
+
+@view-transition { navigation: auto; }
+::view-transition-group(*) { animation-duration: .45s; animation-timing-function: var(--ease); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } @view-transition { navigation: none; } }
+
+.prose { max-width: calc(74ch + 2 * var(--gut)); padding-block: clamp(40px, 7vw, 96px) 120px; line-height: 1.65; } .prose h1 { font-size: clamp(2.3rem, 5vw, 4.25rem); margin-bottom: 24px; } .prose h2 { font-size: 1.6rem; margin: 1.9em 0 .5em; } .prose p + p { margin-top: 1em; } .prose .btn { margin-top: 20px; } .prose a:not(.btn) { text-underline-offset: 4px; }

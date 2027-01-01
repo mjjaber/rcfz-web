@@ -1,0 +1,9 @@
+---
+import Base from '../../layouts/Base.astro';
+import Shelf from '../../components/Shelf.astro';
+import { products } from '../../lib/catalog';
+import { brandSlug } from '../../lib/words';
+export const getStaticPaths = () => [...new Set(products.map(p => p.brand))].map(b => ({ params: { brand: brandSlug(b) }, props: { b, items: products.filter(p => p.brand === b) } }));
+const { b, items } = Astro.props, n = (k: string) => items.filter(p => p.kind === k).length, parts = [[n('plane'), 'plane'], [n('car'), 'car'], [n('gear'), 'piece', ' of gear']].filter(([c]) => c).map(([c, w, t]) => `${c} ${w}${c === 1 ? '' : 's'}${t ?? ''}`);
+---
+<Base title={b} description={`${parts.join(' and ')} from ${b}, with specs, skill level and what each one still needs.`}><Shelf items={items} title={b} intro={`${parts.join(' and ')}. We are an independent shop, not ${b}.`} tone={n('plane') >= n('car') && n('plane') ? 'yellow' : n('car') ? 'clay' : 'navy'} hideBrand /></Base>

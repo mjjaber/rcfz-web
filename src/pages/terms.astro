@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import { hasStore } from '../lib/catalog';
+import { site } from '../data/site';
+---
+<Base title="Terms" description="The ground rules for using this site.">
+  <article class="wrap prose"><h1>Terms</h1>
+    <h2>Using this site</h2><p>This site is run by {site.legalName ?? site.name}. Specs, prices and availability come from makers and stores and can be wrong or out of date. Check the store's page before you buy.</p>
+    <h2>Stores we link to</h2><p>When you buy from a store we link to, your contract is with that store. It handles payment, shipping, warranty and returns.</p>
+    {hasStore && <><h2>Orders with us</h2><p>An order is accepted when we confirm it. If we cannot supply something, or a price was clearly a mistake, we will tell you and refund you in full.</p></>}
+    <h2>Fly and drive safely</h2><p>RC models are fast, and some are heavy. You are responsible for following the maker's instructions, the law and plain good sense. Our guides are general information, not legal advice.</p>
+    <h2>Names and pictures</h2><p>Brand and product names belong to their owners and are used here to say what a product is. Using them does not mean those companies endorse us. The illustrations, text and code on this site are ours.</p>
+    <p>Last updated {site.pricesChecked}.</p></article>
+</Base>

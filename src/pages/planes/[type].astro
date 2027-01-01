@@ -1,0 +1,9 @@
+---
+import Base from '../../layouts/Base.astro';
+import Shelf from '../../components/Shelf.astro';
+import { planes as all, TYPES } from '../../lib/catalog';
+import { typeIntro } from '../../data/types';
+export const getStaticPaths = () => Object.keys(TYPES).filter(t => all.some(p => p.type === t)).map(type => ({ params: { type }, props: { items: all.filter(p => p.type === type) } }));
+const { type } = Astro.params, { items } = Astro.props, types = Object.keys(TYPES).filter(t => all.some(p => p.type === t));
+---
+<Base title={`RC ${TYPES[type].many.toLowerCase()}`} description={typeIntro[type]}><Shelf items={items} title={TYPES[type].many} intro={typeIntro[type]} tone="yellow" types={types} current={type} hideType /></Base>

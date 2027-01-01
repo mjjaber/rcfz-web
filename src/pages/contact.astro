@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+import { hasStore, products } from '../lib/catalog';
+import { site } from '../data/site';
+const stores = [...new Map(products.filter(p => p.mode === 'affiliate').map(p => [p.seller.name, p.seller])).values()].sort((a, b) => a.name.localeCompare(b.name));
+---
+<Base title="Contact" description="Who to talk to about an order, a listing or a broken part.">
+  <article class="wrap prose"><h1>Contact</h1>
+    {site.email && <><p class="lede">Spotted a wrong price, or want help choosing? <a href={`mailto:${site.email}`}>{site.email}</a></p></>}
+    {stores.length > 0 && <><h2>About an order</h2><p>{hasStore ? 'If you bought from one of these stores through our link, contact them directly.' : 'We do not take orders ourselves, so the store that charged you is the one that can help with shipping, returns and broken parts.'}</p><ul class="stores">{stores.map(s => <li><a href={s.home} rel="nofollow noopener" target="_blank">{s.name}</a></li>)}</ul></>}
+    <h2>Not sure what to buy?</h2><p>Try the <a href="/match/">match finder</a>. It asks four questions and shows its reasons.</p></article>
+</Base>
+<style>.stores { columns: 3 180px; } .stores li { padding: 6px 0; }</style>

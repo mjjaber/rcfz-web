@@ -1,0 +1,20 @@
+---
+import Guide from '../../components/Guide.astro';
+import { planes, gear, READY } from '../../lib/catalog';
+const g = (t: string) => gear.find(p => p.type === t)!; const items = [['Plane', planes.find(p => p.slug === 'eflite-apprentice-sts-15e')!.render], ['Receiver', g('receiver').render], ['Radio', g('radio').render], ['Battery', gear.find(p => /2200/.test(p.name))!.render], ['Charger', g('charger').render]];
+const rows: [string, string, number[]][] = [['RTF', 'Ready to fly', [1, 1, 1, 1, 1]], ['RTF Basic', 'Ready to fly, add battery', [1, 1, 1, 0, 0]], ['BNF Basic', 'Bind and fly', [1, 1, 0, 0, 0]], ['PNP', 'Plug and play', [1, 0, 0, 0, 0]]];
+---
+<Guide slug="whats-in-the-box">
+  <div slot="art" class="wrap boxart"><table><caption class="sr">What each box type includes</caption><thead><tr><td></td>{items.map(([n]) => <th scope="col">{n}</th>)}</tr></thead><tbody>{rows.map(([c, m, h]) => <tr><th scope="row"><b class="d">{c}</b><span>{m}</span></th>{h.map((v, i) => <td class:list={{ no: !v }}><img src={items[i][1]} alt={v ? 'Included' : 'Not included'} width="1200" height="900" loading="lazy" /></td>)}</tr>)}</tbody></table></div>
+  <h2>Start from what you already own</h2>
+  <p>If you own nothing, buy <strong>RTF</strong>. It costs more up front and less in total, and nothing in the box needs matching to anything else. Check for "RTF Basic", which leaves the battery and charger to you.</p>
+  <p>If you own a Spektrum radio, look at <strong>BNF</strong>. The plane has a Spektrum-compatible receiver inside, usually with a stabilizer. You pair it with your radio and go.</p>
+  <p>If you own another brand of radio, buy <strong>PNP</strong>. Motor, speed control and servos are fitted. You add a receiver that speaks your radio's language.</p>
+  <h2>A radio and a receiver must match</h2>
+  <p>Each brand has its own protocol. Spektrum uses DSMX, RadioMaster's newer radios use ExpressLRS, and Flysky uses AFHDS. They do not understand each other. A plane page here only suggests a radio that can talk to that plane, and each receiver says which radios it pairs with.</p>
+  <h2>How many channels?</h2>
+  <p>One channel moves one thing. Throttle, ailerons, elevator and rudder make four. Flaps add one and retracts add another, so a typical warbird wants six. Buying a radio with more than you need is the cheapest upgrade in the hobby, because the radio outlives the planes.</p>
+  <h2>Cars are simpler</h2>
+  <p><strong>RTR</strong> means ready to run: built, painted, with a radio. It does not promise a battery. <strong>Kit</strong> means you build it, which is the fun part for some people and a shock for others.</p>
+</Guide>
+<style is:global>.boxart { padding-bottom: clamp(30px, 5vw, 64px); overflow-x: auto; } .boxart table { min-width: 640px; width: 100%; border-collapse: separate; border-spacing: 0 10px; } .boxart th[scope=col] { text-align: center; padding: 0 0 4px; } .boxart th[scope=row] { text-align: left; padding: 14px 18px; background: #fff; border-radius: 16px 0 0 16px; width: 24%; } .boxart th b { display: block; font-size: clamp(1.2rem, 2.200vw, 2rem); } .boxart th span { font-weight: 500; font-size: .95rem; } .boxart tbody td { background: #fff; padding: 8px; width: 15.200%; } .boxart tbody td:last-child { border-radius: 0 16px 16px 0; } .boxart img { width: 100%; height: clamp(64px, 8vw, 116px); object-fit: contain; } .boxart .no img { filter: grayscale(1) contrast(.4) brightness(1.5); opacity: .28; }</style>

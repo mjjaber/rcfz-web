@@ -1,0 +1,1 @@
+{ "extends": "astro/tsconfigs/strict", "include": [".astro/types.d.ts", "src/**/*", "studio/**/*", "tests/**/*", "worker/**/*"], "exclude": ["dist", "node_modules"], "compilerOptions": { "noImplicitAny": true, "types": ["astro/client"] } }

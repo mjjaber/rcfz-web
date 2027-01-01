@@ -1,0 +1,66 @@
+---
+import Tile from './Tile.astro';
+import Icon from './Icon.astro';
+import { TYPES, LEVELS, READY, type Product } from '../lib/catalog';
+import { SPACE, brandSlug } from '../lib/words';
+interface Props { items: Product[]; title: string; intro: string; tone: 'yellow' | 'clay' | 'navy' | 'sky'; base?: string; current?: string; types?: string[]; hideType?: boolean; hideBrand?: boolean }
+const { items, title, intro, tone, types = [], current, hideType, hideBrand } = Astro.props;
+const count = <K extends keyof Product>(k: K) => { const m = new Map<string, number>(); items.forEach(p => p[k] != null && m.set(String(p[k]), (m.get(String(p[k])) ?? 0) + 1)); return m; };
+const brands = [...count('brand')].sort((a, b) => a[0].localeCompare(b[0])), levels = [...count('level')].sort(), readies = [...count('ready')].filter(([r]) => READY[r]?.short), spaces = [...count('space')].filter(([s]) => SPACE[s]), kinds = [...count('type')];
+const models = items.filter(p => p.kind !== 'gear'), onlyGear = !models.length, showcase = [items[0], items[Math.floor(items.length / 3)], items[Math.floor(items.length / 1.5)]].filter((p, i, a) => p && a.indexOf(p) === i);
+const sizeOf = (p: Product) => p.specs.wingspanMm ?? p.specs.lengthMm ?? 0;
+---
+<section class:list={['head', tone]}>
+  <div class="wrap">
+    <div class="say"><h1>{title}</h1><p class="lede">{intro}</p></div>
+    <div class="cast" aria-hidden="true">{showcase.map(p => <img src={p.render} alt="" width="1200" height="900" />)}</div>
+  </div>
+</section>
+{types.length > 1 && <nav class="kinds" aria-label="Types"><ul class="wrap">{types.map(t => { const r = TYPES[t], path = `/${r.kind === 'plane' ? 'planes' : r.kind === 'car' ? 'cars' : 'gear'}/${t}/`; return <li><a href={path} aria-current={current === t ? 'page' : undefined}>{r.many}</a></li>; })}</ul></nav>}
+<section class="shelf wrap" data-shelf>
+  <form class="bar" hidden role="search" aria-label="Filter">
+    <label class="find" id="search"><span class="sr">Search</span><Icon n="search" size={20} /><input type="search" name="q" placeholder="Search by name or brand" autocomplete="off" /></label>
+    {!hideType && kinds.length > 1 && <label><span>Type</span><select name="type"><option value="">Any</option>{kinds.map(([t]) => <option value={t}>{TYPES[t].many}</option>)}</select></label>}
+    {!hideBrand && brands.length > 1 && <label><span>Brand</span><select name="brand"><option value="">Any</option>{brands.map(([b, n]) => <option value={brandSlug(b)}>{b} ({n})</option>)}</select></label>}
+    {!onlyGear && levels.length > 1 && <label><span>Skill</span><select name="level"><option value="">Any</option>{levels.map(([l]) => <option value={l}>{LEVELS[+l as 1]}</option>)}</select></label>}
+    {readies.length > 1 && <label><span>In the box</span><select name="ready"><option value="">Any</option>{readies.map(([r]) => <option value={r}>{READY[r].short}</option>)}</select></label>}
+    {spaces.length > 1 && <label><span>Where</span><select name="space"><option value="">Anywhere</option>{spaces.map(([s]) => <option value={s}>{SPACE[s]}</option>)}</select></label>}
+    <label><span>Price</span><select name="max"><option value="">Any</option>{[100, 150, 200, 300, 400, 600, 1000].filter(n => items.some(p => p.show <= n) && items.some(p => p.show > n)).map(n => <option value={n}>Under ${n.toLocaleString('en-US')}</option>)}</select></label>
+    <label><span>Sort</span><select name="sort"><option value="">Mixed</option><option value="low">Price, low first</option><option value="high">Price, high first</option>{!onlyGear && <option value="big">Biggest first</option>}{!onlyGear && <option value="easy">Easiest first</option>}</select></label>
+  </form>
+  <p class="tally" role="status"><b class="num" data-n>{items.length}</b> <span data-w>{items.length === 1 ? 'item' : 'items'}</span><button class="link" type="button" data-clear hidden>Clear filters</button></p>
+  <ul class="grid">{items.map((p, i) => <li data-type={p.type} data-brand={brandSlug(p.brand)} data-level={p.level} data-ready={p.ready} data-space={p.space} data-price={p.show} data-size={sizeOf(p)} data-i={i} data-text={`${p.name} ${p.fullName} ${p.brand} ${TYPES[p.type].one} ${p.specs.scale ?? ''}`.toLowerCase()}><Tile p={p} h="h2" eager={i < 4} /></li>)}</ul>
+  <div class="none" hidden><h2>Nothing matches.</h2><p class="lede">Loosen one filter, or let the match finder suggest something close.</p><p><a class="btn" href="/match/">Find my match</a></p></div>
+</section>
+<script>
+  const root = document.querySelector<HTMLElement>('[data-shelf]');
+  if (root) {
+    const form = root.querySelector('form')!, grid = root.querySelector('.grid')!, cards = [...grid.children] as HTMLElement[], n = root.querySelector('[data-n]')!, w = root.querySelector('[data-w]')!, clear = root.querySelector<HTMLButtonElement>('[data-clear]')!, none = root.querySelector<HTMLElement>('.none')!;
+    form.hidden = false; form.addEventListener('submit', e => e.preventDefault());
+    const q = new URLSearchParams(location.search); for (const e of form.elements as unknown as HTMLInputElement[]) if (e.name && q.has(e.name)) { e.value = q.get(e.name)!; if (e.value !== q.get(e.name)) e.value = ''; }
+    const apply = (first = false) => {
+      const d = Object.fromEntries([...new FormData(form)].filter(([, v]) => String(v).trim())) as Record<string, string>, words = (d.q ?? '').toLowerCase().split(/\s+/).filter(Boolean); let k = 0;
+      for (const c of cards) { const s = c.dataset, ok = ['type', 'brand', 'level', 'ready', 'space'].every(x => !d[x] || s[x] === d[x]) && (!d.max || +s.price! <= +d.max) && words.every(x => s.text!.includes(x)); c.hidden = !ok; if (ok) k++; }
+      const by: Record<string, (a: HTMLElement, b: HTMLElement) => number> = { low: (a, b) => +a.dataset.price! - +b.dataset.price!, high: (a, b) => +b.dataset.price! - +a.dataset.price!, big: (a, b) => +b.dataset.size! - +a.dataset.size!, easy: (a, b) => +a.dataset.level! - +b.dataset.level! || +a.dataset.price! - +b.dataset.price! };
+      const order = [...cards].sort((a, b) => by[d.sort]?.(a, b) || +a.dataset.i! - +b.dataset.i!), draw = () => grid.append(...order);
+      if (!first && 'startViewTransition' in document && !matchMedia('(prefers-reduced-motion: reduce)').matches && k < 40) (document as any).startViewTransition(draw); else if (!first || d.sort) draw();
+      n.textContent = String(k); w.textContent = k === 1 ? 'item' : 'items'; const any = Object.keys(d).length > 0; clear.hidden = !any; none.hidden = k > 0;
+      if (!first) try { history.replaceState(null, '', any ? '?' + new URLSearchParams(d) : location.pathname); } catch { /* sandboxed preview */ }
+    };
+    let t = 0; form.addEventListener('input', e => { clearTimeout(t); t = window.setTimeout(apply, (e.target as HTMLInputElement).type === 'search' ? 140 : 0); }); clear.addEventListener('click', () => { form.reset(); for (const e of form.elements as unknown as HTMLInputElement[]) e.value = ''; apply(); (form.elements.namedItem('q') as HTMLInputElement).focus(); });
+    apply(true); if (location.hash === '#search') (form.elements.namedItem('q') as HTMLInputElement).focus();
+  }
+</script>
+<style>
+  .head { overflow: hidden; background: var(--c); color: var(--t, var(--ink)); } .yellow { --c: var(--yellow); } .clay { --c: var(--clay); --t: #fff; } .navy { --c: var(--navy); --t: #fff; } .sky { --c: var(--sky); --t: var(--ink); }
+  .head .wrap { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: center; gap: 24px; min-height: clamp(300px, 34vw, 500px); padding-block: 40px; } .say { position: relative; z-index: 1; } .say .lede { margin-top: 18px; }
+  .cast { position: relative; height: 100%; min-height: 240px; } .cast img { position: absolute; width: 62%; height: auto; } .cast img:nth-child(1) { left: 12%; top: -4%; width: 78%; z-index: 1; } .cast img:nth-child(2) { left: -12%; bottom: -12%; width: 50%; z-index: 2; } .cast img:nth-child(3) { right: -10%; bottom: -14%; width: 52%; z-index: 2; }
+  .kinds { border-bottom: 1px solid var(--line); background: #fff; } .kinds ul { display: flex; gap: 6px; overflow-x: auto; padding-block: 12px; scrollbar-width: none; } .kinds a { display: block; white-space: nowrap; padding: 10px 15px; border-radius: 12px; font-weight: 650; text-decoration: none; } .kinds a:hover { background: var(--sky-pale); } .kinds a[aria-current] { background: var(--ink); color: #fff; }
+  .shelf { padding-block: 22px 110px; } .bar { display: flex; flex-wrap: wrap; gap: 10px; } .bar[hidden] { display: none; } .bar label { position: relative; flex: 1 1 132px; display: flex; flex-direction: column; justify-content: center; min-height: 58px; padding: 7px 12px 5px; border: 2px solid var(--line); border-radius: 14px; background: #fff; } .bar label:focus-within { border-color: var(--ink); } .bar span:not(.sr) { font-size: 13px; color: var(--mute); line-height: 1.2; } .bar select, .bar input { width: 100%; border: 0; background: none; outline: none; padding: 0; font-weight: 600; min-height: 26px; } .bar select { cursor: pointer; } .bar select:focus-visible, .bar input:focus-visible { box-shadow: none; }
+  .bar .find { flex: 2 1 260px; flex-direction: row; align-items: center; gap: 10px; }
+  .tally { display: flex; align-items: center; gap: .35em; min-height: 44px; margin: 10px 2px 12px; } .tally button { border: 0; background: none; margin-left: 12px; padding: 8px; text-decoration: underline; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 16px; } .grid > li { display: grid; content-visibility: auto; contain-intrinsic-size: auto 390px; } .grid > li[hidden] { display: none; }
+  .none { padding: 60px 0; } .none .lede { margin: 14px 0 24px; } .none h2 { font-size: clamp(1.8rem, 4vw, 3rem); }
+  @media (max-width: 760px) { .head .wrap { grid-template-columns: 1fr; padding-block: 34px 10px; } .cast { min-height: 52vw; } .bar label { flex-basis: calc(50% - 5px); } .bar .find { flex-basis: 100%; } }
+  @media (max-width: 620px) { .grid { grid-template-columns: 1fr 1fr; gap: 10px; } .grid :global(.tile .txt) { padding: 4px 13px 14px; } .grid :global(.tile h2) { font-size: 1.05rem; } .grid :global(.tile .meta) { font-size: .875rem; } .grid :global(.tile .row) { flex-direction: column; gap: 5px; } .grid :global(.tile .row b) { font-size: 1.12rem; } .grid > li { contain-intrinsic-size: auto 290px; } }
+</style>

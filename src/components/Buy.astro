@@ -1,0 +1,6 @@
+---
+import Icon from './Icon.astro';
+import type { Product } from '../lib/catalog';
+const { p, small = false } = Astro.props as { p: Product; small?: boolean };
+---
+{p.mode === 'store' ? <button class:list={['btn', { s: small }]} type="button" data-add={p.slug}>Add to cart</button> : <a class:list={['btn', { s: small }]} href={p.buyUrl} target="_blank" rel="sponsored nofollow noopener">{small ? 'See it' : 'See it'} at {p.seller.name}<Icon n="out" /></a>}

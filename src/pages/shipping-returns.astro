@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+import { hasStore } from '../lib/catalog';
+import { site } from '../data/site';
+---
+<Base title="Shipping and returns" description="How orders ship and how to send something back." noindex={!hasStore}>
+  <article class="wrap prose"><h1>Shipping and returns</h1>
+    {hasStore ? <><h2>Shipping</h2><p>We ship within the United States. Most orders come straight from our supplier's warehouse. We ship within 30 days at the latest. If something will take longer, we will ask whether you want to wait or get your money back.</p><p>LiPo batteries travel by ground only.</p>
+    <h2>Arrived broken or wrong</h2><p>Tell us within 7 days with a photo of the box and the damage. We will replace it or refund you, and we pay the return postage.</p>
+    <h2>Changed your mind</h2><p>Send it back within 30 days, unused, unflown and in its original box, for a refund of the price you paid. You pay the return postage. Opened batteries cannot come back, for safety reasons.</p>
+    <h2>Flown or driven</h2><p>Crash damage is part of the hobby and is not covered. Maker warranties still apply to faulty parts.</p>
+    {site.email && <p>Start a return: <a href={`mailto:${site.email}`}>{site.email}</a></p>}</> : <p class="lede">We do not sell anything directly yet. Shipping and returns are handled by the store you buy from. <a href="/how-it-works/">How this works</a></p>}</article>
+</Base>

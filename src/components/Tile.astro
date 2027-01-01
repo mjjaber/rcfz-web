@@ -1,0 +1,19 @@
+---
+import { LEVELS, TYPES, money, inches, type Product } from '../lib/catalog';
+interface Props { p: Product; h?: 'h2' | 'h3'; eager?: boolean; big?: boolean }
+const { p, h: H = 'h3', eager = false, big = false } = Astro.props, s = p.specs;
+const [r, g, b] = [1, 3, 5].map(i => parseInt(p.tile.slice(i, i + 2), 16)), dark = r * 0.3 + g * 0.59 + b * 0.11 < 118;
+const fact = p.kind === 'plane' ? (s.wingspanMm ? `${inches(s.wingspanMm)} in wingspan` : '') : p.kind === 'car' ? [s.scale, s.topSpeedMph ? `${s.topSpeedMph} mph` : ''].filter(Boolean).join(', ') : s.channels ? `${s.channels} channels` : s.cells ? `${s.cells}S ${s.capacityMah ?? ''}${s.capacityMah ? 'mAh' : ''}` : s.watts ? `${s.watts} W` : '';
+---
+<a class:list={['tile', { dark, big }]} href={`/p/${p.slug}/`} style={`--f:${p.tile}`}>
+  <div class="pic" data-strip={p.kind === 'gear' ? undefined : p.strip}><img src={p.render} alt={`Illustration of the ${p.brand} ${p.name}`} width="1200" height="900" loading={eager ? 'eager' : 'lazy'} decoding="async" /></div>
+  <div class="txt"><H>{p.name}</H><p class="meta">{p.brand}, {TYPES[p.type].one.toLowerCase()}{fact && <>, <span class="num">{fact}</span></>}</p>
+    <p class="row"><b class="num">{money(p.show)}</b>{p.kind !== 'gear' && <span>{LEVELS[p.level]}</span>}</p></div>
+</a>
+<style is:global>
+  .tile { position: relative; display: flex; flex-direction: column; border-radius: var(--r); background: var(--f); color: var(--ink); text-decoration: none; overflow: hidden; transition: transform .35s var(--ease); isolation: isolate; } .tile.dark { color: #fff; }
+  .tile:hover { transform: translateY(-6px); } .tile .pic { position: relative; aspect-ratio: 4 / 3; margin: 8% 3% 0; } .tile .pic img, .tile .spin { position: absolute; inset: 0; width: 100%; height: 100%; } .tile .pic img { transition: transform .5s var(--ease); }
+  .spin { background: 50% 0 / 900% 100% no-repeat; transform: scale(1.06); } .live img { visibility: hidden; }
+  .tile .txt { padding: 6px 20px 20px; margin-top: auto; } .tile h3, .tile h2 { font-size: 1.3rem; line-height: 1.06; } .tile .meta { margin-top: 6px; font-size: .95rem; line-height: 1.35; } .tile .row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-top: 12px; } .tile .row b { font: 850 1.3rem/1 var(--display); } .tile .row span { font-size: .95rem; }
+  .tile.big h3 { font-size: clamp(1.5rem, 2.3vw, 2.2rem); } .tile.big .txt { padding: 8px 26px 26px; } .tile.big .row b { font-size: 1.7rem; }
+</style>

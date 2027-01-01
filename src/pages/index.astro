@@ -1,0 +1,70 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import Jump from '../components/Jump.astro';
+import Rail from '../components/Rail.astro';
+import LineUp from '../components/LineUp.astro';
+import Tile from '../components/Tile.astro';
+import Icon from '../components/Icon.astro';
+import { products, planes, cars, gear, bySlug, TYPES, hasStore, hasAffiliate, money, type Product } from '../lib/catalog';
+import { guides } from '../data/guides';
+import { site } from '../data/site';
+import { featured } from '../data/featured';
+const get = (l: string[]) => l.map(s => bySlug.get(s)).filter((p): p is Product => !!p);
+const span = planes.filter(p => p.top && p.specs.wingspanMm).sort((a, b) => a.specs.wingspanMm! - b.specs.wingspanMm!), line = span.filter((_, i) => i === 0 || i === span.length - 1 || i % Math.max(1, Math.floor(span.length / 24)) === 0);
+const small = span[0].specs.wingspanMm!, big = span[span.length - 1].specs.wingspanMm!; const ft = (v: number) => { const i = Math.round(v / 25.4); return i < 36 ? `${i} inches` : `${Math.round(i / 12)} feet`; };
+const kinds = (k: 'plane' | 'car', list: Product[]) => Object.entries(TYPES).filter(([t, v]) => v.kind === k && list.some(p => p.type === t)).map(([t, v]) => ({ t, v, n: list.filter(p => p.type === t).length }));
+const schema = { '@context': 'https://schema.org', '@type': 'WebSite', name: site.name, url: site.url };
+---
+<Base title={`${site.name}: RC planes, cars and the gear to run them`} description={`Fly the plane on the front page, then find a real one. ${products.length} RC planes, trucks and radios with real specs, skill levels and what each box leaves out.`} over schema={schema}>
+  <Hero />
+
+  <section class="planes band">
+    <div class="wrap row"><h2>Pick your wings</h2><p class="lede">{planes.length} planes, from a first trainer to a twin-jet Warthog. Skill level on every one.</p></div>
+    <Rail items={get(featured.planes)} label="Featured planes" />
+    <ul class="wrap types">{kinds('plane', planes).map(({ t, v, n }) => <li><a href={`/planes/${t}/`}>{v.many} <span class="num">{n}</span></a></li>)}</ul>
+  </section>
+
+  <section class="sizes">
+    <div class="wrap row"><h2>{ft(small)[0].toUpperCase() + ft(small).slice(1)} to {ft(big)}</h2><p class="lede">All drawn to one scale, so you know what has to fit in the car. Each square is a foot.</p></div>
+    <LineUp items={line} mm="clamp(.1px, .0125vw, .19px)" />
+  </section>
+
+  <Jump />
+
+  <section class="cars band">
+    <div class="wrap row"><h2>Then get muddy</h2><p class="lede">{cars.length} cars and trucks. Crawlers that fit on a bookshelf, and one that weighs 19 pounds.</p></div>
+    <Rail items={get(featured.cars)} label="Featured cars and trucks" />
+    <ul class="wrap types">{kinds('car', cars).map(({ t, v, n }) => <li><a href={`/cars/${t}/`}>{v.many} <span class="num">{n}</span></a></li>)}</ul>
+  </section>
+
+  <section class="ask" aria-labelledby="ask">
+    <h2 id="ask" class="wrap">Not sure? Answer four questions.</h2>
+    <div class="halves"><a class="air" href="/match/?k=plane"><img src="/renders/freewing-l-39-albatros-80mm.webp" alt="" width="1200" height="900" loading="lazy" /><span class="d">I want to fly</span></a><a class="ground" href="/match/?k=car"><img src="/renders/axial-rbx10-ryft-rock-bouncer.webp" alt="" width="1200" height="900" loading="lazy" /><span class="d">I want to drive</span></a></div>
+  </section>
+
+  <section class="wrap band fit">
+    <div><h2>It tells you what's missing</h2><p class="lede">Most RC planes ship without a radio, battery or charger. Each page here lists what the box leaves out and shows parts that fit.</p><p><a class="btn n" href="/gear/">See all the gear</a></p></div>
+    <ul>{get(featured.gear).map(p => <li><Tile p={p} /></li>)}</ul>
+  </section>
+
+  <section class="how">
+    <div class="wrap"><h2>Who you're buying from</h2>
+      <div class="facts">{hasAffiliate && <><p><b class="d">The store ships it.</b> Press "See it at" and you land on the product at a US hobby store or the maker. You pay them, and they handle delivery and returns.</p><p><b class="d">You pay their price.</b> Some stores pay us a commission. It does not change what you are charged.</p></>}{hasStore && <p><b class="d">Or we sell it.</b> Where you see "Add to cart", you buy from us and we look after the order.</p>}<p><b class="d">Our drawings, their photos.</b> Every model here is our own 3D illustration. Look at the store's photos before you pay.</p></div>
+      <p><a class="link" href="/how-it-works/">How this site makes money</a></p></div>
+  </section>
+
+  <section class="wrap band read"><h2>Read before you fly</h2><ul>{guides.map(g => <li><a href={`/guides/${g.slug}/`}><b class="d">{g.title}</b><span>{g.blurb}</span><Icon n="arrow" size={28} /></a></li>)}</ul></section>
+</Base>
+<style>
+  .row { display: grid; grid-template-columns: 1.500fr 1fr; gap: 20px 60px; align-items: end; margin-bottom: clamp(24px, 3vw, 44px); } h2 { font-size: clamp(2.3rem, 6.400vw, 6.400rem); font-weight: 900; }
+  .planes { background: var(--yellow); } .types { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; } .types a { display: flex; gap: 8px; align-items: baseline; padding: 12px 17px; border-radius: 13px; background: rgba(255, 255, 255, .6); text-decoration: none; font-weight: 650; transition: background .2s; } .types a:hover { background: #fff; } .types span { font-size: .9rem; opacity: .75; } .planes :global(.rail) { color: var(--ink); }
+  .sizes { background: var(--sky-deep); color: #fff; padding-top: clamp(64px, 9vw, 130px); }
+  .cars { background: var(--sand); }
+  .ask { background: #fff; padding-top: clamp(56px, 8vw, 110px); } .ask h2 { font-size: clamp(2rem, 5vw, 5rem); margin-bottom: clamp(24px, 3vw, 44px); } .halves { display: grid; grid-template-columns: 1fr 1fr; } .halves a { position: relative; display: block; overflow: hidden; text-decoration: none; height: clamp(300px, 46vw, 720px); } .air { background: linear-gradient(var(--sky), #a9d8fb); } .ground { background: linear-gradient(#f0a25e, var(--clay)); } .halves img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 2% 7% 13%; transition: transform .6s var(--ease); } .halves a:hover img { transform: scale(1.07) rotate(-3deg); } .halves span { position: absolute; left: clamp(16px, 3vw, 46px); bottom: clamp(18px, 3vw, 40px); font-size: clamp(1.5rem, 4.300vw, 4.300rem); font-weight: 900; } .halves a:focus-visible { outline-offset: -8px; }
+  .fit { display: grid; grid-template-columns: 1fr 1.25fr; gap: clamp(28px, 5vw, 90px); align-items: center; } .fit h2 { font-size: clamp(2rem, 4.600vw, 4.700rem); } .fit .lede { margin: 20px 0 28px; } .fit ul { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } .fit li { display: grid; }
+  .how { background: var(--navy); color: #fff; padding-block: clamp(56px, 7vw, 110px); } .how h2 { font-size: clamp(2rem, 4.600vw, 4.700rem); } .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 30px 50px; margin: 34px 0 30px; } .facts p { color: #d5dff0; } .facts b { display: block; font-size: 1.45rem; line-height: 1.05; margin-bottom: 10px; color: #fff; }
+  .read h2 { font-size: clamp(2rem, 4.600vw, 4.700rem); margin-bottom: 26px; } .read ul { border-top: 2px solid var(--ink); } .read a { display: grid; grid-template-columns: 1fr 1.2fr 28px; gap: 24px; align-items: center; padding: 22px 0; border-bottom: 1px solid var(--line); text-decoration: none; } .read b { font-size: clamp(1.3rem, 2.300vw, 2.100rem); } .read a :global(svg) { transition: transform .3s var(--ease); } .read a:hover :global(svg) { transform: translateX(8px); } .read a:hover b { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 3px; }
+  @media (max-width: 860px) { .row, .fit { grid-template-columns: 1fr; } .read a { grid-template-columns: 1fr 28px; gap: 6px 16px; } .read a span { grid-row: 2; } .read a :global(svg) { grid-row: 1 / 3; grid-column: 2; } }
+  @media (max-width: 560px) { .halves { grid-template-columns: 1fr; } .halves a { height: 74vw; } .fit ul { gap: 10px; } }
+</style>

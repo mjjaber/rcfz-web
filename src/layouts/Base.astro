@@ -1,0 +1,79 @@
+---
+import '@fontsource-variable/anybody/standard.css';
+import '@fontsource-variable/instrument-sans/index.css';
+import '../styles/global.css';
+import Logo from '../components/Logo.astro';
+import Icon from '../components/Icon.astro';
+import Cart from '../components/Cart.astro';
+import { site } from '../data/site';
+import { hasStore, hasAffiliate } from '../lib/catalog';
+interface Props { title: string; description: string; image?: string; over?: boolean; schema?: object; noindex?: boolean }
+const { title, description, image = '/og.png', over = false, schema, noindex } = Astro.props;
+const full = title.includes(site.name) ? title : `${title} | ${site.name}`, here = Astro.url.pathname, canon = new URL(here, site.url).href;
+const nav = [['Planes', '/planes/'], ['Cars', '/cars/'], ['Gear', '/gear/'], ['Find my match', '/match/'], ['Guides', '/guides/']];
+---
+<!doctype html>
+<html lang="en" data-root="/">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{full}</title><meta name="description" content={description} /><link rel="canonical" href={canon} />
+  {noindex && <meta name="robots" content="noindex" />}
+  <meta property="og:title" content={full} /><meta property="og:description" content={description} /><meta property="og:type" content="website" /><meta property="og:url" content={canon} /><meta property="og:image" content={new URL(image, site.url).href} /><meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#1260cf" /><link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  {schema && <script is:inline type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />}
+  <slot name="head" />
+</head>
+<body class:list={{ over }}>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top" data-top>
+    <div class="wrap">
+      <a class="brand" href="/" aria-label={`${site.name} home`}><Logo /><span class="d">RC Fly Design</span></a>
+      <nav aria-label="Main"><ul>{nav.map(([t, h]) => <li><a href={h} aria-current={here.startsWith(h) ? 'page' : undefined}>{t}</a></li>)}</ul></nav>
+      <div class="tools">
+        <a class="ico" href="/shop/#search" aria-label="Search the shop"><Icon n="search" /></a>
+        {hasStore && <button class="ico" data-cart-open aria-label="Open cart"><Icon n="cart" /><b data-cart-count hidden></b></button>}
+        <button class="ico burger" aria-expanded="false" aria-controls="sheet" aria-label="Menu" data-burger><Icon n="menu" /></button>
+      </div>
+    </div>
+    <div class="sheet" id="sheet" hidden><ul>{[...nav, ['Everything', '/shop/']].map(([t, h]) => <li><a class="d" href={h}>{t}</a></li>)}</ul></div>
+  </header>
+  <main id="main"><slot /></main>
+  <footer>
+    <div class="strip" aria-hidden="true"></div>
+    <div class="wrap cols">
+      <div><a class="brand" href="/"><Logo /><span class="d">RC Fly Design</span></a>
+        <p>{hasAffiliate ? 'We help you pick, then send you to the store that ships it. Some of those stores pay us a commission when you buy. Your price stays the same.' : 'RC planes, cars and the gear to run them.'} <a href="/how-it-works/">How this site makes money</a></p></div>
+      <ul><li><a href="/planes/">Planes</a></li><li><a href="/cars/">Cars and trucks</a></li><li><a href="/gear/">Radios, batteries, chargers</a></li><li><a href="/match/">Find my match</a></li></ul>
+      <ul><li><a href="/guides/first-plane/">Your first plane</a></li><li><a href="/guides/first-rc-car/">Your first RC car</a></li><li><a href="/guides/faa-rules/">FAA rules</a></li><li><a href="/guides/lipo-batteries/">LiPo batteries</a></li></ul>
+      <ul><li><a href="/contact/">Contact</a></li>{hasStore && <li><a href="/shipping-returns/">Shipping and returns</a></li>}<li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li></ul>
+    </div>
+    <div class="wrap fine"><p>© {new Date().getFullYear()} {site.name}. Brand and product names belong to their owners. Product pictures are our own 3D illustrations, not manufacturer photos.</p></div>
+  </footer>
+  {hasStore && <Cart />}
+  <script>
+    import { calm } from '../three/stage';
+    const top = document.querySelector<HTMLElement>('[data-top]')!, burger = top.querySelector<HTMLButtonElement>('[data-burger]')!, sheet = document.getElementById('sheet')!;
+    const set = () => top.classList.toggle('solid', scrollY > 24); addEventListener('scroll', set, { passive: true }); set();
+    const toggle = (o: boolean) => { sheet.hidden = !o; burger.setAttribute('aria-expanded', String(o)); top.classList.toggle('open', o); };
+    burger.addEventListener('click', () => toggle(sheet.hidden)); addEventListener('keydown', e => { if (e.key === 'Escape' && !sheet.hidden) { toggle(false); burger.focus(); } }); sheet.addEventListener('click', e => { if ((e.target as Element).closest('a')) toggle(false); });
+    // Tiles: moving across one banks the plane or walks around the car.
+    if (matchMedia('(hover: hover)').matches && !calm()) document.addEventListener('pointerover', e => {
+      const t = (e.target as Element).closest<HTMLElement>('[data-strip]'); if (!t || t.dataset.on) return; t.dataset.on = '1';
+      const s = document.createElement('div'); s.className = 'spin'; const im = new Image(); im.src = t.dataset.strip!; im.onload = () => { s.style.backgroundImage = `url("${im.src}")`; t.append(s); t.classList.add('live'); };
+      const host = t.closest<HTMLElement>('a') ?? t; host.addEventListener('pointermove', m => { const r = host.getBoundingClientRect(), k = Math.min(8, Math.max(0, Math.round(((m.clientX - r.left) / r.width) * 8))); s.style.backgroundPositionX = `${k * 12.5}%`; }); host.addEventListener('pointerleave', () => (s.style.backgroundPositionX = '50%'));
+    });
+  </script>
+</body>
+</html>
+<style>
+  .top { position: fixed; inset: 0 0 auto; z-index: 40; transition: background .25s, box-shadow .25s; } .top > .wrap { display: flex; align-items: center; gap: 24px; height: 76px; }
+  .top.solid, .top.open, body:not(.over) .top { background: #fff; box-shadow: 0 1px 0 var(--line); }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; flex: none; } .brand span { font-size: 1.28rem; font-weight: 900; font-stretch: 112%; white-space: nowrap; }
+  nav { margin-left: auto; } nav ul { display: flex; gap: clamp(2px, .6vw, 10px); } nav a { display: block; padding: 11px 13px; border-radius: 12px; text-decoration: none; font-weight: 650; } nav a:hover { background: rgba(255, 255, 255, .55); } .solid nav a:hover, body:not(.over) nav a:hover { background: var(--sky-pale); } nav a[aria-current] { background: var(--yellow); }
+  .tools { display: flex; gap: 2px; } .ico { position: relative; display: grid; place-items: center; width: 46px; height: 46px; border: 0; background: none; border-radius: 12px; } .ico:hover { background: var(--sky-pale); } .ico b { position: absolute; top: 2px; right: 2px; min-width: 20px; height: 20px; padding-inline: 5px; border-radius: 10px; background: var(--red); color: #fff; font-size: 12px; line-height: 20px; } .burger { display: none; }
+  .sheet { background: #fff; padding: 8px var(--gut) 28px; border-bottom: 1px solid var(--line); } .sheet a { display: block; padding: 10px 0; font-size: 2rem; text-decoration: none; }
+  main { min-height: 70vh; } body:not(.over) main { padding-top: 76px; }
+  footer { background: #1d2431; color: #e9eef6; } .strip { height: 78px; background: linear-gradient(90deg, #fff 62%, transparent 0) 0 50% / 104px 7px repeat-x, #2b3341; }
+  .cols { display: grid; grid-template-columns: 2.200fr repeat(3, 1fr); gap: 40px; padding-block: 56px 40px; } .cols p { margin-top: 18px; max-width: 46ch; color: #c5cfde; } .cols li a { display: inline-block; padding: 7px 0; text-decoration: none; } .cols li a:hover { text-decoration: underline; text-underline-offset: 4px; } .fine { padding-block: 0 40px; color: #a9b5c8; font-size: .9rem; } .fine p { max-width: 90ch; }
+  @media (max-width: 940px) { nav { display: none; } .tools { margin-left: auto; } .burger { display: grid; } .cols { grid-template-columns: 1fr 1fr; } .cols > div { grid-column: 1 / -1; } .top > .wrap { height: 66px; } body:not(.over) main { padding-top: 66px; } }
+</style>

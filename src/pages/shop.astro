@@ -1,0 +1,6 @@
+---
+import Base from '../layouts/Base.astro';
+import Shelf from '../components/Shelf.astro';
+import { products, TYPES } from '../lib/catalog';
+---
+<Base title="The whole shop" description={`${products.length} RC planes, cars, trucks, radios and batteries from the best-known makers, with real specs and what each one still needs.`}><Shelf items={products} title="Everything" intro={`${products.length} planes, trucks and the gear that runs them. Search, or narrow it down.`} tone="sky" /></Base>

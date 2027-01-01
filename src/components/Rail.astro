@@ -1,0 +1,14 @@
+---
+import Tile from './Tile.astro';
+import type { Product } from '../lib/catalog';
+const { items, label } = Astro.props as { items: Product[]; label: string };
+---
+<ul class="rail" aria-label={label} tabindex="0" data-rail>{items.map(p => <li><Tile p={p} big /></li>)}</ul>
+<script>
+  // Drag to scroll with a mouse. Touch and keyboard already work.
+  document.querySelectorAll<HTMLElement>('[data-rail]').forEach(r => { let x = 0, s = 0, on = false, moved = 0; r.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button) return; on = true; moved = 0; x = e.clientX; s = r.scrollLeft; }); addEventListener('pointermove', e => { if (!on) return; const d = e.clientX - x; moved = Math.max(moved, Math.abs(d)); if (moved > 5) { r.classList.add('drag'); r.scrollLeft = s - d; } }); addEventListener('pointerup', () => { on = false; r.classList.remove('drag'); }); r.addEventListener('dragstart', e => e.preventDefault()); r.addEventListener('click', e => { if (moved > 5) { e.preventDefault(); e.stopPropagation(); } }, true); });
+</script>
+<style>
+  .rail { display: flex; gap: 18px; overflow-x: auto; padding: 10px max(var(--gut), calc((100vw - 1680px) / 2 + var(--gut))) 22px; scroll-snap-type: x proximity; scroll-padding-inline: var(--gut); scrollbar-width: thin; scrollbar-color: currentColor transparent; cursor: grab; } .rail.drag { cursor: grabbing; scroll-snap-type: none; } .rail.drag :global(a) { pointer-events: none; }
+  .rail li { flex: 0 0 clamp(270px, 31vw, 470px); scroll-snap-align: start; display: grid; } .rail:focus-visible { border-radius: 0; outline-offset: -4px; }
+</style>
