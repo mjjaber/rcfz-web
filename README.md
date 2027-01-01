@@ -31,7 +31,7 @@ Your codes are already in, copied from the old site. They live in [`src/data/sel
 | Email, follower numbers, social links | [`src/data/site.ts`](src/data/site.ts) |
 | Store codes and discounts | [`src/data/sellers.ts`](src/data/sellers.ts) |
 | Merch | [`src/data/merch.ts`](src/data/merch.ts) |
-| The machines in the opening fly-by | the `acts` list in [`src/components/Hero.astro`](src/components/Hero.astro) |
+| The big photos on the opening screen, and the row of products under them | the `acts` and `row` lists in [`src/components/Hero.astro`](src/components/Hero.astro) |
 
 Add your YouTube, TikTok, Instagram and Facebook links in `site.ts` and they appear in the footer.
 

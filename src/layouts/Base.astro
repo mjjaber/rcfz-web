@@ -65,7 +65,7 @@ const codes = Object.values(sellers).filter((s, i, a) => s.code && a.findIndex(x
     import { flip, paint } from '../lib/hangar';
     paint(); addEventListener('storage', () => paint());
     const top = document.querySelector<HTMLElement>('[data-top]')!, burger = top.querySelector<HTMLButtonElement>('[data-burger]')!, sheet = document.getElementById('sheet')!;
-    const set = () => { top.classList.toggle('stuck', scrollY > 40); top.classList.toggle('solid', scrollY > (document.body.classList.contains('over') ? Math.max(80, (document.querySelector<HTMLElement>('[data-air]')?.offsetHeight ?? 0) - innerHeight * .5) : 10)); }; addEventListener('scroll', set, { passive: true }); set();
+    const set = () => { top.classList.toggle('stuck', scrollY > 40); top.classList.toggle('solid', scrollY > 10); }; addEventListener('scroll', set, { passive: true }); set();
     const toggle = (o: boolean) => { sheet.hidden = !o; burger.setAttribute('aria-expanded', String(o)); top.classList.toggle('open', o); };
     burger.addEventListener('click', () => toggle(sheet.hidden)); addEventListener('keydown', e => { if (e.key === 'Escape' && !sheet.hidden) { toggle(false); burger.focus(); } });
     document.addEventListener('click', async e => {
