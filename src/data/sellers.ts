@@ -8,7 +8,7 @@
  */
 export interface Seller { name: string; home: string; link: string; mode: 'affiliate' | 'store'; code?: { text: string; off: string }; about: string }
 export const sellers: Record<string, Seller> = {
-  fms: { name: 'FMS', home: 'https://www.fmshobby.com/', link: 'ref=wleruxtt', mode: 'affiliate', code: { text: '$10RCFZ', off: '10% off' }, about: 'Foam warbirds, ducted-fan jets, trainers and scale crawlers.' },
+  fms: { name: 'FMS', home: 'https://www.fmshobby.com/', link: 'ref=wleruxtt&utm_campaign=affiliate_promotions&utm_medium=affiliate&utm_source=goaffpro', mode: 'affiliate', code: { text: '$10RCFZ', off: '$10 off' }, about: 'Foam warbirds, ducted-fan jets, trainers and scale crawlers.' },
   flywing: { name: 'Flywing', home: 'https://flywingrc.com/', link: 'ref=RCFLIGHTZONE', mode: 'affiliate', code: { text: 'MICHAELJ', off: '10% off' }, about: 'GPS scale helicopters that hover on their own.' },
   flywingusa: { name: 'Flywing USA', home: 'https://flywingusa.com/', link: 'ref=RCFLIGHTZONE', mode: 'affiliate', code: { text: 'MICHAELJ', off: '10% off' }, about: 'The same helicopters, sold from the US store.' },
   hobbyking: { name: 'HobbyKing', home: 'https://hobbyking.com/en_us/', link: 'ref=nmi0zja&utm_source=tapfiliate&utm_medium=referral&utm_campaign=nmi0zja', mode: 'affiliate', about: 'Durafly, Avios, H-King, XFly, balsa kits, crawlers, boats and Turnigy batteries.' },
