@@ -1,9 +1,10 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Shelf from '../../components/Shelf.astro';
-import { DEPTS, deptList, inDept, type Dept } from '../../lib/catalog';
+import { DEPTS, cutsOf, deptList, inDept, type Dept } from '../../lib/catalog';
 import { typeIntro } from '../../lib/words';
-export const getStaticPaths = () => deptList.flatMap(dept => Object.keys(DEPTS[dept].types).filter(t => inDept(dept).some(p => p.type === t)).map(type => ({ params: { dept, type } })));
-const dept = Astro.params.dept as Dept, type = Astro.params.type!, name = DEPTS[dept].types[type], items = inDept(dept).filter(p => p.type === type);
+export const getStaticPaths = () => deptList.flatMap(dept => [...Object.keys(DEPTS[dept].types).filter(t => inDept(dept).some(p => p.type === t)), ...cutsOf(dept).map(c => c.id)].map(type => ({ params: { dept, type } })));
+const dept = Astro.params.dept as Dept, type = Astro.params.type!, slice = cutsOf(dept).find(c => c.id === type), name = slice?.title ?? DEPTS[dept].types[type], items = slice?.items ?? inDept(dept).filter(p => p.type === type), intro = slice?.intro ?? typeIntro[type];
+const low = name.toLowerCase().replace(/fpv/g, 'FPV').replace(/^v8 and v12$/, 'V8 and V12 engines').replace(/^3d/, '3D');
 ---
-<Base title={`RC ${name.toLowerCase()}`} description={`${items.length} ${name.toLowerCase()} with real photos and prices. ${typeIntro[type] ?? ''}`}><Shelf items={items} title={name} intro={typeIntro[type]} dept={dept} current={type} /></Base>
+<Base title={`RC ${low}`} description={`${items.length} ${low} with store photos and prices. ${intro ?? ''}`}><Shelf items={items} title={name} intro={intro} dept={dept} current={type} /></Base>

@@ -21,7 +21,7 @@ const far = [['airliner', 560, 163, 1, 9, 15, 74, -30], ['spitfire', 560, 270, -
     <h1 class="word" data-word>Just fly</h1>
     {acts.slice(1).map(a => <p class="word" data-word aria-hidden="true" style={`--k:${FIT[a.word!] ?? a.word!.length * .9}`}>{a.word}</p>)}
     {acts.map((a, i) => <div class:list={['fly', { first: !i }]} data-fly data-dir={a.dir} data-r={a.r} style={`--w:min(${a.size}vw, ${a.max}svh);--ar:${a.w}/${a.h};--mw:${Math.min(128, a.size * 1.6)}vw;--y:${a.y}%`}><img src={`/scene/${a.img}.webp`} srcset={`/scene/${a.img}-s.webp ${a.w / 2}w, /scene/${a.img}.webp ${a.w}w`} sizes={`(max-width: 620px) 120vw, ${a.size}vw`} alt={i ? '' : `${full(a.p)} in flight`} width={a.w} height={a.h} loading={i > 1 ? 'lazy' : 'eager'} decoding="async" /></div>)}
-    <div class="say wrap" data-say-first><p class="lede">{products.length} RC planes, jets, helicopters, drones and trucks, from the channel with 350,000 followers.</p><p class="acts"><a class="btn" href="/planes/">See the planes</a><a class="btn white" href="/top-picks/">What we fly</a></p></div>
+    <div class="say wrap" data-say-first><p class="lede">{products.length} RC planes, helicopters, drones, trucks and engines, from the channel with 350,000 followers.</p><p class="acts"><a class="btn" href="/planes/">See the planes</a><a class="btn white" href="/top-picks/">What we fly</a></p></div>
     <div class="cards">{acts.map((a, i) => <a class:list={['card', { on: !i }]} data-card href={`/p/${a.p.slug}/`}><span><b>{full(a.p)}</b><span class="num">{a.p.from && 'From '}{a.p.show == null ? 'Price at store' : money(a.p.show)}</span></span><Icon n="arrow" /></a>)}</div>
   </div>
 </section>

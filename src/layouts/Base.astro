@@ -45,7 +45,7 @@ const codes = Object.values(sellers).filter((s, i, a) => s.code && a.findIndex(x
         <button class="ico burger" type="button" aria-expanded="false" aria-controls="sheet" aria-label="Menu" data-burger><Icon n="menu" /></button>
       </div>
     </div>
-    <div class="sheet" id="sheet" hidden><ul>{[...nav, ...about, ['Guides', '/guides/'], ['Saved', '/hangar/']].map(([t, h]) => <li><a class="d" href={h}>{t}</a></li>)}</ul></div>
+    <div class="sheet" id="sheet" hidden><ul>{[...nav, ...about, ['Famous machines', '/models/'], ['Guides', '/guides/'], ['Saved', '/hangar/']].map(([t, h]) => <li><a class="d" href={h}>{t}</a></li>)}</ul></div>
   </header>
   <main id="main"><slot /></main>
   <footer class="dark">
@@ -53,7 +53,7 @@ const codes = Object.values(sellers).filter((s, i, a) => s.code && a.findIndex(x
       <div class="who"><a href="/"><img src="/brand/logo.webp" alt={`${site.name}, home`} width="360" height="277" loading="lazy" /></a>
         {hasAffiliate && <p>{site.name} takes part in affiliate programs. When you click a link and make a purchase, we may earn a commission. You pay the same price, and it helps support the channel. <a href="/how-it-works/">How it works</a></p>}</div>
       <ul>{deptList.map(d => <li><a href={`/${d}/`}>{DEPTS[d].title}</a></li>)}</ul>
-      <ul><li><a href="/top-picks/">Top picks</a></li><li><a href="/deals/">Deals</a></li><li><a href="/shop/">Everything</a></li><li><a href="/stores/">Stores and codes</a></li><li><a href="/merch/">Merch</a></li><li><a href="/guides/">Guides</a></li><li><a href="/hangar/">Saved models</a></li></ul>
+      <ul><li><a href="/top-picks/">Top picks</a></li><li><a href="/deals/">Deals</a></li><li><a href="/shop/">Everything</a></li><li><a href="/models/">Famous machines</a></li><li><a href="/stores/">Stores and codes</a></li><li><a href="/merch/">Merch</a></li><li><a href="/guides/">Guides</a></li><li><a href="/hangar/">Saved models</a></li></ul>
       <ul><li><a href="/about/">About</a></li><li><a href="/contact/">Contact</a></li>{hasStore && <li><a href="/shipping-returns/">Shipping and returns</a></li>}<li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li>{social.map(([n, u]) => <li><a href={u} target="_blank" rel="noopener">{n[0].toUpperCase() + n.slice(1)}</a></li>)}</ul>
     </div>
     <p class="wrap fine">© {new Date().getFullYear()} {site.name}. Product names and photos belong to their makers and stores.</p>

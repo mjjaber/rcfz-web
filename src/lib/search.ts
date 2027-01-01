@@ -9,5 +9,5 @@ export function finds(text: string, query: string): boolean {
   });
 }
 /** "car" should open with cars, not with something that has carbon in its name. */
-const SHELF: Record<string, string> = { plane: 'planes', airplane: 'planes', heli: 'helicopters', helicopter: 'helicopters', copter: 'helicopters', drone: 'drones', quad: 'drones', quadcopter: 'drones', car: 'cars', truck: 'cars', crawler: 'cars', boat: 'boats', battery: 'gear', batterie: 'gear', lipo: 'gear', charger: 'gear', radio: 'gear', transmitter: 'gear', goggle: 'gear', gear: 'gear' };
+const SHELF: Record<string, string> = { plane: 'planes', airplane: 'planes', heli: 'helicopters', helicopter: 'helicopters', copter: 'helicopters', drone: 'drones', quad: 'drones', quadcopter: 'drones', car: 'cars', truck: 'cars', crawler: 'cars', boat: 'boats', tank: 'cars', excavator: 'cars', digger: 'cars', engine: 'engines', v8: 'engines', v12: 'engines', receiver: 'gear', battery: 'gear', batterie: 'gear', lipo: 'gear', charger: 'gear', radio: 'gear', transmitter: 'gear', goggle: 'gear', gear: 'gear' };
 export const shelfOf = (query: string): string | undefined => query.toLowerCase().split(/\s+/).map(w => SHELF[w.replace(/s$/, '')]).find(Boolean);

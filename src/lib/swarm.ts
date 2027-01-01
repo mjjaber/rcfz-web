@@ -3,12 +3,12 @@ import type { Slim } from './types';
 import { catalog, money, root } from './client';
 import { calm } from './device';
 
-const CW = 192, CH = 144, COLS = 18, NEAR = 0.42, FAR = 6.4;
+const CW = 160, CH = 120, COLS = 18, NEAR = 0.42, FAR = 6.4;
 type Mode = 'air' | 'price' | 'size' | 'kind';
 interface It { p: Slim; w: number; h: number; i: number; x: number; y: number; z: number; sx: number; sy: number; sw: number; a: number; f: [number, number, number, number]; t0: number; wait: number; big?: HTMLImageElement }
 interface Spot { x: number; y: number; w: number; a: number }
 interface Tick { x: number; y: number; t: string }
-const NAMES: Record<string, string> = { planes: 'Planes', helicopters: 'Helis', drones: 'Drones', cars: 'Cars', boats: 'Boats', gear: 'Gear' };
+const NAMES: Record<string, string> = { planes: 'Planes', helicopters: 'Helis', drones: 'Drones', cars: 'Cars', boats: 'Boats', engines: 'Engines', gear: 'Gear' };
 const ease = (t: number) => 1 - Math.pow(1 - t, 4), clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
 export async function swarm(box: HTMLElement) {
@@ -19,7 +19,7 @@ export async function swarm(box: HTMLElement) {
   const all = list.filter(p => p.c);
   const its: It[] = all.map((p, k) => { const o: It = { p, w: p.c![0], h: p.c![1], i: p.c![2], x: 0, y: 0, z: 0, sx: 0, sy: 0, sw: 0, a: 0, f: [0, 0, 0, 0], t0: -1e9, wait: 0 }; put(o, NEAR + ((k + rnd()) / all.length) * (FAR - NEAR)); return o; });
   /** The part of a sheet cell the photo really covers, 0 to 1. */
-  const fill = (o: It) => Math.min(188, (140 * o.w) / o.h) / CW;
+  const fill = (o: It) => Math.min(156, (116 * o.w) / o.h) / CW;
 
   const layout = () => {
     const small = W < 700, gut = small ? 14 : Math.max(24, W * 0.04), top = small ? 176 : 208, foot = small ? 34 : 64, AW = W - gut * 2, AH = H - top - foot; ticks = []; spots = its.map(() => ({ x: W / 2, y: H / 2, w: 20, a: 0 })); if (mode === 'air') return;

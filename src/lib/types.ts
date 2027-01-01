@@ -1,4 +1,4 @@
-export type Dept = 'planes' | 'helicopters' | 'drones' | 'cars' | 'boats' | 'gear';
+export type Dept = 'planes' | 'helicopters' | 'drones' | 'cars' | 'boats' | 'engines' | 'gear';
 /** One photo: width, height, and whether its background is plain white. */
 export type Photo = [number, number, boolean];
 export interface Version { label: string; price: number; was?: number; stock: boolean; ready?: string; photo?: number | string; url?: string; ref: string; cost?: number; top?: boolean; /** What this version still needs, when the product's own line is wrong for it. */ add?: string }

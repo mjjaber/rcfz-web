@@ -1,0 +1,13 @@
+---
+import Base from '../../layouts/Base.astro';
+import Legends from '../../components/Legends.astro';
+import { families } from '../../lib/catalog';
+const n = families.reduce((a, f) => a + f.all.length, 0);
+---
+<Base title="Famous machines, side by side" description={`${families.length} famous planes, helicopters and trucks as RC models: ${families.slice(0, 6).map(f => f.name).join(', ')} and more. ${n} models compared by size and price.`}>
+  <section class="wrap head"><h1>Famous machines</h1><p class="lede">Pick the one you have always wanted, then see every version of it at one scale, with prices.</p></section>
+  <section class="wrap body"><Legends h="h2" /></section>
+</Base>
+<style>
+  .head { padding-block: clamp(34px, 5vw, 84px) clamp(26px, 3.4vw, 50px); display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 40px; } .head h1 { padding-left: clamp(0px, 9vw, 120px); } .body { padding-bottom: clamp(90px, 10vw, 160px); } @media (max-width: 760px) { .head h1 { padding-left: 96px; } }
+</style>

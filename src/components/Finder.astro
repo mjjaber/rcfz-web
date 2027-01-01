@@ -3,7 +3,7 @@ import { products, deptList, TONE } from '../lib/catalog';
 import Tile from './Tile.astro';
 import Icon from './Icon.astro';
 const first = products.filter(p => p.dept === 'planes' && p.level === 1 && p.show && p.show <= 300 && p.stock !== false).sort((a, b) => +!!b.pick - +!!a.pick || +(b.action ?? 0) - +(a.action ?? 0)).slice(0, 4);
-const say: Record<string, string> = { planes: 'plane', helicopters: 'helicopter', drones: 'drone', cars: 'car or truck', boats: 'boat' };
+const say: Record<string, string> = { planes: 'plane', helicopters: 'helicopter', drones: 'drone', cars: 'car or truck', boats: 'boat', engines: 'mini engine' };
 ---
 <section class="find sect"><div class="wrap">
   <form class="d" data-finder {...Object.fromEntries(deptList.map(d => [`data-${d}`, TONE[d][0]]))} aria-label="Find something to fly or drive">

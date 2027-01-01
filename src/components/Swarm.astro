@@ -1,12 +1,12 @@
 ---
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { products } from '../lib/catalog';
+import { cuts } from '../lib/catalog';
 // The photo sheet and the list of who sits where must always match, so the sheet's address changes when it does.
 const stamp = createHash('md5').update(readFileSync('public/scene/all.webp')).digest('hex').slice(0, 8);
 ---
 <section class="swarm" data-swarm={stamp} aria-label="Every product at once"><img class="bg" src="/scene/sky.webp" srcset="/scene/sky-s.webp 1000w, /scene/sky.webp 2400w" sizes="100vw" alt="" width="2400" height="1600" loading="lazy" decoding="async" /><canvas aria-hidden="true"></canvas>
-  <div class="wrap hd"><h2>All {products.length} at once</h2><div class="ctl"><div class="modes" role="group" aria-label="Arrange the products"><button type="button" data-m="air" aria-pressed="true">In the air</button><button type="button" data-m="price" aria-pressed="false">By price</button><button type="button" data-m="size" aria-pressed="false">By size</button><button type="button" data-m="kind" aria-pressed="false">By kind</button></div><a class="more" href="/shop/">As a list</a></div></div>
+  <div class="wrap hd"><h2>{Object.keys(cuts).length} at once</h2><div class="ctl"><div class="modes" role="group" aria-label="Arrange the products"><button type="button" data-m="air" aria-pressed="true">In the air</button><button type="button" data-m="price" aria-pressed="false">By price</button><button type="button" data-m="size" aria-pressed="false">By size</button><button type="button" data-m="kind" aria-pressed="false">By kind</button></div><a class="more" href="/shop/">As a list</a></div></div>
   <a class="tip" data-tip hidden tabindex="-1"><b></b><span class="num"></span></a>
 </section>
 <script>

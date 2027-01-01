@@ -1,6 +1,6 @@
 # RC Flight Zone
 
-The website for rcflightzone.com: 336 RC planes, helicopters, drones, cars, boats and gear, all with the real photos from the stores that sell them, and your referral code on every link.
+The website for rcflightzone.com: 621 RC planes, helicopters, drones, cars, boats, mini engines and gear, all with the photos from the stores that sell them, and your referral code on every link.
 
 It runs on [Astro](https://astro.build) and builds to plain files, so it is fast and can be hosted almost anywhere.
 
@@ -19,7 +19,7 @@ Your codes are already in, copied from the old site. They live in [`src/data/sel
 | BetaFPV | `sca_ref=11142823.PP6aML6XrN` | |
 | RadioMaster | none yet | |
 
-**RadioMaster pays you nothing today.** Join at <https://af.uppromote.com/radiomasterrc/register>, then paste the code into `link`. All 22 of their listings update.
+**RadioMaster pays you nothing today.** Join at <https://af.uppromote.com/radiomasterrc/register>, then paste the code into `link`. All 68 of their listings update.
 
 `npm test` checks that every link, version links included, goes to the right store with the right code.
 
@@ -34,6 +34,12 @@ Your codes are already in, copied from the old site. They live in [`src/data/sel
 | The machines in the opening fly-by | the `acts` list in [`src/components/Hero.astro`](src/components/Hero.astro) |
 
 Add your YouTube, TikTok, Instagram and Facebook links in `site.ts` and they appear in the footer.
+
+Famous machines (every P-51, every Huey) are listed in [`src/data/families.ts`](src/data/families.ts). A page appears by itself once three models match.
+
+## The "what gets it flying" list
+
+Every plane, helicopter, car and boat page adds up what the box leaves out: radio, radio cells, receiver, battery and charger, picked from your own listings. Each one is another link that pays you. The rules are in `billFor` in [`src/lib/catalog.ts`](src/lib/catalog.ts). It picks the cheapest receiver with enough channels and the pack closest in capacity, and shows no total when it cannot name every part. The radio it suggests is set in `RADIO` in the same file.
 
 Photos sit in `public/photos` (`<product>-1.webp` and up). Products cut out of their background sit in `public/cut`. They belong to the makers and stores. Affiliate programs usually let partners use product photos, but check each program's terms.
 
