@@ -11,9 +11,11 @@ export function plugFamily(s?: string | null): string | null {
 
 /** Reads the pack a maker asks for, as written in the spec line. Returns null for NiMH-only or unreadable lines. */
 export function packNeed(line?: string, brand = ''): PackNeed | null {
-  if (!line) return null; const t = line.replace(/,(?=\d{3})/g, ''), count = /\btwo\b|\b2x\b|\bdual\b/i.test(t) ? 2 : 1;
+  if (!line) return null; const t = line.replace(/,(?=\d{3})/g, ''), count = /\btwo\b|\b2\s?x\s?(?=\d{1,2}S|\d{1,2}\.\d|LiPo)|\b2x\b|\bdual\b/i.test(t) ? 2 : 1;
   // Old-style 7.2 V trays take round-cell NiMH sticks. A square LiPo often will not fit, so suggest nothing.
   if (/\b7\.2\s?(V|to)/i.test(t) && !/\dS\b/.test(t)) return null;
+  // Mixed sets such as "one 6S plus one 2S" need a person to read them.
+  if (/\bplus\b/i.test(t)) return null;
   let cells: [number, number] | null = null; const s = [...t.matchAll(/(\d{1,2})\s?S\b/gi)].map(m => +m[1]).filter(n => n > 0 && n < 15), v = [...t.matchAll(/(\d{1,2}(?:\.\d)?)\s?V\b/gi)].map(m => Math.round(+m[1] / 3.7)).filter(n => n > 0 && n < 15), dash = t.match(/(\d{1,2})\s?-\s?(\d{1,2})\s?S\b/i);
   if (dash) s.push(+dash[1]); const all = s.length ? s : /nimh/i.test(t) ? [] : v; if (all.length) cells = [Math.min(...all), Math.max(...all)];
   const m = [...t.matchAll(/(\d{3,5})(?:\s?(?:-|to)\s?(\d{3,5}))?\s?mAh/gi)].flatMap(x => [+x[1], +(x[2] ?? x[1])]), mah: [number, number] | null = m.length ? [Math.min(...m), Math.max(...m)] : null;
@@ -39,6 +41,7 @@ const house = (g: Product) => (/spektrum/i.test(g.brand) ? 'spektrum' : /traxxas
 const charges = (c: Product, pack: Product) => (c.specs.maxCells ?? 0) >= (pack.specs.cells ?? 99) && house(c) === house(pack);
 export function chargersFor(p: Product, gear: Product[]): Pick[] {
   const n = packNeed(p.specs.battery, p.brand); if (!n?.cells) return []; const all = gear.filter(g => g.type === 'charger').sort(byPrice), packs = packsFor(p, gear).map(x => x.p);
+  if (!packs.length && n.cells[1] < 2) return []; // single cells use small plugs and their own chargers
   if (!packs.length) return all.filter(g => house(g) === (n.plug === 'TRX' ? 'traxxas' : 'open') && (g.specs.maxCells ?? 0) >= n.cells![1]).slice(0, 1).map(g => ({ p: g, why: `Charges packs up to ${g.specs.maxCells}S.` }));
   const out: Pick[] = []; for (const k of packs) { const c = all.find(g => charges(g, k)); if (c && !out.some(o => o.p === c)) out.push({ p: c, why: packs.length > 1 && !packs.every(q => charges(c, q)) ? `Goes with the ${k.brand} ${k.specs.cells}S pack above.` : `Charges packs up to ${c.specs.maxCells}S.` }); } return out;
 }
@@ -57,7 +60,7 @@ export function receiversFor(p: Product, gear: Product[]): Pick[] {
 
 /** Everything the box leaves out, each with parts that fit. */
 export function checklist(p: Product, gear: Product[]) {
-  return p.needs.map(need => ({ need, picks: /radio/i.test(need) ? radiosFor(p, gear) : /receiver/i.test(need) ? receiversFor(p, gear) : /charger/i.test(need) ? chargersFor(p, gear) : /batter/i.test(need) ? packsFor(p, gear) : [] }));
+  return p.needs.map(need => ({ need, picks: /radio/i.test(need) ? radiosFor(p, gear) : /receiver/i.test(need) ? receiversFor(p, gear) : /charger/i.test(need) && !/usb/i.test(need) ? chargersFor(p, gear) : /batter/i.test(need) ? packsFor(p, gear) : [] }));
 }
 
 const family = (s = '') => (/DSM/i.test(s) ? 'dsm' : /ELRS|ExpressLRS/i.test(s) ? 'elrs' : /AFHDS/i.test(s) ? 'flysky' : 'other');

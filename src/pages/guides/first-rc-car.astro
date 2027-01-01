@@ -1,7 +1,7 @@
 ---
 import Guide from '../../components/Guide.astro';
 import Tile from '../../components/Tile.astro';
-import { cars, TYPES } from '../../lib/catalog';
+import { cars } from '../../lib/catalog';
 const pick = (t: string, max = 9999) => cars.filter(p => p.type === t && p.show < max).sort((a, b) => a.level - b.level || a.show - b.show)[0];
 const set = ['crawler', 'monster-truck', 'short-course', 'buggy', 'street-car', 'desert-truck'].map(t => pick(t)).filter(Boolean);
 ---

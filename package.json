@@ -8,7 +8,10 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "test": "vitest run"
+    "test": "vitest run",
+    "prices": "node scripts/prices.mjs",
+    "render": "node scripts/render.cjs",
+    "og": "node scripts/og.cjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",

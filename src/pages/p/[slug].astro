@@ -5,12 +5,12 @@ import Buy from '../../components/Buy.astro';
 import Tile from '../../components/Tile.astro';
 import LineUp from '../../components/LineUp.astro';
 import { products, gear, near, TYPES, LEVELS, READY, money, inches, pounds, type Product } from '../../lib/catalog';
-import { checklist } from '../../lib/fit';
+import { checklist, allIn } from '../../lib/fit';
 import { SPACE, brandSlug } from '../../lib/words';
 import { site } from '../../data/site';
 export const getStaticPaths = () => products.map(p => ({ params: { slug: p.slug }, props: { p } }));
 const { p } = Astro.props as { p: Product }, s = p.specs, t = TYPES[p.type], path = p.kind === 'plane' ? 'planes' : p.kind === 'car' ? 'cars' : 'gear';
-const list = checklist(p, gear), ready = READY[p.ready], sized = p.kind === 'plane' ? s.wingspanMm : s.lengthMm;
+const list = checklist(p, gear), ready = READY[p.ready], sized = p.kind === 'plane' ? s.wingspanMm : s.lengthMm, total = list.length ? allIn(p, gear) : null, others = near(p, 4), sizes = [p, ...others.filter(q => (q.kind === 'plane' ? q.top : q.side))], span = (q: Product) => (q.kind === 'plane' ? q.specs.wingspanMm! : q.specs.lengthMm!), widest = Math.max(...sizes.filter(span).map(span));
 const specs: [string, string][] = ([
   ['Wingspan', s.wingspanMm && `${inches(s.wingspanMm)} in (${s.wingspanMm.toLocaleString('en-US')} mm)`], ['Length', s.lengthMm && `${inches(s.lengthMm)} in (${s.lengthMm.toLocaleString('en-US')} mm)`], ['Width', s.widthMm && `${inches(s.widthMm)} in (${s.widthMm.toLocaleString('en-US')} mm)`], ['Weight', s.weightG && `${pounds(s.weightG)} (${s.weightG.toLocaleString('en-US')} g)`], ['Scale', s.scale], ['Channels', s.channels && String(s.channels)], ['Motor', s.motor], ['Drive', s.drive], ['Top speed', s.topSpeedMph && `${s.topSpeedMph} mph, maker's figure`],
   ['Battery', p.kind !== 'gear' && s.battery], ['Flaps', s.flaps === true ? 'Yes' : s.flaps === false ? 'No' : undefined], ['Retracts', s.retracts === true ? 'Yes' : s.retracts === false ? 'No' : undefined], ['Stabilization', s.stabilization], ['Protocol', s.protocol], ['Cells', s.cells && `${s.cells}S (${(s.cells * 3.7).toFixed(1)} V)`], ['Capacity', s.capacityMah && `${s.capacityMah.toLocaleString('en-US')} mAh`], ['Discharge rating', s.cRating && `${s.cRating}C`], ['Connector', s.connector], ['Largest pack', s.maxCells && `${s.maxCells}S`], ['Power', s.watts && `${s.watts} W`], ['Part number', p.sku ?? undefined],
@@ -29,30 +29,33 @@ const facts = [LEVELS[p.level], ready?.short, p.space && SPACE[p.space]].filter(
         <p class="by">By <a href={`/brands/${brandSlug(p.brand)}/`}>{p.brand}</a>{facts.length > 0 && p.kind !== 'gear' && <>. {facts.join('. ')}.</>}</p>
         <p class="take">{p.take}</p>
         <div class="price"><b class="num">{money(p.show)}</b>{p.mode === 'affiliate' && <span>at {p.seller.name}</span>}</div>
-        {p.priceNote && <p class="note">{p.priceNote}</p>}
+        {p.mode === 'affiliate' && p.priceNote && <p class="note">{p.priceNote}</p>}
+        {total && total > p.show + 1 && <p class="total">About <b class="num">{money(Math.round(total))}</b> ready to {p.kind === 'plane' ? 'fly' : 'drive'}, with the cheapest parts here that fit.</p>}
         <Buy p={p} />
         {p.mode === 'affiliate' ? <p class="fine">{p.seller.name} sells and ships this, and sets the final price. We checked it {site.pricesChecked}. {p.earns ? <>We earn a commission if you buy. </> : null}<a href="/how-it-works/">How this works</a></p> : <p class="fine">Sold by {site.name}. <a href="/shipping-returns/">Shipping and returns</a></p>}
         {p.headsUp && <div class="heads"><h2>Know before you buy</h2><p>{p.headsUp}</p></div>}
       </div>
     </div>
-    <p class="wrap illus">Our illustration. Shape and colors are approximate; see the seller's photos before you buy.</p>
+    <p class="wrap illus">Our illustration. Shape and colors are approximate; {p.mode === 'store' ? <>see <a href={p.url} rel="nofollow noopener" target="_blank">the supplier's photos</a></> : "see the seller's photos"} before you buy.</p>
 
     {p.kind !== 'gear' && <section class="wrap band need">
       <div><h2>{list.length ? 'What the box leaves out' : 'Nothing else to buy'}</h2><p class="lede">{ready?.means}{p.batteryIncluded && !/battery/i.test(ready?.means ?? '') ? ' The battery is included.' : ''}</p></div>
       {list.length > 0 && <ul class="todo">{list.map(({ need, picks }) => <li><h3>{need}</h3>{picks.length > 0 ? <div class="picks">{picks.map(({ p: g, why }) => <a href={`/p/${g.slug}/`} style={`--f:${g.tile}`}><img src={g.render} alt="" width="1200" height="900" loading="lazy" /><span><b>{g.name}</b><span>{why}</span><span class="num amt">{money(g.show)}</span></span></a>)}</div> : /batter/i.test(need) && s.battery ? <p>Look for: {s.battery}.</p> : null}</li>)}</ul>}
     </section>}
 
-    {sized && p.kind !== 'gear' && <section class="scale"><div class="wrap"><h2>How big is it?</h2><p class="lede">{p.kind === 'plane' ? 'Drawn to scale. Each square is one foot.' : 'Drawn to scale. Each square is four inches.'}</p></div><LineUp items={[p]} links={false} mm={p.kind === 'plane' ? `clamp(.1px, calc(70vw / ${Math.round(sized + 1300)}), .24px)` : `clamp(.28px, calc(62vw / ${Math.round(sized + 260)}), 1px)`} /></section>}
+    {p.kind === 'gear' && p.needs.length > 0 && <section class="wrap band need"><div><h2>You also need</h2></div><ul class="todo">{p.needs.map(n => <li><h3>{n}</h3></li>)}</ul></section>}
+
+    {sized && p.kind !== 'gear' && <section class="scale"><div class="wrap"><h2>How big is it?</h2><p class="lede">{p.kind === 'plane' ? 'Drawn to scale, next to some like it. Each square is one foot.' : 'Drawn to scale, next to some like it. Each square is four inches.'}</p></div><LineUp items={sizes} first mm={p.kind === 'plane' ? `clamp(.1px, calc(40vw / ${Math.round(Math.max(widest, 1400))}), .24px)` : `clamp(.3px, calc(38vw / ${Math.round(Math.max(widest, 420))}), .9px)`} /></section>}
 
     <section class="wrap band spec"><h2>Specs</h2><dl>{specs.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>{faa && <p class="faa">{faa} <a href="/guides/faa-rules/">FAA rules in plain words</a></p>}</section>
 
-    <section class="wrap more"><h2>Close to this one</h2><ul>{near(p).map(q => <li><Tile p={q} /></li>)}</ul></section>
+    <section class="wrap more"><h2>Close to this one</h2><ul>{others.map(q => <li><Tile p={q} /></li>)}</ul></section>
   </article>
   <div class="dock"><p><b class="num">{money(p.show)}</b><span>{p.name}</span></p><Buy p={p} small /></div>
 </Base>
 <style>
   .top2 { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(360px, 1fr); } .info { padding: clamp(24px, 3.600vw, 60px) clamp(20px, 3.600vw, 64px) 44px; max-width: 720px; } .crumb { display: flex; gap: 8px; } .crumb a { text-underline-offset: 4px; }
-  h1 { font-size: clamp(2.1rem, 3.700vw, 3.900rem); margin-top: 16px; } .by { margin-top: 12px; } .take { font-size: 1.18rem; line-height: 1.5; margin-top: 18px; } .price { display: flex; align-items: baseline; gap: 12px; margin: 26px 0 16px; } .price b { font: 900 clamp(2.5rem, 4vw, 3.800rem)/.9 var(--display); font-stretch: 112%; } .note { margin: -6px 0 16px; font-weight: 600; } .info .btn { width: 100%; } .fine { margin-top: 18px; font-size: .95rem; color: var(--mute); } .heads { margin-top: 28px; padding-top: 22px; border-top: 2px solid var(--ink); } .heads h2 { font-size: 1.25rem; } .heads p { margin-top: 8px; }
+  h1 { font-size: clamp(2.1rem, 3.700vw, 3.900rem); margin-top: 16px; } .by { margin-top: 12px; } .take { font-size: 1.18rem; line-height: 1.5; margin-top: 18px; } .price { display: flex; align-items: baseline; gap: 12px; margin: 26px 0 16px; } .price b { font: 900 clamp(2.5rem, 4vw, 3.800rem)/.9 var(--display); font-stretch: 112%; } .note { margin: -6px 0 16px; font-weight: 600; } .total { margin: -4px 0 18px; padding: 12px 16px; border-radius: 13px; background: var(--sky-pale); } .info .btn { width: 100%; } .fine { margin-top: 18px; font-size: .95rem; color: var(--mute); } .heads { margin-top: 28px; padding-top: 22px; border-top: 2px solid var(--ink); } .heads h2 { font-size: 1.25rem; } .heads p { margin-top: 8px; }
   .illus { padding-block: 14px 0; font-size: .95rem; color: var(--mute); }
   .need { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: clamp(24px, 5vw, 90px); } h2 { font-size: clamp(1.9rem, 4vw, 3.500rem); } .need .lede { margin-top: 16px; } .todo li { padding: 20px 0; border-top: 2px solid var(--ink); } .todo li:last-child { border-bottom: 2px solid var(--ink); } .todo p { margin-top: 6px; } .picks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 12px; margin-top: 14px; } .picks a { display: flex; align-items: center; gap: 14px; text-decoration: none; border-radius: 14px; } .picks a:hover b { text-decoration: underline; text-underline-offset: 3px; } .picks img { flex: none; width: 116px; height: 92px; object-fit: contain; background: var(--f); border-radius: 14px; padding: 4px; } .picks a > span { display: flex; flex-direction: column; font-size: .95rem; line-height: 1.35; } .picks b { font: 750 1.05rem/1.15 var(--display); margin-bottom: 3px; } .amt { font-weight: 700; }
   .scale { background: var(--sky-deep); color: #fff; padding-top: clamp(48px, 6vw, 90px); } .scale .lede { margin: 12px 0 30px; }

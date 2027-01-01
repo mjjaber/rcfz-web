@@ -27,4 +27,4 @@ import Guide from '../../components/Guide.astro';
   <p>No. The FAA does not care about your truck, however high you jump it.</p>
   <p>Full details: <a href="https://www.faa.gov/uas/recreational_flyers">FAA page for recreational flyers</a>.</p>
 </Guide>
-<style is:global>.ceil svg { display: block; width: 100%; height: clamp(260px, 40vw, 560px); } .ceil .t { font: 850 34px var(--display); fill: #fff; } .ceil .s { font: 700 20px var(--body); }</style>
+<style is:global>.ceil { overflow: hidden; } .ceil svg { display: block; width: 100%; height: auto; aspect-ratio: 1200 / 520; } @media (max-width: 800px) { .ceil svg { width: 860px; margin-left: -84px; } .ceil .t { transform: translateX(90px); } } .ceil .t { font: 850 34px var(--display); fill: #fff; } .ceil .s { font: 700 20px var(--body); }</style>

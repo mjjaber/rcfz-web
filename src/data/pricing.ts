@@ -25,3 +25,6 @@ export function sellPrice(p: Priceable, r = rules): { price: number; cost: numbe
   const price = Math.round(Math.max(p.fixedPrice ?? up99(gross), p.map ?? 0) * 100) / 100, cardFee = Math.round((price * CARD.percent + CARD.fixed) * 100) / 100;
   return { price, cost, cardFee, profit: Math.round((price - cost - cardFee) * 100) / 100 };
 }
+
+/** Shipping you charge on your own orders, in dollars. Big jets can cost far more to ship, so build that into `cost`. */
+export const SHIPPING = { flat: 14.99, freeOver: 150 };

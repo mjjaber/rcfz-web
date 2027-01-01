@@ -1,8 +1,7 @@
 ---
 import Guide from '../../components/Guide.astro';
 import Tile from '../../components/Tile.astro';
-import { planes, gear } from '../../lib/catalog';
-import { allIn } from '../../lib/fit';
+import { planes } from '../../lib/catalog';
 const starters = planes.filter(p => p.level === 1 && /^RTF/.test(p.ready) && p.type !== 'glider').sort((a, b) => a.show - b.show).slice(0, 6);
 ---
 <Guide slug="first-plane">

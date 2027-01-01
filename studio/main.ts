@@ -16,10 +16,14 @@ declare global { interface Window { ready: Promise<unknown>; shapes: string[]; c
 window.ready = document.fonts.load('900 40px "Anybody Variable"');
 window.shapes = Object.keys(SHAPES); window.cars = Object.keys(CARS);
 
-/** Soft contact shadow under the tyres. */
+const res = { value: new THREE.Vector2(1, 1) };
+/** Soft contact shadow under the tires. */
 function contact(w: number, l: number) {
   const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d')!, r = g.createRadialGradient(128, 128, 20, 128, 128, 128); r.addColorStop(0, 'rgba(20,12,8,.62)'); r.addColorStop(0.55, 'rgba(20,12,8,.4)'); r.addColorStop(1, 'rgba(20,12,8,0)'); g.fillStyle = r; g.fillRect(0, 0, 256, 256);
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.5, l * 1.35), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.y = 0.002; m.userData.noFrame = true; return m;
+  const mat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false });
+  // Fade out before the edge of the picture, so the shadow never ends in a straight cut.
+  mat.onBeforeCompile = s => { s.uniforms.uRes = res; s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform vec2 uRes;\nvoid main() {').replace('#include <dithering_fragment>', '#include <dithering_fragment>\nvec2 q = gl_FragCoord.xy / uRes; vec2 e = smoothstep(vec2(0.0), vec2(0.16, 0.14), min(q, 1.0 - q)); gl_FragColor.a *= e.x * e.y;'); };
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.5, l * 1.35), mat); m.rotation.x = -Math.PI / 2; m.position.y = 0.002; m.userData.noFrame = true; return m;
 }
 
 let current: THREE.Object3D | null = null, key = '';
@@ -35,7 +39,7 @@ window.shot = (o: { plane?: PlaneOpts; car?: CarOpts; gear?: GearOpts; w: number
     current = m.root; }
     scene.add(current!); key = k;
   }
-  renderer.setPixelRatio(1); renderer.setSize(o.w, o.h, false);
+  renderer.setPixelRatio(1); renderer.setSize(o.w, o.h, false); res.value.set(o.w, o.h);
   scene.background = o.bg ? new THREE.Color(o.bg) : null;
   current!.rotation.set(0, 0, 0); current!.rotation.order = 'YXZ'; current!.rotation.z = o.roll ?? 0;
   const c = frameTo(current!, cam, o.w / o.h, o.yaw, o.pitch, o.fill ?? 0.92, o.ortho);
