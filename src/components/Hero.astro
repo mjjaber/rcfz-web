@@ -3,13 +3,15 @@
 <section class="hero" aria-label="Fly a plane">
   <img class="poster" src="/hero.webp" alt="A red and white aerobatic RC plane towing a banner over green fields" width="2000" height="1125" fetchpriority="high" />
   <canvas data-sky aria-hidden="true"></canvas>
+  <div class="shade" aria-hidden="true"></div>
   <div class="wrap in">
     <div class="say"><p class="fast d num" aria-hidden="true"><b data-big>38</b> mph</p><p class="how" aria-hidden="true">Arrows steer, down to climb. W and S set the throttle. Esc lets go.</p><h1>Grab the sticks.</h1><p class="lede">That plane is live. Fly it, crash it, get another one free. Then find a real one.</p>
       <div class="go"><a class="btn" href="/planes/">Shop planes</a><a class="btn y" href="/cars/">Shop cars</a></div></div>
     <div class="tx" data-tx role="group" aria-label="Transmitter. Arrow keys steer, W and S set the throttle, A and D work the rudder.">
+      <button class="hold" type="button" data-hold hidden>Pause</button>
       <div class="ant" aria-hidden="true"></div><div class="case">
         <div class="gim" data-g="l"><span class="lab">Throttle<br />and rudder</span><div class="well"><div class="stick"></div></div></div>
-        <div class="mid"><div class="lcd num" aria-hidden="true"><p><b data-t="mph">34</b> mph</p><p><b data-t="ft">70</b> ft</p><p class="msg" data-t="msg">Demo flight</p></div><button class="grab" data-grab>Take control</button></div>
+        <div class="mid"><div class="lcd num" aria-hidden="true"><p><b data-t="mph">34</b> mph</p><p><b data-t="ft">70</b> ft</p><p class="msg" data-t="msg">Demo flight</p></div><button class="grab" type="button" data-grab>Take control</button></div>
         <div class="gim" data-g="r"><span class="lab">Climb<br />and roll</span><div class="well"><div class="stick"></div></div></div>
       </div>
     </div>
@@ -17,16 +19,18 @@
   <p class="sr" aria-live="polite" data-say></p>
 </section>
 <script>
-  import { webgl, calm } from '../three/stage';
+  import { webgl, calm } from '../lib/device';
   import type { HeroApi, Telemetry } from '../three/hero';
   const root = document.querySelector<HTMLElement>('.hero')!, canvas = root.querySelector<HTMLCanvasElement>('[data-sky]')!, tx = root.querySelector<HTMLElement>('[data-tx]')!, grab = root.querySelector<HTMLButtonElement>('[data-grab]')!, say = root.querySelector('[data-say]')!, big = root.querySelector<HTMLElement>('[data-big]')!;
   const T = (k: string) => root.querySelector<HTMLElement>(`[data-t="${k}"]`)!, mph = T('mph'), ft = T('ft'), msg = T('msg'), knob = { l: root.querySelector<HTMLElement>('[data-g="l"] .stick')!, r: root.querySelector<HTMLElement>('[data-g="r"] .stick')! };
   const place = (el: HTMLElement, x: number, y: number) => (el.style.transform = `translate(${x * 62}%, ${-y * 62}%)`);
   async function boot() {
     if (!webgl()) { tx.hidden = true; return; }
-    const [{ createHero }] = await Promise.all([import('../three/hero'), document.fonts.load('900 40px "Anybody Variable"')]); const api: HeroApi = createHero(canvas); root.classList.add('on');
+    const [{ createHero }] = await Promise.all([import('../three/hero'), document.fonts.load('900 40px "Anybody Variable"', 'RCFLYDESIGN.COM')]); const api: HeroApi = createHero(canvas); root.classList.add('on');
     if (calm()) { api.still(); grab.textContent = 'Fly it'; } else api.start();
-    let started = !calm(), last = '', shown = 0;
+    let started = !calm(), last = '', shown = 0; const hold = root.querySelector<HTMLButtonElement>('[data-hold]')!; hold.hidden = false; const label = () => (hold.textContent = started ? 'Pause' : 'Play'); label();
+    const rest = () => { api.stop(); if (calm()) api.still(); started = false; label(); }, run = () => { api.resume(); started = true; label(); };
+    hold.addEventListener('click', () => { if (started) { if (api.live) live(false); rest(); } else run(); });
     api.onSticks = s => { place(knob.l, s.rud, s.thr * 2 - 1); place(knob.r, s.ail, -s.ele); };
     api.onTelemetry = (t: Telemetry) => {
       if (++shown % 4) return; mph.textContent = String(t.mph); ft.textContent = String(t.feet);
@@ -34,7 +38,7 @@
       // The readout stretches with airspeed.
       if (t.state !== 'demo') { big.textContent = String(t.mph); big.parentElement!.style.fontStretch = `${Math.round(Math.max(50, Math.min(150, 50 + (t.mph - 18) * 2.6)))}%`; }
     };
-    const live = (o: boolean) => { if (o) { if (!started) { api.start(); started = true; } api.engage(); } else { api.release(); } root.classList.toggle('live', o); grab.textContent = o ? 'Let go' : 'Take control'; };
+    const live = (o: boolean) => { if (o) { if (!started) run(); api.engage(); } else { api.release(); if (calm()) rest(); } root.classList.toggle('live', o); grab.textContent = o ? 'Let go' : calm() ? 'Fly it' : 'Take control'; };
     setInterval(() => { if (root.classList.contains('live') && !api.live) live(false); }, 800);
     grab.addEventListener('click', () => live(!api.live));
     // Sticks.
@@ -44,9 +48,9 @@
       well.addEventListener('pointerdown', e => { id = e.pointerId; well.setPointerCapture(id); if (!api.live) live(true); move(e); e.preventDefault(); }); well.addEventListener('pointermove', e => { if (e.pointerId === id) move(e); });
       const up = (e: PointerEvent) => { if (e.pointerId !== id) return; id = -1; if (side === 'l') { api.sticks.rud = 0; place(knob.l, 0, api.sticks.thr * 2 - 1); } else { api.sticks.ail = api.sticks.ele = 0; place(knob.r, 0, 0); } }; well.addEventListener('pointerup', up); well.addEventListener('pointercancel', up);
     }
-    // Keys: WASD always, arrows only once flying, so they still scroll the page until then.
+    // Keys steer only once someone has taken control, so typing and scrolling are never hijacked.
     const down = new Set<string>(), wasd = ['KeyW', 'KeyA', 'KeyS', 'KeyD'], arrows = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
-    addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey || (e.target as Element).closest('input,select,textarea') || scrollY > innerHeight * 0.55) return; if (e.code === 'Escape' && api.live) return live(false); const k = wasd.includes(e.code) || (api.live && arrows.includes(e.code)); if (!k) return; e.preventDefault(); if (!api.live) live(true); down.add(e.code); });
+    addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey || (e.target as Element).closest('input,select,textarea') || scrollY > innerHeight * 0.55) return; if (e.code === 'Escape' && api.live) return live(false); if (!api.live || !(wasd.includes(e.code) || arrows.includes(e.code))) return; e.preventDefault(); down.add(e.code); });
     addEventListener('keyup', e => down.delete(e.code)); addEventListener('blur', () => down.clear()); let keyed = false;
     setInterval(() => { if (!api.live) return; const s = api.sticks, h = (c: string) => +down.has(c); if (!down.size && !keyed) return; keyed = down.size > 0; const ease = (a: number, b: number) => a + (b - a) * 0.3; s.ail = down.size || Math.abs(s.ail) > 0.05 ? ease(s.ail, h('ArrowRight') - h('ArrowLeft')) : 0; s.ele = ease(s.ele, (h('ArrowDown') - h('ArrowUp')) * 0.85); s.rud = ease(s.rud, h('KeyD') - h('KeyA')); s.thr = Math.max(0, Math.min(1, s.thr + (h('KeyW') - h('KeyS')) * 0.03)); if (!down.size) s.ail = s.ele = s.rud = 0; place(knob.l, s.rud, s.thr * 2 - 1); place(knob.r, s.ail, -s.ele); }, 33);
     (window as any).__hero = api;
@@ -56,6 +60,8 @@
 <style>
   .hero { position: relative; height: clamp(620px, 100svh, 1080px); overflow: hidden; background: linear-gradient(#1667d9, #63b6fb 62%, #ffe7bf 74%, #86ba52 74.500%); color: var(--ink); }
   .poster, canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } canvas { opacity: 0; transition: opacity .5s; } .on canvas { opacity: 1; }
+  .shade { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 95% at 0% 100%, rgba(8, 30, 72, .86), rgba(8, 30, 72, .62) 34%, rgba(8, 30, 72, 0) 62%); }
+  .hold { position: absolute; right: 8px; bottom: calc(100% + 12px); min-height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: rgba(255, 255, 255, .92); color: var(--ink); font: 750 .95rem/1 var(--display); } .hold[hidden], .live .hold { display: none; }
   .in { position: relative; height: 100%; display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; pointer-events: none; } .in > * { pointer-events: auto; }
   .say { padding-bottom: clamp(28px, 5vh, 60px); color: #fff; max-width: 720px; } h1, .fast { font-size: clamp(2.7rem, 5.300vw, 5.900rem); font-weight: 900; font-stretch: 118%; text-shadow: 0 2px 0 rgba(11, 35, 80, .5), 0 6px 30px rgba(11, 35, 80, .35); text-wrap: nowrap; }
   .fast { display: none; font-size: clamp(3rem, 7.600vw, 8.400rem); line-height: .9; transition: font-stretch .25s linear; } .how { display: none; margin-top: 12px; font-weight: 650; text-shadow: 0 1px 2px rgba(11, 35, 80, .8), 0 0 14px rgba(11, 35, 80, .5); } .live .fast, .live .how { display: block; } .live h1 { position: absolute; opacity: 0; pointer-events: none; } .say .lede { margin-top: 16px; font-weight: 600; max-width: 34ch; text-shadow: 0 1px 2px rgba(11, 35, 80, .7), 0 0 18px rgba(11, 35, 80, .5); } .go { display: flex; gap: 14px; margin-top: 26px; flex-wrap: wrap; }
@@ -66,6 +72,8 @@
   .lcd { background: #cfe0c6; color: #1c2c1f; border-radius: 10px; padding: 10px 10px 8px; box-shadow: inset 0 2px 7px rgba(0, 0, 0, .4), 0 0 0 4px #2b3039; font-size: 14px; line-height: 1.2; text-align: center; } .lcd b { font: 850 1.45rem/1.05 var(--display); display: inline-block; min-width: 2.2ch; text-align: right; } .msg { min-height: 2.4em; margin-top: 4px; display: grid; place-items: center; font-weight: 600; font-size: 13px; }
   .grab { width: 100%; min-height: 46px; margin-top: 14px; border: 0; border-radius: 12px; background: var(--red); color: #fff; font: 800 .98rem/1.05 var(--display); box-shadow: 0 4px 0 var(--red-deep); } .grab:active { transform: translateY(4px); box-shadow: none; } .live .grab { background: var(--navy); box-shadow: 0 4px 0 #04122f; }
   .live .say .lede, .live .go { display: none; }
-  @media (max-width: 860px) { .hero { height: clamp(640px, 100svh, 900px); } .in { flex-direction: column; align-items: stretch; justify-content: space-between; gap: 0; padding-top: 78px; } .say { padding: 0; max-width: none; text-align: center; } h1 { font-size: clamp(1.9rem, 10.2vw, 4rem); font-stretch: 92%; } .how { display: none !important; } .fast { font-size: 16vw; margin-top: 8px; } .say .lede { margin: 8px auto 0; font-size: 1.02rem; } .go { margin-top: 14px; justify-content: center; } .go .btn { min-height: 48px; } .tx { width: min(100%, 460px); margin: 0 auto -28px; } .case { padding: 14px 14px 46px; border-radius: 36px 36px 0 0; } .ant { height: 40px; } }
+  @media (min-width: 861px) and (max-width: 1500px) { h1 { font-size: 4.8vw; } }
+  @media (min-width: 861px) and (max-width: 1279px) { h1 { font-size: 4.4vw; } }
+  @media (max-width: 860px) { .shade { display: none; } .say { color: var(--ink); } .say h1, .say .lede, .fast { text-shadow: 0 0 22px rgba(255, 255, 255, .45); } .hero { height: clamp(640px, 100svh, 900px); } .in { flex-direction: column; align-items: stretch; justify-content: space-between; gap: 0; padding-top: 78px; } .say { padding: 0; max-width: none; text-align: center; } h1 { font-size: clamp(1.9rem, 10.2vw, 4rem); font-stretch: 92%; } .how { display: none !important; } .fast { font-size: 16vw; margin-top: 8px; } .say .lede { margin: 8px auto 0; font-size: 1.02rem; } .go { margin-top: 14px; justify-content: center; } .go .btn { min-height: 48px; } .tx { width: min(100%, 460px); margin: 0 auto -28px; } .case { padding: 14px 14px 46px; border-radius: 36px 36px 0 0; } .ant { height: 40px; } }
   @media (max-height: 700px) and (max-width: 860px) { .say .lede { display: none; } }
 </style>

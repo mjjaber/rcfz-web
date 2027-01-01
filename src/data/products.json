@@ -219,7 +219,8 @@
    "battery": "6S 22.2V 4000-5000mAh LiPo, EC5",
    "flaps": true,
    "retracts": true,
-   "stabilization": "Freewing EG01 6-axis gyro"
+   "stabilization": "Freewing EG01 6-axis gyro",
+   "channelsFull": 8
   },
   "model": {
    "shape": "twinfin",
@@ -345,7 +346,7 @@
    "Charger"
   ],
   "batteryIncluded": false,
-  "priceNote": "On sale for less when we checked."
+  "priceNote": "This is the regular price. It was on sale for less when we checked."
  },
  {
   "slug": "skynetic-altura-1320-rtf",
@@ -486,7 +487,7 @@
    "Charger"
   ],
   "batteryIncluded": false,
-  "priceNote": "On sale for less when we checked."
+  "priceNote": "This is the regular price. It was on sale for less when we checked."
  },
  {
   "slug": "skynetic-xcub-1500",
@@ -511,7 +512,8 @@
    "channels": 6,
    "motor": "3720-900Kv outrunner, 40A ESC with reverse thrust",
    "battery": "4S 2200-3600mAh LiPo",
-   "flaps": true
+   "flaps": true,
+   "channelsFull": 7
   },
   "model": {
    "shape": "bush",
@@ -778,7 +780,7 @@
    "Charger"
   ],
   "batteryIncluded": false,
-  "priceNote": "This was a sale price. Regular price is $489.99."
+  "priceNote": "Sale price when we checked. Regular price is $489.99."
  },
  {
   "slug": "fms-mxs-v2-1100",
@@ -1013,7 +1015,9 @@
    "https://www.fmshobby.com/products/fms-1-18-fcx18-ii-ford-bronco-2021-rtr-brushless-160mm-wheelbase",
    "https://www.fmshobby.com/collections/fcx18ii-bronco-brushed-parts"
   ],
-  "needs": [],
+  "needs": [
+   "AAA cells for the transmitter (FMS's other small crawlers take four)"
+  ],
   "batteryIncluded": true
  },
  {
@@ -1212,7 +1216,8 @@
    "Battery",
    "Charger"
   ],
-  "batteryIncluded": false
+  "batteryIncluded": false,
+  "floats": true
  },
  {
   "slug": "eflite-carbon-z-cub-ss",
@@ -1308,7 +1313,7 @@
    "Four AA cells for the transmitter"
   ],
   "batteryIncluded": true,
-  "priceNote": "On sale for less when we checked."
+  "priceNote": "This is the regular price. It was on sale for less when we checked."
  },
  {
   "slug": "fms-futura-64mm",
@@ -1450,7 +1455,7 @@
    "Four AAA cells for the transmitter"
   ],
   "batteryIncluded": true,
-  "priceNote": "On sale for less when we checked."
+  "priceNote": "This is the regular price. It was on sale for less when we checked."
  },
  {
   "slug": "dynam-pby-catalina-1500",
@@ -1598,7 +1603,7 @@
    "Charger"
   ],
   "batteryIncluded": false,
-  "priceNote": "On sale for less when we checked."
+  "priceNote": "This is the regular price. It was on sale for less when we checked."
  },
  {
   "slug": "skynetic-neptune-ii-flying-wing",
@@ -1693,7 +1698,7 @@
    "Four AA cells for the transmitter"
   ],
   "batteryIncluded": true,
-  "priceNote": "This was a sale price. Regular price is $169.99."
+  "priceNote": "Sale price when we checked. Regular price is $169.99."
  },
  {
   "slug": "arrma-typhon-6s",
@@ -1887,9 +1892,11 @@
    "https://www.fmshobby.com/products/fms-1-24-fcx24-lemur-rtr",
    "https://www.competitionx.com/news-feed/fms-fcx24-lemur-rtr-competitionx/"
   ],
-  "needs": [],
+  "needs": [
+   "Four AAA cells for the transmitter"
+  ],
   "batteryIncluded": true,
-  "priceNote": "On sale for less when we checked."
+  "priceNote": "This is the regular price. It was on sale for less when we checked."
  },
  {
   "slug": "arrows-bigfoot-1300-rtf",
@@ -1935,7 +1942,7 @@
   ],
   "needs": [],
   "batteryIncluded": true,
-  "priceNote": "This was a sale price. Regular price is $299.99."
+  "priceNote": "Sale price when we checked. Regular price is $299.99."
  },
  {
   "slug": "fms-f-86-sabre-80mm",
@@ -2013,7 +2020,7 @@
    "motor": "Velineon 3500 brushless",
    "battery": "2S or 3S LiPo",
    "drive": "4WD",
-   "topSpeedMph": 60
+   "topSpeedNote": "60+ mph with a 3S pack and optional gearing"
   },
   "model": {
    "shape": "shortcourse",
@@ -2327,7 +2334,9 @@
    "https://www.fmshobby.com/products/fms-1-24-fcx24m-toyota-tacoma-rtr",
    "https://www.fmshobby.com/collections/part-finder"
   ],
-  "needs": [],
+  "needs": [
+   "AAA cells for the transmitter (FMS's other small crawlers take four)"
+  ],
   "batteryIncluded": true
  },
  {
@@ -2791,11 +2800,12 @@
    "wingspanMm": 1700,
    "lengthMm": 1551,
    "weightG": 4740,
-   "channels": 9,
+   "channels": 6,
    "battery": "2 x 6S 5000-6000mAh LiPo, EC5",
    "connector": "EC5",
    "motor": "2 x 3658-2150Kv inrunner, 80mm 12-blade EDF",
-   "stabilization": "EG01 6-axis gyro, factory installed"
+   "stabilization": "EG01 6-axis gyro, factory installed",
+   "channelsFull": 9
   },
   "model": {
    "shape": "warthog",
@@ -2964,7 +2974,7 @@
    "Charger"
   ],
   "batteryIncluded": false,
-  "priceNote": "On sale for slightly less on one page when we checked."
+  "priceNote": "This is the regular price. It was on sale for less when we checked."
  },
  {
   "slug": "dynam-sukhoi-su-26m-v2-blue",
@@ -3062,7 +3072,7 @@
   ],
   "needs": [],
   "batteryIncluded": true,
-  "priceNote": "On sale for less when we checked."
+  "priceNote": "This is the regular price. It was on sale for less when we checked."
  },
  {
   "slug": "freewing-f-a-18c-blue-angels-90mm",
@@ -3376,7 +3386,8 @@
    "motor": "Twin 80mm 9-blade EDF, 3530-1900Kv, two 80A ESCs, 8A UBEC",
    "flaps": true,
    "retracts": true,
-   "stabilization": "6-axis gyro in the factory-fitted control box"
+   "stabilization": "6-axis gyro in the factory-fitted control box",
+   "channelsFull": 9
   },
   "model": {
    "shape": "twinfin",
@@ -3499,7 +3510,7 @@
    "Charger"
   ],
   "batteryIncluded": false,
-  "priceNote": "Starting price. On sale for less when we checked. The RTF version may cost more."
+  "priceNote": "This is the regular starting price. It was on sale for less when we checked. The RTF version may cost more."
  },
  {
   "slug": "traxxas-jato-4x4",
@@ -3762,14 +3773,15 @@
    "wingspanMm": 1270,
    "lengthMm": 1878,
    "weightG": 4700,
-   "channels": 9,
+   "channels": 6,
    "battery": "2 x 6S 4000-6000mAh LiPo, EC5",
    "connector": "EC5",
    "motor": "2 x 3658-2150Kv inrunner, twin 80mm EDF",
    "flaps": true,
    "retracts": true,
    "scale": "1:9",
-   "stabilization": "EG01 6-axis gyro, factory installed"
+   "stabilization": "EG01 6-axis gyro, factory installed",
+   "channelsFull": 9
   },
   "model": {
    "shape": "twinfin",
@@ -3820,7 +3832,8 @@
    "topSpeedMph": 50,
    "lengthMm": 470,
    "widthMm": 340,
-   "weightG": 3470
+   "weightG": 3470,
+   "topSpeedNote": "35 mph on 2S, 50 on 3S"
   },
   "model": {
    "shape": "monster",
@@ -3894,7 +3907,7 @@
    "Charger"
   ],
   "batteryIncluded": false,
-  "priceNote": "On sale for less when we checked."
+  "priceNote": "This is the regular price. It was on sale for less when we checked."
  },
  {
   "slug": "traxxas-slash-2wd-bl-2s",
@@ -3905,7 +3918,7 @@
   "type": "short-course",
   "level": 1,
   "space": "bash",
-  "price": 299.95,
+  "price": 269.95,
   "priceChecked": "2027-01-01",
   "seller": "traxxas",
   "url": "https://traxxas.com/slash-2wd-bl-2s-58334-4",
@@ -3946,7 +3959,7 @@
    "Four AA cells for the transmitter"
   ],
   "batteryIncluded": false,
-  "priceNote": "Selling for $269.95 when we checked."
+  "priceNote": "Sale price when we checked. Regular price is $299.95."
  },
  {
   "slug": "eflite-umx-timber-x",
@@ -4043,7 +4056,7 @@
    "Four AA cells for the transmitter"
   ],
   "batteryIncluded": false,
-  "priceNote": "On sale for less when we checked."
+  "priceNote": "This is the regular price. It was on sale for less when we checked."
  },
  {
   "slug": "skynetic-revolution-1120mm-3d",
@@ -4104,7 +4117,7 @@
   "type": "stadium-truck",
   "level": 1,
   "space": "bash",
-  "price": 269.95,
+  "price": 249.95,
   "priceChecked": "2027-01-01",
   "seller": "traxxas",
   "url": "https://traxxas.com/37354-4-rustler-2wd-bl-2s",
@@ -4143,7 +4156,7 @@
    "Four AA cells for the transmitter"
   ],
   "batteryIncluded": false,
-  "priceNote": "On sale for $249.95 when we checked."
+  "priceNote": "Sale price when we checked. Regular price is $269.95."
  },
  {
   "slug": "fms-cessna-182-1500",
@@ -4193,7 +4206,7 @@
    "Charger"
   ],
   "batteryIncluded": false,
-  "priceNote": "PNP price. On sale for less on some pages when we checked."
+  "priceNote": "This is the regular price for the PNP version. It was on sale for less when we checked."
  },
  {
   "slug": "losi-no-6-castrol-nascar-mustang",
@@ -4415,7 +4428,8 @@
    "topSpeedMph": 50,
    "lengthMm": 514,
    "widthMm": 356,
-   "weightG": 3550
+   "weightG": 3550,
+   "topSpeedNote": "35 mph on 2S, 50 on 3S"
   },
   "model": {
    "shape": "monster",
@@ -4489,7 +4503,7 @@
    "Charger"
   ],
   "batteryIncluded": false,
-  "priceNote": "On sale for less when we checked."
+  "priceNote": "This is the regular price. It was on sale for less when we checked."
  },
  {
   "slug": "traxxas-udr",
@@ -4563,7 +4577,8 @@
    "battery": "4S 3200mAh LiPo",
    "motor": "2 x BM3512A-650Kv, counter-rotating 10.5x8 4-blade props, two 40A ESCs",
    "flaps": true,
-   "retracts": true
+   "retracts": true,
+   "receiverChannels": 6
   },
   "model": {
    "shape": "blackwidow",
@@ -4603,7 +4618,7 @@
   "price": 435.99,
   "priceChecked": "2027-01-01",
   "seller": "associated",
-  "url": "https://portal.associatedelectrics.com/element/cars_and_trucks/Enduro/Trail_Truck_Knightwalker/",
+  "url": "https://www.associatedelectrics.com/element/cars_and_trucks/Enduro/Trail_Truck_Knightwalker/",
   "sku": "40121",
   "ready": "RTR",
   "specs": {
@@ -4693,7 +4708,7 @@
   "type": "street-car",
   "level": 1,
   "space": "street",
-  "price": 359.95,
+  "price": 329.95,
   "priceChecked": "2027-01-01",
   "seller": "traxxas",
   "url": "https://traxxas.com/74154-4-ford-fiesta-st-rally-bl-2s",
@@ -4732,7 +4747,7 @@
    "Four AA cells for the transmitter"
   ],
   "batteryIncluded": false,
-  "priceNote": "On sale for $329.95 when we checked."
+  "priceNote": "Sale price when we checked. Regular price is $359.95."
  },
  {
   "slug": "fms-pilatus-pc-21-1100",
@@ -4856,7 +4871,8 @@
    "connector": "EC3/IC3",
    "flaps": true,
    "retracts": true,
-   "stabilization": "AS3X and optional SAFE Select"
+   "stabilization": "AS3X and optional SAFE Select",
+   "channels": 6
   },
   "model": {
    "shape": "trojan",
@@ -4976,7 +4992,8 @@
    "Charger"
   ],
   "batteryIncluded": false,
-  "priceNote": "FMS sells this with and without a radio, at different prices."
+  "priceNote": "FMS sells this with and without a radio, at different prices.",
+  "floats": true
  },
  {
   "slug": "tamiya-hornet",
@@ -5216,7 +5233,7 @@
    "Four AAA cells for the transmitter"
   ],
   "batteryIncluded": true,
-  "priceNote": "On sale for less when we checked."
+  "priceNote": "This is the regular price. It was on sale for less when we checked."
  },
  {
   "slug": "freewing-mirage-2000c-80mm",
@@ -5379,8 +5396,8 @@
   "space": "bash",
   "price": 169.99,
   "priceChecked": "2027-01-01",
-  "seller": "associated",
-  "url": "https://www.associatedelectrics.com/teamassociated/cars_and_trucks/Reflex_14T/RTR/",
+  "seller": "amain",
+  "url": "https://www.amainhobbies.com/team-associated-reflex-14t-rtr-1-14-scale-4wd-truggy-asc20176/p802361",
   "sku": "20176",
   "ready": "RTR",
   "specs": {
@@ -5416,7 +5433,7 @@
    "Four AA cells for the transmitter"
   ],
   "batteryIncluded": false,
-  "priceNote": "Stores sell it at $169.99. The list price is $295.99."
+  "priceNote": "AMain showed it on back order when we checked."
  },
  {
   "slug": "fms-t-28-trojan-v4-1400",
@@ -5470,7 +5487,7 @@
    "Charger"
   ],
   "batteryIncluded": false,
-  "priceNote": "On sale for less on some pages when we checked."
+  "priceNote": "This is the regular price. It was on sale for less when we checked."
  },
  {
   "slug": "fms-land-rover-series-ii-1-12",
@@ -5515,7 +5532,7 @@
    "Four AAA cells for the transmitter"
   ],
   "batteryIncluded": true,
-  "priceNote": "On sale for less when we checked."
+  "priceNote": "This is the regular price. It was on sale for less when we checked."
  },
  {
   "slug": "dynam-primo-trainer-yellow-1450mm",
@@ -5635,13 +5652,14 @@
    "wingspanMm": 960,
    "lengthMm": 1896,
    "weightG": 3560,
-   "channels": 8,
+   "channels": 6,
    "battery": "6S 5000-6000mAh LiPo, EC5",
    "connector": "EC5",
    "motor": "2 x 2957-2210Kv, twin 70mm 12-blade EDF, two 80A reversing ESCs",
    "retracts": true,
    "scale": "1:17",
-   "stabilization": "EG01 gyro"
+   "stabilization": "EG01 gyro",
+   "channelsFull": 8
   },
   "model": {
    "shape": "blackbird",
@@ -5806,7 +5824,7 @@
    "Four AAA cells for the transmitter"
   ],
   "batteryIncluded": true,
-  "priceNote": "On sale for less when we checked."
+  "priceNote": "This is the regular price. It was on sale for less when we checked."
  },
  {
   "slug": "arrows-szd-54-glider-2000mm",
@@ -5817,7 +5835,7 @@
   "type": "glider",
   "level": 2,
   "space": "field",
-  "price": 219.99,
+  "price": 199.99,
   "priceChecked": "2027-01-01",
   "seller": "hobbyzone",
   "url": "https://www.hobbyzone.com/products/arrows-szd-54-2000mm-pnp-hobby-zone",
@@ -5858,7 +5876,7 @@
    "Charger"
   ],
   "batteryIncluded": false,
-  "priceNote": "Listed on sale at $199.99 when we checked."
+  "priceNote": "Sale price when we checked. Regular price is $219.99."
  },
  {
   "slug": "tamiya-impreza-monte-carlo-99-tt-02",
@@ -5968,7 +5986,7 @@
   "type": "monster-truck",
   "level": 1,
   "space": "yard",
-  "price": 269.95,
+  "price": 249.95,
   "priceChecked": "2027-01-01",
   "seller": "traxxas",
   "url": "https://traxxas.com/36354-4-stampede-2wd-bl-2s",
@@ -6008,7 +6026,7 @@
    "Four AA cells for the transmitter"
   ],
   "batteryIncluded": false,
-  "priceNote": "On sale for $249.95 when we checked."
+  "priceNote": "Sale price when we checked. Regular price is $269.95."
  },
  {
   "slug": "arrows-marlin-64mm-sport-jet",
@@ -6019,7 +6037,7 @@
   "type": "jet",
   "level": 2,
   "space": "field",
-  "price": 209.99,
+  "price": 189.99,
   "priceChecked": "2027-01-01",
   "seller": "hobbyzone",
   "url": "https://www.hobbyzone.com/products/arrows-marlin-64mm-edf-pnp-hobby-zone",
@@ -6059,7 +6077,7 @@
    "Charger"
   ],
   "batteryIncluded": false,
-  "priceNote": "Listed on sale at $189.99 when we checked."
+  "priceNote": "Sale price when we checked. Regular price is $209.99."
  },
  {
   "slug": "rochobby-atlas-4x4-truck-1-10",
@@ -6108,7 +6126,7 @@
    "Four AA cells for the transmitter"
   ],
   "batteryIncluded": false,
-  "priceNote": "On sale for less on one page when we checked."
+  "priceNote": "This is the regular price. It was on sale for less when we checked."
  },
  {
   "slug": "fms-pa-18-super-cub-1300",
@@ -6119,11 +6137,11 @@
   "type": "bush-plane",
   "level": 1,
   "space": "park",
-  "price": 229.99,
+  "price": 209.99,
   "priceChecked": "2027-01-01",
-  "seller": "fms",
-  "url": "https://www.fmshobby.com/products/fms-1300mm-pa-18-with-reflex-v3",
-  "sku": null,
+  "seller": "horizon",
+  "url": "https://www.horizonhobby.com/product/1300mm-pa-18-super-cub-with-reflex-v3-pnp/FMM138PRV3.html",
+  "sku": "FMM138PRV3",
   "ready": "PNP",
   "specs": {
    "wingspanMm": 1300,
@@ -6147,6 +6165,7 @@
   "take": "The classic Cub shape with flaps and a built-in stabilizer. Slow, steady and forgiving.",
   "headsUp": "A tailwheel plane swings on takeoff. Feed the throttle in gently and use rudder.",
   "sources": [
+   "https://horizonhobby.com/product/1300mm-pa-18-super-cub-with-reflex-v3-pnp/FMM138PRV3.html",
    "https://www.fmshobby.com/products/fms-1300mm-pa-18-with-reflex-v3",
    "https://www.fmshobby.com/collections/rtf-rc-planes",
    "https://www.fmshobby.com/pages/impact-sale"
@@ -6158,7 +6177,7 @@
    "Charger"
   ],
   "batteryIncluded": false,
-  "priceNote": "FMS sells this with and without a radio. This price is probably the ready-to-fly version."
+  "priceNote": "This is the plug and play version. FMS also sells one with a radio, battery and charger."
  },
  {
   "slug": "tamiya-the-grasshopper",
@@ -6465,10 +6484,10 @@
    "battery": "One 3S or 4S LiPo, Traxxas iD connector (not included)",
    "connector": "Traxxas iD",
    "channels": 2,
-   "topSpeedMph": 60,
    "lengthMm": 572,
    "widthMm": 405,
-   "weightG": 4700
+   "weightG": 4700,
+   "topSpeedNote": "60+ mph with optional gearing"
   },
   "model": {
    "shape": "monster",
@@ -6628,7 +6647,7 @@
    "Charger"
   ],
   "batteryIncluded": false,
-  "priceNote": "A sale page showed it for less."
+  "priceNote": "This is the regular price. It sometimes goes on sale for less."
  },
  {
   "slug": "axial-scx10-iii-base-camp",
@@ -6806,7 +6825,8 @@
    "motor": "480 brushless outrunner 960Kv, 30A ESC, folding prop",
    "connector": "EC3/IC3",
    "retracts": false,
-   "stabilization": "AS3X and optional SAFE Select"
+   "stabilization": "AS3X and optional SAFE Select",
+   "balancePlug": true
   },
   "model": {
    "shape": "glider",
@@ -6829,7 +6849,7 @@
    "Charger"
   ],
   "batteryIncluded": false,
-  "priceNote": "A sale page showed it for less."
+  "priceNote": "This is the regular price. It sometimes goes on sale for less."
  },
  {
   "slug": "traxxas-sledge-6s",
@@ -6840,7 +6860,7 @@
   "type": "monster-truck",
   "level": 3,
   "space": "field",
-  "price": 799.95,
+  "price": 729.95,
   "priceChecked": "2027-01-01",
   "seller": "traxxas",
   "url": "https://traxxas.com/sledge-95096-4",
@@ -6853,10 +6873,11 @@
    "battery": "Two 3S LiPo packs, Traxxas iD connectors (not included)",
    "connector": "Traxxas iD",
    "stabilization": "Traxxas Stability Management",
-   "topSpeedMph": 70,
+   "topSpeedMph": 55,
    "lengthMm": 604,
    "widthMm": 459,
-   "weightG": 5770
+   "weightG": 5770,
+   "topSpeedNote": "55+ mph as delivered, 70+ with optional gearing"
   },
   "model": {
    "shape": "monster",
@@ -6882,7 +6903,7 @@
    "Four AA cells for the transmitter"
   ],
   "batteryIncluded": false,
-  "priceNote": "On sale for $729.95 when we checked."
+  "priceNote": "Sale price when we checked. Regular price is $799.95."
  },
  {
   "slug": "fms-mini-beaver-800",
@@ -6931,7 +6952,7 @@
    "Charger"
   ],
   "batteryIncluded": false,
-  "priceNote": "On sale for less when we checked."
+  "priceNote": "This is the regular price. It was on sale for less when we checked."
  },
  {
   "slug": "axial-rbx10-ryft-rock-bouncer",
@@ -7206,7 +7227,8 @@
    "connector": "EC5/IC5",
    "flaps": true,
    "retracts": true,
-   "stabilization": "AS3X and optional SAFE Select"
+   "stabilization": "AS3X and optional SAFE Select",
+   "channelsFull": 8
   },
   "model": {
    "shape": "warthog",
@@ -7330,7 +7352,7 @@
    "Charger"
   ],
   "batteryIncluded": false,
-  "priceNote": "On sale for less when we checked."
+  "priceNote": "This is the regular price. It was on sale for less when we checked."
  },
  {
   "slug": "team-associated-pro4-sc10-short-course-truck",
@@ -7343,8 +7365,8 @@
   "space": "bash",
   "price": 339.99,
   "priceChecked": "2027-01-01",
-  "seller": "associated",
-  "url": "https://associatedelectrics.com/teamassociated/parts/details/20530-ASC20530-pro4_sc10_rtr",
+  "seller": "horizon",
+  "url": "https://www.horizonhobby.com/product/pro4-sc10-rtr/ASC20530.html",
   "sku": "20530",
   "ready": "RTR",
   "specs": {
@@ -7379,7 +7401,7 @@
    "Four AA cells for the transmitter"
   ],
   "batteryIncluded": false,
-  "priceNote": "List price is $499.99. Most stores sell it for $339.99."
+  "priceNote": "List price is $499.99."
  },
  {
   "slug": "eflite-s-e-5a-900mm-wwi-biplane",
@@ -7529,7 +7551,7 @@
    "Charger"
   ],
   "batteryIncluded": false,
-  "priceNote": "On sale for less when we checked."
+  "priceNote": "This is the regular price. It was on sale for less when we checked."
  },
  {
   "slug": "tamiya-land-cruiser-40-cc-02",
@@ -8206,7 +8228,7 @@
    "Charger"
   ],
   "batteryIncluded": false,
-  "priceNote": "Another store showed it on sale for less."
+  "priceNote": "This is the regular price. Another store had it on sale for less."
  },
  {
   "slug": "redcat-volcano-16",
@@ -8253,7 +8275,7 @@
    "USB wall adapter for the charger"
   ],
   "batteryIncluded": true,
-  "priceNote": "On sale for less when we checked."
+  "priceNote": "This is the regular price. It was on sale for less when we checked."
  },
  {
   "slug": "eflite-umx-night-vapor",
@@ -8667,7 +8689,8 @@
    "cells": 3,
    "capacityMah": 1300,
    "cRating": 30,
-   "connector": "IC3 (fits EC3)"
+   "connector": "IC3 (fits EC3)",
+   "balanceLead": false
   },
   "model": {
    "shape": "battery",
@@ -8819,7 +8842,7 @@
    "Spektrum Smart charger with G2 firmware"
   ],
   "batteryIncluded": false,
-  "priceNote": "Has gone on sale for less."
+  "priceNote": "This is the regular price. It sometimes goes on sale for less."
  },
  {
   "slug": "radiomaster-tx16s-mk3",
@@ -9002,7 +9025,8 @@
   "specs": {
    "channels": 10,
    "protocol": "AFHDS 2A",
-   "mode": "Mode 2"
+   "mode": "Mode 2",
+   "receiverChannels": 6
   },
   "model": {
    "shape": "radio",
@@ -9241,6 +9265,83 @@
   ],
   "needs": [
    "ELRS transmitter"
+  ],
+  "batteryIncluded": false
+ },
+ {
+  "slug": "radiomaster-er8-receiver",
+  "name": "ER8 receiver",
+  "brand": "RadioMaster",
+  "fullName": "RadioMaster ER8 2.4GHz ELRS PWM Receiver, 8 Channel",
+  "kind": "gear",
+  "type": "receiver",
+  "level": 2,
+  "space": null,
+  "price": 34.99,
+  "priceChecked": "2027-01-01",
+  "seller": "radiomaster",
+  "url": "https://radiomasterrc.com/products/er8-2-4ghz-elrs-pwm-receiver",
+  "sku": "HP0157.RX-ER8",
+  "ready": "N/A",
+  "specs": {
+   "channels": 8,
+   "protocol": "ELRS 2.4GHz"
+  },
+  "model": {
+   "shape": "receiver",
+   "base": "#202226",
+   "trim": "#6d7278",
+   "accent": "#f26a1b",
+   "big": "8 CH",
+   "small": "ELRS"
+  },
+  "take": "Eight outputs for planes that outgrow a six-channel receiver, such as jets and twins with flaps, retracts and lights. Pairs with the Pocket, Boxer or TX16S.",
+  "headsUp": "No gyro. The ER8G and ER8GV are different versions with different prices, so match the name before you pay.",
+  "sources": [
+   "https://radiomasterrc.com/collections/er-series-receivers/products/er8-2-4ghz-elrs-pwm-receiver",
+   "https://amainhobbies.com/radiomaster-er8-expresslrs-elrs-2.4ghz-8-channel-receiver-rm-hp0157.rx-er8/p1587080"
+  ],
+  "needs": [
+   "ELRS transmitter"
+  ],
+  "batteryIncluded": false
+ },
+ {
+  "slug": "spektrum-ar8020t-receiver",
+  "name": "AR8020T receiver",
+  "brand": "Spektrum",
+  "fullName": "Spektrum AR8020T DSMX 8-Channel Telemetry Receiver",
+  "kind": "gear",
+  "type": "receiver",
+  "level": 1,
+  "space": null,
+  "price": 74.99,
+  "priceChecked": "2027-01-01",
+  "seller": "horizon",
+  "url": "https://www.horizonhobby.com/product/ar8020t-dsmx-8-channel-telemetry-receiver/SPMAR8020T.html",
+  "sku": "SPMAR8020T",
+  "ready": "N/A",
+  "specs": {
+   "channels": 8,
+   "protocol": "DSMX / DSM2",
+   "stabilization": "None"
+  },
+  "model": {
+   "shape": "receiver",
+   "base": "#1f2023",
+   "trim": "#8c9197",
+   "accent": "#1f8fe0",
+   "big": "8 CH",
+   "small": "DSMX"
+  },
+  "take": "Eight channels with telemetry built in, for Spektrum pilots moving up to bigger jets and warbirds.",
+  "headsUp": "It has no AS3X or SAFE. If you want the receiver to steady the plane, Spektrum sells the AR8360T for that.",
+  "sources": [
+   "https://www.horizonhobby.com/product/ar8020t-dsmx-8-channel-telemetry-receiver/SPMAR8020T.html",
+   "https://www.towerhobbies.com/product/spektrum-ar8020t-dsmx-8-channel-telemetry-receiver/SPMAR8020T.html"
+  ],
+  "needs": [
+   "Spektrum DSMX or DSM2 transmitter"
   ],
   "batteryIncluded": false
  },
@@ -9497,7 +9598,7 @@
    "Second matching pack for 6S vehicles"
   ],
   "batteryIncluded": false,
-  "priceNote": "Has gone on sale for less."
+  "priceNote": "This is the regular price. It sometimes goes on sale for less."
  },
  {
   "slug": "spektrum-dx3-smart-car-radio",

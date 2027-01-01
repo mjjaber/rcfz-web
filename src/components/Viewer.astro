@@ -8,17 +8,17 @@ const acts = p.kind === 'plane' ? [['ail', 'Roll'], ['ele', 'Pitch'], ['rud', 'Y
   <img src={p.render} alt={`Illustration of the ${p.brand} ${p.name}`} width="1200" height="900" fetchpriority="high" />
   <canvas tabindex="0" role="img" aria-label={`3D model of the ${p.name}. Arrow keys turn it.`}></canvas>
   {acts.length > 0 && <div class="acts" role="group" aria-label="Move the controls" hidden>{acts.map(([k, t]) => <button type="button" data-act={k}>{t}</button>)}</div>}
-  <p class="hint" hidden>Drag to turn it</p>
+  <p class="hint" hidden>Drag or use arrow keys to turn it</p>
 </div>
 <script>
-  import { webgl, calm } from '../three/stage';
+  import { webgl, calm } from '../lib/device';
   document.querySelectorAll<HTMLElement>('[data-viewer]').forEach(async v => {
-    if (!webgl()) return; const [{ createViewer }] = await Promise.all([import('../three/viewer'), document.fonts.load('900 40px "Anybody Variable"')]), api = createViewer(v.querySelector('canvas')!, JSON.parse(v.dataset.spec!), calm());
+    if (!webgl()) return; const [{ createViewer }] = await Promise.all([import('../three/viewer'), document.fonts.load('900 40px "Anybody Variable"', 'RC0')]), api = createViewer(v.querySelector('canvas')!, JSON.parse(v.dataset.spec!), calm());
     v.classList.add('on'); v.querySelectorAll<HTMLElement>('.acts, .hint').forEach(e => (e.hidden = false)); v.querySelectorAll<HTMLButtonElement>('[data-act]').forEach(b => b.addEventListener('click', () => api.play(b.dataset.act as any))); v.querySelector('canvas')!.addEventListener('pointerdown', () => v.querySelector<HTMLElement>('.hint')!.hidden = true, { once: true });
   });
 </script>
 <style>
   .viewer { position: relative; background: var(--f); overflow: hidden; min-height: clamp(340px, 62vh, 760px); height: 100%; } .rays { position: absolute; left: 50%; top: 62%; width: 220%; aspect-ratio: 1; transform: translate(-50%, -50%); background: repeating-conic-gradient(rgba(255, 255, 255, .17) 0 9deg, transparent 9deg 18deg); -webkit-mask: radial-gradient(closest-side, #000 20%, transparent 78%); mask: radial-gradient(closest-side, #000 20%, transparent 78%); }
-  img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 4% 6% 12%; view-transition-name: model; } canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: grab; touch-action: pan-y; } canvas:active { cursor: grabbing; } canvas:focus-visible { outline-offset: -6px; } .on canvas { opacity: 1; } .on img { opacity: 0; }
+  img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 4% 6% 12%; view-transition-name: model; } canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: grab; touch-action: pan-y; } canvas:active { cursor: grabbing; } canvas:focus-visible { outline: 3px solid var(--ink); outline-offset: -6px; box-shadow: inset 0 0 0 3px #fff; } .on canvas { opacity: 1; } .on img { opacity: 0; }
   .acts { position: absolute; left: 0; right: 0; bottom: 18px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding-inline: 12px; } .acts[hidden] { display: none; } .acts button { min-height: 46px; padding: 0 18px; border: 0; border-radius: 12px; background: #fff; font: 750 .98rem/1 var(--display); box-shadow: 0 4px 0 rgba(12, 26, 54, .3); } .acts button:active { transform: translateY(4px); box-shadow: none; } .hint { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); background: rgba(255, 255, 255, .86); padding: 6px 14px; border-radius: 10px; font-size: .95rem; font-weight: 600; pointer-events: none; }
 </style>

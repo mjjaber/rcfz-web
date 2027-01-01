@@ -1,6 +1,6 @@
 :root {
   --sky: #2f8df0; --sky-deep: #1260cf; --sky-pale: #cfe8fb; --navy: #0b2350; --ink: #0c1a36; --white: #fff; --paper: #f4f9fe;
-  --yellow: #ffc21a; --red: #e4311d; --red-deep: #bf2412; --clay: #c4602b; --clay-deep: #8e3d17; --sand: #ffe3b8; --green: #2f8f46;
+  --yellow: #ffc21a; --red: #d62b18; --red-deep: #a81d0d; --clay: #b45421; --clay-deep: #8e3d17; --sand: #ffe3b8; --green: #2f8f46;
   --line: rgba(12, 26, 54, .16); --mute: #4a5a78;
   --display: 'Anybody Variable', 'Arial Black', sans-serif; --body: 'Instrument Sans Variable', 'Helvetica Neue', Arial, sans-serif;
   --gut: max(clamp(16px, 4vw, 56px), env(safe-area-inset-left, 0px)); --r: 18px; --ease: cubic-bezier(.2, .8, .2, 1);

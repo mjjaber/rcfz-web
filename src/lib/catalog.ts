@@ -3,9 +3,9 @@ import { sellers, type Seller } from '../data/sellers';
 import { sellPrice } from '../data/pricing';
 import type { ModelSpec } from './types';
 
-export interface Specs { wingspanMm?: number; lengthMm?: number; widthMm?: number; weightG?: number; scale?: string; channels?: number; motor?: string; battery?: string; drive?: string; topSpeedMph?: number; flaps?: boolean; retracts?: boolean; stabilization?: string; cells?: number; capacityMah?: number; cRating?: number; connector?: string; protocol?: string; maxCells?: number; watts?: number }
-interface Raw { slug: string; name: string; fullName: string; brand: string; kind: 'plane' | 'car' | 'gear'; type: string; level: 1 | 2 | 3; space: string | null; price: number; priceChecked: string; priceNote?: string; seller: string; url: string; sku?: string | null; ready: string; batteryIncluded?: boolean; needs: string[]; specs: Specs; model: any; take: string; headsUp: string; cost?: number; map?: number; fixedPrice?: number; sources: string[] }
-export interface Product extends Omit<Raw, 'seller'> { sellerId: string; seller: Seller; mode: 'affiliate' | 'store'; buyUrl: string; earns: boolean; show: number; profit?: number; render: string; strip: string; top?: string; side?: string; tile: string }
+export interface Specs { wingspanMm?: number; lengthMm?: number; widthMm?: number; weightG?: number; scale?: string; channels?: number; channelsFull?: number; receiverChannels?: number; balancePlug?: boolean; balanceLead?: boolean; motor?: string; battery?: string; drive?: string; topSpeedMph?: number; topSpeedNote?: string; flaps?: boolean; retracts?: boolean; stabilization?: string; cells?: number; capacityMah?: number; cRating?: number; connector?: string; protocol?: string; maxCells?: number; watts?: number }
+interface Raw { slug: string; name: string; fullName: string; brand: string; kind: 'plane' | 'car' | 'gear'; type: string; level: 1 | 2 | 3; space: string | null; price: number; priceChecked: string; priceNote?: string; seller: string; url: string; sku?: string | null; ready: string; batteryIncluded?: boolean; floats?: boolean; needs: string[]; specs: Specs; model: any; take: string; headsUp: string; cost?: number; map?: number; fixedPrice?: number; sources: string[] }
+export interface Product extends Omit<Raw, 'seller'> { sellerId: string; seller: Seller; mode: 'affiliate' | 'store'; buyUrl: string; earns: boolean; show: number; profit?: number; render: string; thumb: string; set: string; strip: string; top?: string; side?: string; tile: string }
 
 export const TYPES: Record<string, { one: string; many: string; kind: 'plane' | 'car' | 'gear' }> = {
   trainer: { one: 'Trainer', many: 'Trainers', kind: 'plane' }, 'bush-plane': { one: 'Bush plane', many: 'Bush planes', kind: 'plane' }, glider: { one: 'Glider', many: 'Gliders', kind: 'plane' }, warbird: { one: 'Warbird', many: 'Warbirds', kind: 'plane' }, jet: { one: 'Jet', many: 'Jets', kind: 'plane' }, aerobatic: { one: 'Aerobatic', many: 'Aerobatic', kind: 'plane' }, biplane: { one: 'Biplane', many: 'Biplanes', kind: 'plane' }, twin: { one: 'Twin', many: 'Twins', kind: 'plane' }, airliner: { one: 'Airliner', many: 'Airliners', kind: 'plane' }, seaplane: { one: 'Seaplane', many: 'Seaplanes', kind: 'plane' }, 'flying-wing': { one: 'Flying wing', many: 'Flying wings', kind: 'plane' },
@@ -16,7 +16,7 @@ export const LEVELS = { 1: 'Beginner', 2: 'Intermediate', 3: 'Advanced' } as con
 export const READY: Record<string, { short: string; means: string }> = {
   RTF: { short: 'Ready to fly', means: 'Plane, radio, battery and charger are in the box.' }, 'RTF Basic': { short: 'Ready to fly, add battery', means: 'The radio is in the box. You add a battery and charger.' },
   'BNF Basic': { short: 'Bind and fly', means: 'Has a receiver inside. You add a matching radio, battery and charger.' }, PNP: { short: 'Plug and play', means: 'Motor and servos are fitted. You add a radio, receiver, battery and charger.' },
-  ARF: { short: 'Almost ready', means: 'Airframe is built. You add electronics, radio and battery.' }, RTR: { short: 'Ready to run', means: 'Built and painted, with a radio. Check below for the battery.' }, Kit: { short: 'Build it yourself', means: 'A kit. You build it, then add electronics.' }, 'N/A': { short: '', means: '' },
+  ARF: { short: 'Almost ready', means: 'Airframe is built. You add electronics, radio and battery.' }, RTR: { short: 'Ready to run', means: 'Built and painted, with a radio.' }, Kit: { short: 'Build it yourself', means: 'A kit. You build it, then add electronics.' }, 'N/A': { short: '', means: '' },
 };
 /** Tile colour: a flat field that the model's own paint stands out against. */
 const FIELDS = ['#ffc21a', '#2f8df0', '#e8532f', '#9ed3f7', '#0f3a86', '#f6e3c2'];
@@ -29,11 +29,14 @@ export const buyLink = (s: Seller, url: string) => (s.link ? s.link.replace('{en
 export const products: Product[] = (raw as unknown as Raw[]).map((r, i) => {
   const s = sellers[r.seller]; if (!s) throw new Error(`Unknown seller "${r.seller}" on ${r.slug}`);
   const ours = s.mode === 'store' ? sellPrice({ ...r, seller: r.seller }) : null;
-  return { ...r, sellerId: r.seller, seller: s, mode: s.mode, buyUrl: buyLink(s, r.url), earns: !!s.link, show: ours?.price ?? r.price, profit: ours?.profit, render: `/renders/${r.slug}.webp`, strip: `/renders/${r.slug}-strip.webp`, top: r.kind === 'plane' && r.specs.wingspanMm ? `/renders/${r.slug}-top.webp` : undefined, side: r.kind === 'car' && r.specs.lengthMm ? `/renders/${r.slug}-side.webp` : undefined, tile: field(r, i) };
+  return { ...r, sellerId: r.seller, seller: s, mode: s.mode, buyUrl: buyLink(s, r.url), earns: !!s.link, show: ours?.price ?? r.price, profit: ours?.profit, render: `/renders/${r.slug}.webp`, thumb: `/renders/${r.slug}-320.webp`, set: `/renders/${r.slug}-320.webp 320w, /renders/${r.slug}-640.webp 640w, /renders/${r.slug}.webp 1200w`, strip: `/renders/${r.slug}-strip.webp`, top: r.kind === 'plane' && r.specs.wingspanMm ? `/renders/${r.slug}-top.webp` : undefined, side: r.kind === 'car' && r.specs.lengthMm ? `/renders/${r.slug}-side.webp` : undefined, tile: field(r, i) };
 });
 export const bySlug = new Map(products.map(p => [p.slug, p]));
 export const planes = products.filter(p => p.kind === 'plane'), cars = products.filter(p => p.kind === 'car'), gear = products.filter(p => p.kind === 'gear');
 export const hasStore = products.some(p => p.mode === 'store'), hasAffiliate = products.some(p => p.mode === 'affiliate');
+/** True once at least one store has your link code in sellers.ts. */
+export const anyEarn = products.some(p => p.earns), amazonEarns = !!sellers.amazon?.link;
+export const day = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
 export const money = (n: number) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
 export const inches = (mm: number) => Math.round(mm / 2.54) / 10;
 export const pounds = (g: number) => (g < 454 ? `${Math.round(g / 28.35 * 10) / 10} oz` : `${Math.round(g / 45.36) / 10} lb`);

@@ -3,8 +3,8 @@ import Icon from './Icon.astro';
 ---
 <dialog class="cart" aria-labelledby="cart-h">
   <div class="in">
-    <header><h2 id="cart-h">Your cart</h2><button type="button" data-cart-close aria-label="Close cart"><Icon n="x" /></button></header>
-    <ul></ul>
+    <header><h2 id="cart-h">Your cart</h2><button type="button" data-cart-close aria-label="Close cart"><Icon n="close" /></button></header>
+    <ul></ul><p class="sr" aria-live="polite" data-said></p>
     <p class="empty">Nothing in here yet.</p>
     <footer><dl><div><dt>Items</dt><dd data-sub></dd></div><div><dt>Shipping</dt><dd data-ship></dd></div><div class="sum"><dt>Total before tax</dt><dd data-total></dd></div></dl><p class="err" role="alert"></p><button class="btn" type="button" data-pay>Check out</button><p class="fine">You pay on Stripe's page. We never see your card number.</p></footer>
   </div>
@@ -17,13 +17,15 @@ import Icon from './Icon.astro';
   let store: Store | null = null, lines: Lines = {};
   const read = () => { try { return JSON.parse(localStorage.getItem(KEY) ?? '{}'); } catch { return {}; } }, save = () => { try { localStorage.setItem(KEY, JSON.stringify(lines)); } catch { /* storage blocked: the cart lasts for this page */ } };
   const ready = fetch('/store.json').then(r => r.json()).then((s: Store) => { store = s; lines = clean(read(), s); draw(); });
-  function set(slug: string, n: number) { if (!store) return; lines = clean({ ...lines, [slug]: n }, store); save(); draw(); }
+  function set(slug: string, n: number) { if (!store) return; const was = list.contains(document.activeElement) ? (document.activeElement as HTMLElement).dataset.act : null; lines = clean({ ...lines, [slug]: n }, store); save(); draw();
+    const left = lines[slug] ?? 0; $('[data-said]', box).textContent = `${store.items[slug]?.name ?? 'Item'}, ${left ? `quantity ${left}` : 'removed'}. Total ${usd(totals(lines, store).total)}.`;
+    if (was) { const go = list.querySelector<HTMLButtonElement>(`[data-slug="${slug}"] [data-act="${was}"]:not(:disabled)`) ?? list.querySelector<HTMLButtonElement>(`[data-slug="${slug}"] button:not(:disabled)`) ?? $<HTMLButtonElement>('[data-cart-close]', box); go.focus(); } }
   function draw() {
     if (!store) return; const t = totals(lines, store); opens.forEach(o => { const b = $<HTMLElement>('[data-cart-count]', o); b.hidden = !t.count; b.textContent = String(t.count); o.setAttribute('aria-label', `Open cart, ${t.count} item${t.count === 1 ? '' : 's'}`); });
     box.classList.toggle('none', !t.count); $('[data-sub]', box).textContent = usd(t.sub); $('[data-ship]', box).textContent = t.ship ? usd(t.ship) : 'Free'; $('[data-total]', box).textContent = usd(t.total);
     list.replaceChildren(...Object.entries(lines).map(([slug, n]) => {
-      const it = store!.items[slug], li = document.createElement('li'), img = new Image(120, 90), mid = document.createElement('div'), a = document.createElement('a'), q = document.createElement('div'), price = document.createElement('b'); img.src = it.image; img.alt = ''; a.href = `/p/${slug}/`; a.textContent = it.name; price.textContent = usd(it.cents * n); price.className = 'num';
-      const b = (txt: string, label: string, to: number, off = false) => { const x = document.createElement('button'); x.type = 'button'; x.textContent = txt; x.setAttribute('aria-label', `${label}, ${it.name}`); x.disabled = off; x.onclick = () => set(slug, to); return x; }, num = document.createElement('span'); num.textContent = String(n); num.className = 'num';
+      const it = store!.items[slug], li = document.createElement('li'), img = new Image(120, 90), mid = document.createElement('div'), a = document.createElement('a'), q = document.createElement('div'), price = document.createElement('b'); img.src = it.image; img.alt = ''; a.href = `/p/${slug}/`; a.textContent = it.name; price.textContent = usd(it.cents * n); price.className = 'num'; li.dataset.slug = slug;
+      const b = (txt: string, label: string, to: number, off = false) => { const x = document.createElement('button'); x.type = 'button'; x.textContent = txt; x.dataset.act = txt === '+' ? 'more' : 'less'; x.setAttribute('aria-label', `${label}, ${it.name}`); x.disabled = off; x.onclick = () => set(slug, to); return x; }, num = document.createElement('span'); num.textContent = String(n); num.className = 'num';
       q.className = 'qty'; q.append(b('−', n > 1 ? 'One fewer' : 'Remove', n - 1), num, b('+', 'One more', n + 1, n >= MAX_QTY)); mid.append(a, q); li.append(img, mid, price); return li;
     }));
   }

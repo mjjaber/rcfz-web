@@ -23,6 +23,3 @@ export class Stage {
     if (this.slow > 40) { this.slow = 0; if (this.dpr > 0.9) { this.dpr = Math.max(0.85, this.dpr * 0.78); this.resize(); } else this.renderer.shadowMap.enabled = false; }
   };
 }
-
-export const webgl = () => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2')); } catch { return false; } };
-export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;

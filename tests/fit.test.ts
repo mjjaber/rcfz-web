@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { packNeed, plugFamily, packsFor, chargersFor, radiosFor, allIn, checklist } from '../src/lib/fit';
-import { products, planes, cars, gear } from '../src/lib/catalog';
+import { packNeed, plugFamily, packsFor, chargersFor, radiosFor, receiversFor, radioSets, cost, allIn, checklist } from '../src/lib/fit';
+import { products, planes, cars, gear, bySlug } from '../src/lib/catalog';
 describe('reading battery lines', () => {
   it.each([
     ['4S 14.8V 2600mAh 25C LiPo, EC5', [4, 4], [2600, 2600], 'EC5', 1], ['3S 2200-3200mAh', [3, 3], [2200, 3200], null, 1], ['2S-4S LiPo', [2, 4], null, null, 1], ['14.8V 2600mAh 25C LiPo, EC5', [4, 4], [2600, 2600], 'EC5', 1],
@@ -18,4 +18,9 @@ describe('suggested parts', () => {
   it('adds up a running total that is never under the sticker price', () => { let some = 0; for (const p of products) { const t = allIn(p, gear); if (t !== null) { expect(t, p.slug).toBeGreaterThanOrEqual(p.show); some++; } } expect(some).toBeGreaterThan(60); expect(allIn(gear[0], gear)).toBeNull(); });
   it('does not offer a bench charger when a USB plug is all you need', () => { for (const p of run) for (const c of checklist(p, gear)) if (/usb/i.test(c.need)) expect(c.picks, p.slug).toEqual([]); });
   it('covers every missing part with a heading', () => { for (const p of run) expect(checklist(p, gear).map(x => x.need)).toEqual(p.needs); });
+  it('only pairs radios and receivers that talk to each other and have enough channels', () => { const fam = (x = '') => x.match(/DSM|ELRS|AFHDS/)?.[0]; for (const p of planes) for (const { radio, rx } of radioSets(p, gear)) { const need = p.specs.receiverChannels ?? p.specs.channels ?? 4; if (rx) { expect(fam(rx.specs.protocol), p.slug).toBe(fam(radio.specs.protocol)); expect(rx.specs.channels).toBeGreaterThanOrEqual(need); } else if (!/BNF/.test(p.ready)) expect(radio.specs.receiverChannels, p.slug).toBeGreaterThanOrEqual(need); } });
+  it('every suggested receiver pairs with a suggested radio', () => { for (const p of planes) for (const r of receiversFor(p, gear)) expect(radiosFor(p, gear).some(x => r.why.includes(x.p.name)), p.slug).toBe(true); });
+  it('every model has a running cost at or above its price', () => { for (const p of [...planes, ...cars]) expect(cost(p, gear)!.sum, p.slug).toBeGreaterThanOrEqual(p.show); });
+  it('keeps packs without a balance plug away from lights that need one', () => { const p = bySlug.get('eflite-night-radian-2-0m')!; expect(packsFor(p, gear).every(x => x.p.specs.balanceLead !== false && !/smart/i.test(x.p.name))).toBe(true); });
+  it('reads a plain JST plug', () => { expect(plugFamily('3S 1000mAh, JST')).toBe('JST'); expect(plugFamily('JST-XH')).toBe(null); });
 });

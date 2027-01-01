@@ -26,7 +26,7 @@ export function createJump(canvas: HTMLCanvasElement): JumpApi {
   let signs = new THREE.Group(); const raise = () => { scene.remove(signs); signs = new THREE.Group(); const t = stage.w / stage.h < 0.85; signs.add(...(t ? [word(['Scroll.'], -1, 0.17), word(['Send', 'it.'], 0.2, 0.7), word(['Stuck', 'it.'], 0.73, 2)] : [word(['Scroll.'], -1, 0.17), word(['Send it.'], 0.2, 0.7), word(['Stuck it.'], 0.73, 2)])); scene.add(signs); }; raise(); let was = stage.w / stage.h < 0.85; stage.onResize = () => { const t = stage.w / stage.h < 0.85; if (t !== was) { was = t; raise(); } };
   const N = 150, dust = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 2), new THREE.MeshStandardMaterial({ color: '#f2c79a', roughness: 1, emissive: '#d98e55', emissiveIntensity: 0.3 }), N), seeds = Array.from({ length: N }, () => [r(), r(), r(), r()]); dust.frustumCulled = false; scene.add(dust);
 
-  const T0 = 0.8, T1 = 2.5, END = 3.55, V = 6.2, H = 1.1, lift = 0.375, S = new THREE.Vector3(), P = new THREE.Vector3(), L = new THREE.Vector3();
+  const T0 = 0.8, T1 = 2.5, END = 3.55, H = 1.1, lift = 0.375, S = new THREE.Vector3(), P = new THREE.Vector3(), L = new THREE.Vector3();
   const rampY = (z: number) => { const k = THREE.MathUtils.clamp((2.6 - z) / 2.6, 0, 1); return k * k * 1.0; };
   const landY = (z: number) => { const k = THREE.MathUtils.clamp((z + 11.4) / 2.8, 0, 1); return k * k * 0.8; };
   /** Car pose at time s. */

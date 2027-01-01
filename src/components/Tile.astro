@@ -6,7 +6,7 @@ const [r, g, b] = [1, 3, 5].map(i => parseInt(p.tile.slice(i, i + 2), 16)), dark
 const fact = p.kind === 'plane' ? (s.wingspanMm ? `${inches(s.wingspanMm)} in wingspan` : '') : p.kind === 'car' ? [s.scale, s.topSpeedMph ? `${s.topSpeedMph} mph` : ''].filter(Boolean).join(', ') : s.channels ? `${s.channels} channels` : s.cells ? `${s.cells}S ${s.capacityMah ?? ''}${s.capacityMah ? 'mAh' : ''}` : s.watts ? `${s.watts} W` : '';
 ---
 <a class:list={['tile', { dark, big }]} href={`/p/${p.slug}/`} style={`--f:${p.tile}`}>
-  <div class="pic" data-strip={p.kind === 'gear' ? undefined : p.strip}><img src={p.render} alt={`Illustration of the ${p.brand} ${p.name}`} width="1200" height="900" loading={eager ? 'eager' : 'lazy'} decoding="async" /></div>
+  <div class="pic" data-strip={p.kind === 'gear' ? undefined : p.strip}><img src={p.render} srcset={p.set} sizes={big ? '(max-width: 760px) 92vw, 46vw' : '(max-width: 620px) 46vw, 300px'} alt={`Illustration of the ${p.brand} ${p.name}`} width="1200" height="900" loading={eager ? 'eager' : 'lazy'} decoding="async" /></div>
   <div class="txt"><H>{p.name}</H><p class="meta">{p.brand}, {TYPES[p.type].one.toLowerCase()}{fact && <>, <span class="num">{fact}</span></>}</p>
     <p class="row"><b class="num">{money(p.show)}</b>{p.kind !== 'gear' && <span>{LEVELS[p.level]}</span>}</p></div>
 </a>

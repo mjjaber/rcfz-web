@@ -6,7 +6,7 @@ import { Banner } from './banner';
 import { Flight, M_PER_UNIT, type Sticks } from './flight';
 
 export interface Telemetry { mph: number; feet: number; thr: number; gates: number; state: 'demo' | 'live' | 'crashed'; homing: boolean }
-export interface HeroApi { sticks: Sticks; engage(): void; release(): void; live: boolean; onTelemetry?: (t: Telemetry) => void; onSticks?: (s: Sticks) => void; start(): void; still(): void }
+export interface HeroApi { sticks: Sticks; engage(): void; release(): void; live: boolean; onTelemetry?: (t: Telemetry) => void; onSticks?: (s: Sticks) => void; start(): void; still(): void; stop(): void; resume(): void }
 
 export const HERO_PLANE: PlaneOpts = { shape: 'aerobat', spanMm: 1400, lengthMm: 1250, livery: { scheme: 'sunburst', base: '#ffffff', trim: '#e4311d', accent: '#ffc21a' } };
 
@@ -48,7 +48,8 @@ export function createHero(canvas: HTMLCanvasElement): HeroApi {
     for (let i = 0; i < 34; i++) dust.emit(A.copy(ship.position).add(B.set((Math.random() - 0.5) * 0.8, 0, (Math.random() - 0.5) * 0.8)), B.set((Math.random() - 0.5) * 5, Math.random() * 3.4, (Math.random() - 0.5) * 5), 1 + Math.random(), 0.16 + Math.random() * 0.22);
   }
   function mend() { plane.root.children[0].children.forEach(c => { if (c.userData.p) { c.position.copy(c.userData.p); c.quaternion.copy(c.userData.q); } }); }
-  function respawn() { mend(); flight.reset(A.set(0, 9, 46), 0); mode = 'live'; idle = 0; cam.position.set(0, 10, 52); target.copy(flight.pos); camUp.set(0, 1, 0); }
+  const resetGates = () => { gates = 0; field.gates.forEach(g => { g.userData.hit = false; g.userData.mat.emissiveIntensity = 0; }); };
+  function respawn() { mend(); resetGates(); flight.reset(A.set(0, 9, 46), 0); mode = 'live'; idle = 0; cam.position.set(0, 10, 52); target.copy(flight.pos); camUp.set(0, 1, 0); }
 
   function frame(dt: number, now: number) {
     clock += dt;
@@ -75,10 +76,10 @@ export function createHero(canvas: HTMLCanvasElement): HeroApi {
   }
   function blur(k: number) { for (const r of plane.props) { const d = r.userData.disc as THREE.Mesh | undefined; if (d) (d.material as THREE.MeshBasicMaterial).opacity = 0.34 * k; (r.userData.blades as THREE.Object3D[] | undefined)?.forEach((b, i) => (b.visible = !k || i === 0)); } }
   function light() { if (mode === 'demo') key.copy(cam.position).sub(ship.position).setY(0).normalize().multiplyScalar(6).setY(8); else key.lerp(C.set(5, 10, -4), 0.02); sun.position.copy(ship.position).add(key); sun.target.position.copy(ship.position); blob.position.set(ship.position.x, 0.03, ship.position.z); const h = ship.position.y; blob.scale.setScalar(1 + h * 0.03); (blob.material as THREE.MeshBasicMaterial).opacity = 0.34 * Math.max(0.15, 1 - h / 50); }
-  function engage() { if (mode !== 'demo') { idle = 0; return; } const f = pathPose(clock).clone(); flight.pos.copy(ship.position); flight.q.copy(ship.quaternion); flight.vel.copy(f).multiplyScalar(11); flight.speed = 11; flight.homing = false; camUp.set(0, 1, 0); banner.release(flight.vel); mode = 'live'; idle = 0; gates = 0; field.gates.forEach(g => { g.userData.hit = false; g.userData.mat.emissiveIntensity = 0; }); api.live = true; }
+  function engage() { if (mode !== 'demo') { idle = 0; return; } const f = pathPose(clock).clone(); flight.pos.copy(ship.position); flight.q.copy(ship.quaternion); flight.vel.copy(f).multiplyScalar(11); flight.speed = 11; flight.homing = false; camUp.set(0, 1, 0); banner.release(flight.vel); mode = 'live'; idle = 0; resetGates(); api.live = true; }
   function release() { if (mode === 'demo') return; mend(); mode = 'demo'; api.live = false; blend = 1.2; clock = Math.atan2(ship.position.z / 0.86, ship.position.x) / W + 2; pathPose(clock, true); Object.assign(sticks, { ail: 0, ele: 0, rud: 0, thr: 0.55 }); }
   function still() { clock = 7.4; pathPose(clock, true); demoCam(0, true); for (let i = 0; i < 3; i++) { tail(B); banner.step(B, 2, 0); } plane.setControls(0.15, 0.1, 0); blur(1); light(); stage.renderer.render(scene, cam); }
 
-  const api: HeroApi = { sticks, engage, release, live: false, start() { clock = 7.4; pathPose(clock, true); demoCam(0, true); stage.start(); }, still };
+  const api: HeroApi = { sticks, engage, release, live: false, start() { clock = 7.4; pathPose(clock, true); demoCam(0, true); stage.start(); }, still, stop: () => stage.stop(), resume: () => stage.start() };
   return api;
 }

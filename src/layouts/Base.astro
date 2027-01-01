@@ -6,17 +6,19 @@ import Logo from '../components/Logo.astro';
 import Icon from '../components/Icon.astro';
 import Cart from '../components/Cart.astro';
 import { site } from '../data/site';
-import { hasStore, hasAffiliate } from '../lib/catalog';
+import { hasStore, hasAffiliate, anyEarn, amazonEarns } from '../lib/catalog';
 interface Props { title: string; description: string; image?: string; over?: boolean; schema?: object; noindex?: boolean }
 const { title, description, image = '/og.png', over = false, schema, noindex } = Astro.props;
 const full = title.includes(site.name) ? title : `${title} | ${site.name}`, here = Astro.url.pathname, canon = new URL(here, site.url).href;
+// A shop that takes money must say who runs it and how to reach them.
+if (import.meta.env.PROD && hasStore && (!site.email || !site.legalName)) throw new Error('A store is in "store" mode, so fill in email and legalName in src/data/site.ts before you build.');
 const nav = [['Planes', '/planes/'], ['Cars', '/cars/'], ['Gear', '/gear/'], ['Find my match', '/match/'], ['Guides', '/guides/']];
 ---
 <!doctype html>
 <html lang="en" data-root="/">
 <head>
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{full}</title><meta name="description" content={description} /><link rel="canonical" href={canon} />
+  <title>{full}</title><meta name="description" content={description} />{!noindex && <link rel="canonical" href={canon} />}
   {noindex && <meta name="robots" content="noindex" />}
   <meta property="og:title" content={full} /><meta property="og:description" content={description} /><meta property="og:type" content="website" /><meta property="og:url" content={canon} /><meta property="og:image" content={new URL(image, site.url).href} /><meta name="twitter:card" content="summary_large_image" />
   <meta name="theme-color" content="#1260cf" /><link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -42,7 +44,7 @@ const nav = [['Planes', '/planes/'], ['Cars', '/cars/'], ['Gear', '/gear/'], ['F
     <div class="strip" aria-hidden="true"></div>
     <div class="wrap cols">
       <div><a class="brand" href="/"><Logo /><span class="d">RC Fly Design</span></a>
-        <p>{hasAffiliate ? 'We help you pick, then send you to the store that ships it. Some of those stores pay us a commission when you buy. Your price stays the same.' : 'RC planes, cars and the gear to run them.'} <a href="/how-it-works/">How this site makes money</a></p></div>
+        <p>{hasAffiliate ? `We help you pick, then send you to the store that ships it.${anyEarn ? ' Some of those stores pay us a commission when you buy. Your price stays the same.' : ''}` : 'RC planes, cars and the gear to run them.'}{amazonEarns && ' As an Amazon Associate we earn from qualifying purchases.'} <a href="/how-it-works/">How this site makes money</a></p></div>
       <ul><li><a href="/planes/">Planes</a></li><li><a href="/cars/">Cars and trucks</a></li><li><a href="/gear/">Radios, batteries, chargers</a></li><li><a href="/match/">Find my match</a></li></ul>
       <ul><li><a href="/guides/first-plane/">Your first plane</a></li><li><a href="/guides/first-rc-car/">Your first RC car</a></li><li><a href="/guides/faa-rules/">FAA rules</a></li><li><a href="/guides/lipo-batteries/">LiPo batteries</a></li></ul>
       <ul><li><a href="/contact/">Contact</a></li>{hasStore && <li><a href="/shipping-returns/">Shipping and returns</a></li>}<li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li></ul>
@@ -51,7 +53,7 @@ const nav = [['Planes', '/planes/'], ['Cars', '/cars/'], ['Gear', '/gear/'], ['F
   </footer>
   {hasStore && <Cart />}
   <script>
-    import { calm } from '../three/stage';
+    import { calm } from '../lib/device';
     const top = document.querySelector<HTMLElement>('[data-top]')!, burger = top.querySelector<HTMLButtonElement>('[data-burger]')!, sheet = document.getElementById('sheet')!;
     const set = () => top.classList.toggle('solid', scrollY > 24); addEventListener('scroll', set, { passive: true }); set();
     const toggle = (o: boolean) => { sheet.hidden = !o; burger.setAttribute('aria-expanded', String(o)); top.classList.toggle('open', o); };
