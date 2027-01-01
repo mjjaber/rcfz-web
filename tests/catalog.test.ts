@@ -15,7 +15,7 @@ describe('listings', () => {
     expect(p.price).toBeGreaterThan(2); expect(p.price).toBeLessThan(3000); expect(p.priceChecked).toMatch(/^\d{4}-\d\d-\d\d$/); expect(p.take.length).toBeGreaterThan(20);
     const host = (u: string) => new URL(u).hostname.split('.').slice(-2).join('.'); expect(new URL(p.url).protocol).toBe('https:'); expect(host(p.url), 'links to its own store').toBe(host(p.seller.home));
     for (const f of [p.render, p.kind !== 'gear' && p.strip, p.top, p.side, `/og/${p.slug}.jpg`]) if (f) expect(pub(f), f).toBe(true);
-    if (p.kind === 'plane') expect(SHAPES[p.model.shape], p.model.shape).toBeTruthy(); if (p.kind === 'car') expect(CARS[p.model.shape], p.model.shape).toBeTruthy();
+    if (p.kind === 'plane') expect(SHAPES[p.model.shape], p.model.shape).toBeTruthy(); if (p.kind === 'car') expect((CARS as Record<string, unknown>)[p.model.shape], p.model.shape).toBeTruthy();
     const n = near(p); expect(n).toHaveLength(4); expect(n).not.toContain(p);
   });
   it('features only real listings', () => { for (const s of Object.values(featured).flat()) expect(bySlug.has(s), s).toBe(true); });

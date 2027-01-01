@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-// @ts-expect-error plain JS helper
+// plain JS helper
 import { parseCsv, fromFeed, fromShopify, diff, cleanUrl, toPrice } from '../scripts/lib/feed.mjs';
 describe('store data', () => {
   it('reads awkward CSV', () => expect(parseCsv('\uFEFFName,Price\r\n"Cub, 1.2m ""S""",$1,299.00\n').length).toBe(1));
