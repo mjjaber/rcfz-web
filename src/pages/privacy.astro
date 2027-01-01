@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { hasStore, hasAffiliate } from '../lib/catalog';
+import { hasStore, hasAffiliate, checked } from '../lib/catalog';
 import { site } from '../data/site';
 ---
 <Base title="Privacy" description="What this site collects, which is close to nothing.">
@@ -8,6 +8,7 @@ import { site } from '../data/site';
     <h2>What we collect</h2><p>We set no cookies and run no ads or analytics. There is no account to create. Our hosting company keeps standard server logs, such as IP addresses, to keep the site running and safe.</p>
     {hasStore && <><h2>If you buy from us</h2><p>Your cart is saved in your own browser. When you check out, you enter your name, address and card on Stripe's page. Stripe passes us what we need to ship your order and never shows us your full card number. We share your shipping details with the supplier that sends the package, and keep order records as tax law requires.</p></>}
     {hasAffiliate && <><h2>When you leave for a store</h2><p>Our links to stores can carry a code that says you came from us. The store, or the network that runs its program, may set a cookie so it can credit us if you buy. What happens there is covered by the store's own privacy policy.</p></>}
-    <h2>Questions</h2><p>{site.email ? <>Write to <a href={`mailto:${site.email}`}>{site.email}</a> and ask for a copy or deletion of anything we hold about you.</> : <>See our <a href="/contact/">contact page</a>.</>}</p>
-    <p>Last updated {site.pricesChecked}.</p></article>
+    <h2>Questions</h2><p>Write to <a href={`mailto:${site.email}`}>{site.email}</a> and ask for a copy or deletion of anything we hold about you.</p>
+    <p>Last updated {checked}.</p></article>
 </Base>
+<style>.prose h1 { padding-left: clamp(0px, 9vw, 120px); } @media (max-width: 760px) { .prose h1 { padding-left: 96px; } }</style>

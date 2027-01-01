@@ -1,44 +1,76 @@
 import raw from '../data/products.json';
+import cutData from '../data/cuts.json';
 import { sellers, type Seller } from '../data/sellers';
 import { sellPrice } from '../data/pricing';
-import type { ModelSpec } from './types';
+import { site } from '../data/site';
+import type { Dept, Raw, Slim, Version } from './types';
+export type { Dept } from './types';
 
-export interface Specs { wingspanMm?: number; lengthMm?: number; widthMm?: number; weightG?: number; scale?: string; channels?: number; channelsFull?: number; receiverChannels?: number; balancePlug?: boolean; balanceLead?: boolean; motor?: string; battery?: string; drive?: string; topSpeedMph?: number; topSpeedNote?: string; flaps?: boolean; retracts?: boolean; stabilization?: string; cells?: number; capacityMah?: number; cRating?: number; connector?: string; protocol?: string; maxCells?: number; watts?: number }
-interface Raw { slug: string; name: string; fullName: string; brand: string; kind: 'plane' | 'car' | 'gear'; type: string; level: 1 | 2 | 3; space: string | null; price: number; priceChecked: string; priceNote?: string; seller: string; url: string; sku?: string | null; ready: string; batteryIncluded?: boolean; floats?: boolean; needs: string[]; specs: Specs; model: any; take: string; headsUp: string; cost?: number; map?: number; fixedPrice?: number; sources: string[] }
-export interface Product extends Omit<Raw, 'seller'> { sellerId: string; seller: Seller; mode: 'affiliate' | 'store'; buyUrl: string; earns: boolean; show: number; profit?: number; render: string; thumb: string; set: string; strip: string; top?: string; side?: string; tile: string }
-
-export const TYPES: Record<string, { one: string; many: string; kind: 'plane' | 'car' | 'gear' }> = {
-  trainer: { one: 'Trainer', many: 'Trainers', kind: 'plane' }, 'bush-plane': { one: 'Bush plane', many: 'Bush planes', kind: 'plane' }, glider: { one: 'Glider', many: 'Gliders', kind: 'plane' }, warbird: { one: 'Warbird', many: 'Warbirds', kind: 'plane' }, jet: { one: 'Jet', many: 'Jets', kind: 'plane' }, aerobatic: { one: 'Aerobatic', many: 'Aerobatic', kind: 'plane' }, biplane: { one: 'Biplane', many: 'Biplanes', kind: 'plane' }, twin: { one: 'Twin', many: 'Twins', kind: 'plane' }, airliner: { one: 'Airliner', many: 'Airliners', kind: 'plane' }, seaplane: { one: 'Seaplane', many: 'Seaplanes', kind: 'plane' }, 'flying-wing': { one: 'Flying wing', many: 'Flying wings', kind: 'plane' },
-  crawler: { one: 'Crawler', many: 'Crawlers', kind: 'car' }, 'monster-truck': { one: 'Monster truck', many: 'Monster trucks', kind: 'car' }, buggy: { one: 'Buggy', many: 'Buggies', kind: 'car' }, 'stadium-truck': { one: 'Stadium truck', many: 'Stadium trucks', kind: 'car' }, 'short-course': { one: 'Short course', many: 'Short course', kind: 'car' }, 'desert-truck': { one: 'Desert truck', many: 'Desert trucks', kind: 'car' }, 'street-car': { one: 'Street and drift', many: 'Street and drift', kind: 'car' },
-  radio: { one: 'Radio', many: 'Radios', kind: 'gear' }, receiver: { one: 'Receiver', many: 'Receivers', kind: 'gear' }, battery: { one: 'Battery', many: 'Batteries', kind: 'gear' }, charger: { one: 'Charger', many: 'Chargers', kind: 'gear' }, accessory: { one: 'Accessory', many: 'Accessories', kind: 'gear' },
+export const DEPTS: Record<Dept, { title: string; one: string; intro: string; types: Record<string, string> }> = {
+  planes: { title: 'Planes', one: 'plane', intro: 'Warbirds, jets, trainers, gliders and balsa kits.', types: { trainer: 'Trainers', warbird: 'Warbirds', jet: 'Jets', sport: 'Aerobatic', bush: 'Bush planes', glider: 'Gliders', biplane: 'Biplanes', seaplane: 'Seaplanes', wing: 'Wings and FPV', big: 'Big multi-engine' } },
+  helicopters: { title: 'Helicopters', one: 'helicopter', intro: 'GPS scale machines that hold their own hover, small starters and 3D stunt helis.', types: { scale: 'Scale', starter: 'Starters', stunt: '3D stunt' } },
+  drones: { title: 'Drones', one: 'drone', intro: 'FPV drones for freestyle, filming, long range and flying round the living room.', types: { freestyle: 'Freestyle', cinewhoop: 'Filming', longrange: 'Long range', whoop: 'Tiny whoops', kit: 'Complete kits' } },
+  cars: { title: 'Cars and trucks', one: 'car or truck', intro: 'Scale crawlers, monster trucks, drift cars and racers.', types: { crawler: 'Crawlers', truck: 'Trucks', drift: 'Drift', racer: 'Racers', military: 'Military' } },
+  boats: { title: 'Boats', one: 'boat', intro: 'Brushless speedboats, a hydrofoil and a sailboat.', types: { speedboat: 'Speedboats', sailboat: 'Sailboats', scale: 'Scale' } },
+  gear: { title: 'Gear', one: 'piece of gear', intro: 'Radios, goggles, cameras, batteries and chargers.', types: { radio: 'Radios', module: 'Modules', goggles: 'Goggles', video: 'Cameras and video', battery: 'Batteries', charger: 'Chargers', extra: 'Extras' } },
 };
-export const LEVELS = { 1: 'Beginner', 2: 'Intermediate', 3: 'Advanced' } as const;
+export const deptList = Object.keys(DEPTS) as Dept[];
+export const LEVELS: Record<number, string> = { 1: 'Beginner', 2: 'Intermediate', 3: 'Advanced' };
 export const READY: Record<string, { short: string; means: string }> = {
-  RTF: { short: 'Ready to fly', means: 'Plane, radio, battery and charger are in the box.' }, 'RTF Basic': { short: 'Ready to fly, add battery', means: 'The radio is in the box. You add a battery and charger.' },
-  'BNF Basic': { short: 'Bind and fly', means: 'Has a receiver inside. You add a matching radio, battery and charger.' }, PNP: { short: 'Plug and play', means: 'Motor and servos are fitted. You add a radio, receiver, battery and charger.' },
-  ARF: { short: 'Almost ready', means: 'Airframe is built. You add electronics, radio and battery.' }, RTR: { short: 'Ready to run', means: 'Built and painted, with a radio.' }, Kit: { short: 'Build it yourself', means: 'A kit. You build it, then add electronics.' }, 'N/A': { short: '', means: '' },
+  RTF: { short: 'Ready to fly', means: 'Comes with its radio, battery and charger.' }, RTR: { short: 'Ready to run', means: 'Built and painted, with its radio.' },
+  RS: { short: 'Add a battery', means: 'Built, with its radio. You add the battery and charger.' }, PNP: { short: 'Plug and play', means: 'Motor and servos are fitted. You add a radio, receiver, battery and charger.' },
+  BNF: { short: 'Bind and fly', means: 'Has a receiver inside. You add a matching radio, battery and charger, plus goggles for an FPV drone.' }, ARF: { short: 'Almost ready', means: 'The airframe is built. You add the power system and radio gear.' }, Kit: { short: 'Build it yourself', means: 'A kit. You build it, then add the electronics.' },
 };
-/** Tile colour: a flat field that the model's own paint stands out against. */
-const FIELDS = ['#ffc21a', '#2f8df0', '#e8532f', '#9ed3f7', '#0f3a86', '#f6e3c2'];
-const rgb = (h: string) => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
-const far = (a: string, b: string) => { const [x, y] = [rgb(a), rgb(b)]; return Math.hypot(...x.map((v, i) => v - y[i])); };
-function field(r: Raw, i: number) { const l = r.model?.livery ?? r.model, paint: string[] = [l?.base, l?.trim].filter(Boolean); const ok = FIELDS.map(f => ({ f, d: Math.min(...paint.map(p => far(f, p)), 400) })).filter(x => x.d > 95); return (ok.length ? ok : FIELDS.map(f => ({ f })))[i % (ok.length || FIELDS.length)].f; }
 
-export const buyLink = (s: Seller, url: string) => (s.link ? s.link.replace('{encodedUrl}', encodeURIComponent(url)).replace('{url}', url) : url);
+export interface Product extends Omit<Raw, 'seller' | 'versions'> { sellerId: string; seller: Seller; mode: 'affiliate' | 'store'; buy: string; earns: boolean; show: number | null; from: boolean; profit?: number; versions: (Version & { buy: string; show: number })[]; typeName: string }
 
-export const products: Product[] = (raw as unknown as Raw[]).map((r, i) => {
-  const s = sellers[r.seller]; if (!s) throw new Error(`Unknown seller "${r.seller}" on ${r.slug}`);
-  const ours = s.mode === 'store' ? sellPrice({ ...r, seller: r.seller }) : null;
-  return { ...r, sellerId: r.seller, seller: s, mode: s.mode, buyUrl: buyLink(s, r.url), earns: !!s.link, show: ours?.price ?? r.price, profit: ours?.profit, render: `/renders/${r.slug}.webp`, thumb: `/renders/${r.slug}-320.webp`, set: `/renders/${r.slug}-320.webp 320w, /renders/${r.slug}-640.webp 640w, /renders/${r.slug}.webp 1200w`, strip: `/renders/${r.slug}-strip.webp`, top: r.kind === 'plane' && r.specs.wingspanMm ? `/renders/${r.slug}-top.webp` : undefined, side: r.kind === 'car' && r.specs.lengthMm ? `/renders/${r.slug}-side.webp` : undefined, tile: field(r, i) };
+/** Adds your referral code to a store address. */
+export function buyLink(s: Seller, url: string): string {
+  if (!s.link) return url; if (s.link.includes('{encodedUrl}')) return s.link.replace('{encodedUrl}', encodeURIComponent(url));
+  const [base, hash] = url.split('#'); return base + (base.includes('?') ? '&' : '?') + s.link + (hash ? '#' + hash : '');
+}
+export const products: Product[] = (raw as unknown as Raw[]).map(r => {
+  const s = sellers[r.seller]; if (!s) throw new Error(`Unknown store "${r.seller}" on ${r.slug}`);
+  const own = s.mode === 'store' && r.price != null, price = (p: number, cost?: number) => own ? sellPrice({ price: p, type: r.type, seller: r.seller, cost: cost ?? r.cost, map: r.map, fixedPrice: r.fixedPrice }).price : p;
+  const versions = (r.versions ?? []).map(v => ({ ...v, show: price(v.price, v.cost), buy: buyLink(s, v.url ?? r.url) })), live = versions.filter(v => v.stock);
+  return { ...r, sellerId: r.seller, seller: s, mode: own ? 'store' : 'affiliate', buy: buyLink(s, r.url), earns: !!s.link, show: r.price == null ? null : price(r.price), from: new Set(live.map(v => v.show)).size > 1, profit: own ? sellPrice({ price: r.price!, type: r.type, seller: r.seller, cost: r.cost, map: r.map, fixedPrice: r.fixedPrice }).profit : undefined, was: own ? undefined : r.was, versions, typeName: DEPTS[r.dept].types[r.type] ?? r.type };
 });
-export const bySlug = new Map(products.map(p => [p.slug, p]));
-export const planes = products.filter(p => p.kind === 'plane'), cars = products.filter(p => p.kind === 'car'), gear = products.filter(p => p.kind === 'gear');
+const index = new Map(products.map(p => [p.slug, p]));
+export const get = (slug: string): Product => { const p = index.get(slug); if (!p) throw new Error(`No product called "${slug}"`); return p; };
+export const inDept = (d: Dept) => products.filter(p => p.dept === d);
+export const picks = products.filter(p => p.pick).sort((a, b) => a.pick!.order - b.pick!.order);
+export const deals = products.filter(p => p.was && p.show && p.stock !== false && p.was / p.show > 1.08).sort((a, b) => b.was! / b.show! - a.was! / a.show!);
 export const hasStore = products.some(p => p.mode === 'store'), hasAffiliate = products.some(p => p.mode === 'affiliate');
-/** True once at least one store has your link code in sellers.ts. */
-export const anyEarn = products.some(p => p.earns), amazonEarns = !!sellers.amazon?.link;
-export const day = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+
+/** Products cut out of their studio background: width, height, place on the sheet. */
+export const cuts = cutData as unknown as Record<string, [number, number, number] | undefined>;
+/** Each department's color, and the text color that reads on it. */
+export const TONE: Record<Dept, [bg: string, ink: string]> = { planes: ['#6cc0fa', '#071b36'], helicopters: ['#0b4fa8', '#ffffff'], drones: ['#ffc233', '#071b36'], cars: ['#ff8a1f', '#071b36'], boats: ['#2fc4d0', '#071b36'], gear: ['#c3ddf2', '#071b36'] };
+export const photo = (p: { slug: string }, n: number | string = 1) => `/photos/${p.slug}-${n}.webp`;
+export const tile = (p: { slug: string }) => `/photos/${p.slug}-t.webp`, shot = (p: { slug: string }) => `/photos/${p.slug}-a.webp`;
 export const money = (n: number) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
-export const inches = (mm: number) => Math.round(mm / 2.54) / 10;
-export const pounds = (g: number) => (g < 454 ? `${Math.round(g / 28.35 * 10) / 10} oz` : `${Math.round(g / 45.36) / 10} lb`);
-export const modelOf = (p: Product): ModelSpec => p.kind === 'gear' ? { kind: 'gear', gear: p.model } : p.kind === 'plane' ? { kind: 'plane', plane: { ...p.model, spanMm: p.specs.wingspanMm, lengthMm: p.specs.lengthMm } } : { kind: 'car', car: p.model };
-export const near = (p: Product, n = 4) => products.filter(q => q.slug !== p.slug && q.kind === p.kind).map(q => ({ q, d: (q.type === p.type ? 0 : 2) + Math.abs(q.level - p.level) * 0.8 + Math.abs(Math.log(q.show / p.show)) })).sort((a, b) => a.d - b.d).slice(0, n).map(x => x.q);
+export const day = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+export const checked = day(site.checked);
+export const full = (p: Product) => p.name.toLowerCase().startsWith(p.brand.toLowerCase()) ? p.name : `${p.brand} ${p.name}`;
+export const brandSlug = (b: string) => b.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+export const inches = (mm: number) => mm / 25.4;
+/** "43 in wingspan", said the way the department says it. */
+export function sizeText(p: Product): string {
+  if (!p.size || p.dept === 'gear') return ''; const i = inches(p.size), n = i >= 10 ? Math.round(i) : Math.round(i * 10) / 10;
+  if (p.dept === 'drones') return `${p.size} mm frame`; return `${n} in ${p.dept === 'planes' ? 'wingspan' : p.dept === 'helicopters' ? 'rotor' : 'long'}`;
+}
+export const near = (p: Product, n = 8) => products.filter(q => q.slug !== p.slug && q.dept === p.dept && q.stock !== false).map(q => ({ q, d: (q.type === p.type ? 0 : 1.6) + Math.abs(q.level - p.level) * 0.6 + Math.abs(Math.log((q.show ?? 200) / (p.show ?? 200))) + (q.brand === p.brand ? 0 : 0.15) })).sort((a, b) => a.d - b.d).slice(0, n).map(x => x.q);
+
+/** Battery packs that suit a model: same cell count, closest capacity the series comes in. */
+export function packsFor(p: Product, n = 3): { p: Product; v?: Product['versions'][number]; label: string }[] {
+  const b = p.battery; if (!b || p.dept === 'gear' || /included/i.test(p.specs.find(s => s[0] === 'Battery')?.[1] ?? '') || p.ready === 'RTF') return [];
+  const mahOf = (t: string) => +(t.replace(/,/g, '').match(/(\d{3,5})\s*mAh/i)?.[1] ?? 0);
+  return products.filter(q => q.type === 'battery' && q.stock !== false && new RegExp(`\\b${b.cells}S\\b`).test(q.name + ' ' + q.specs.map(s => s[1]).join(' '))).flatMap(q => { const all = q.versions.length ? q.versions.filter(v => v.stock).map(v => ({ v, mah: mahOf(v.label) })) : [{ v: undefined, mah: mahOf(q.name + ' ' + JSON.stringify(q.specs)) }]; const best = all.filter(x => x.mah).sort((x, y) => (b.mah ? Math.abs(x.mah - b.mah) - Math.abs(y.mah - b.mah) : x.mah - y.mah))[0]; return best && (!b.mah || (best.mah / b.mah > 0.8 && best.mah / b.mah < 1.25)) ? [{ p: q, v: best.v, mah: best.mah, label: `${b.cells}S ${best.mah.toLocaleString('en-US')} mAh` }] : []; })
+    .sort((x, y) => (b.mah ? Math.abs(x.mah - b.mah) - Math.abs(y.mah - b.mah) : 0) || (x.v?.show ?? x.p.show!) - (y.v?.show ?? y.p.show!)).slice(0, n);
+}
+/** The cheapest charger in stock that handles the pack: enough cells, and enough watts to fill it in about an hour. */
+export function chargerFor(p: Product): Product | undefined {
+  const b = p.battery; if (!b || p.dept === 'gear' || !/charger/i.test(p.add ?? '')) return; const spec = (q: Product, k: string) => q.specs.find(s => s[0] === k)?.[1] ?? '', watts = b.cells * 4.2 * (b.mah ?? 2200) / 1000;
+  return products.filter(q => q.type === 'charger' && q.stock !== false && q.show && +(spec(q, 'Cells').match(/to (\d)S/)?.[1] ?? 0) >= b.cells && +(spec(q, 'Power').match(/(\d+)W/)?.[1] ?? 0) >= watts).sort((x, y) => x.show! - y.show!)[0];
+}
+export const slim = (): Slim[] => products.map(p => ({ s: p.slug, n: p.name, b: p.brand, d: p.dept, t: p.type, l: p.level, r: p.ready, p: p.show, f: p.from, w: p.was, a: !!p.action && p.action > 1, x: `${p.typeName} ${READY[p.ready ?? '']?.short ?? ''} ${p.versions.map(v => v.label).join(' ')} ${p.specs.filter(s => /scale|battery|channels/i.test(s[0])).map(s => s[1]).join(' ')}`.toLowerCase(), z: p.flat, q: p.stock !== false, m: p.size, c: cuts[p.slug] }));

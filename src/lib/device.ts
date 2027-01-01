@@ -1,3 +1,2 @@
-/** Two small checks with no 3D library behind them, so every page can use them for free. */
-export const webgl = () => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } };
+/** True when someone has asked their device for less motion. */
 export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;

@@ -1,4 +1,13 @@
-import type { PlaneOpts } from '../three/plane';
-import type { CarOpts } from '../three/car';
-import type { GearOpts } from '../three/gear';
-export type ModelSpec = { kind: 'plane'; plane: PlaneOpts } | { kind: 'car'; car: CarOpts } | { kind: 'gear'; gear: GearOpts };
+export type Dept = 'planes' | 'helicopters' | 'drones' | 'cars' | 'boats' | 'gear';
+/** One photo: width, height, and whether its background is plain white. */
+export type Photo = [number, number, boolean];
+export interface Version { label: string; price: number; was?: number; stock: boolean; ready?: string; photo?: number | string; url?: string; ref: string; cost?: number; top?: boolean }
+export interface Raw {
+  slug: string; name: string; brand: string; dept: Dept; type: string; level: 1 | 2 | 3; ready: string | null; add: string | null; blurb: string; specs: [string, string][]; seller: string; url: string;
+  price: number | null; was?: number; stock: boolean | null; size?: number; battery?: { cells: number; mah?: number }; versions?: Version[]; photos: Photo[]; flat: boolean; action?: number; wow?: number;
+  pick?: { note: string; page: string; order: number }; rating?: [number, number]; top?: boolean;
+  /** For your own store only: what you pay, the brand's minimum advertised price, or a price you set by hand. */
+  cost?: number; map?: number; fixedPrice?: number;
+}
+/** The small copy of the catalog that search and the finder load in the browser. */
+export interface Slim { s: string; n: string; b: string; d: Dept; t: string; l: number; r: string | null; p: number | null; f: boolean; w?: number; a: boolean; x: string; z: boolean; q: boolean; m?: number; c?: [number, number, number] }

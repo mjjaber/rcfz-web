@@ -1,25 +1,50 @@
-# RC Fly Design
+# RC Flight Zone
 
-The website for rcflydesign.com: 200 RC planes, cars and gear, a plane you can fly on the front page, and a 3D model of every product.
+The website for rcflightzone.com: 336 RC planes, helicopters, drones, cars, boats and gear, all with the real photos from the stores that sell them, and your referral code on every link.
 
 It runs on [Astro](https://astro.build) and builds to plain files, so it is fast and can be hosted almost anywhere.
 
-## Start getting paid
+## How you get paid
 
-Every button already goes to the right product page. You earn nothing until your own link codes are in.
+Your codes are already in, copied from the old site. They live in [`src/data/sellers.ts`](src/data/sellers.ts), one line per store:
 
-1. Open [`src/data/sellers.ts`](src/data/sellers.ts). Each store lists its program, its rate and its sign-up address.
-2. Join the programs. Start with Motion RC, Horizon Hobby, Hobby Zone and FMS, because most of the listings point there.
-3. Each program's dashboard gives you a link format. Paste it into `link`, using `{url}` or `{encodedUrl}` where the product address goes:
+| Store | Code on every link | Discount code shown |
+| --- | --- | --- |
+| FMS | `ref=wleruxtt` | `$10RCFZ` |
+| Flywing, Flywing USA | `ref=RCFLIGHTZONE` | `MICHAELJ` |
+| HobbyKing | `ref=nmi0zja` | |
+| CaddxFPV | `ref=RCFLIGHTZONE` | |
+| GEPRC | `ref=kqxqxwmj` | |
+| EngineDIY | `ref=gjvbzwwy` | |
+| BetaFPV | `sca_ref=11142823.PP6aML6XrN` | |
+| RadioMaster | none yet | |
 
-   ```ts
-   motionrc: { ..., link: '{url}?ref=YOURCODE' }
-   horizon:  { ..., link: 'https://your-network-link/?url={encodedUrl}' }
-   ```
+**RadioMaster pays you nothing today.** Join at <https://af.uppromote.com/radiomasterrc/register>, then paste the code into `link`. All 22 of their listings update.
 
-4. Every listing from that store updates, and the page starts telling shoppers you earn a commission. US rules require that, so leave it in.
+`npm test` checks that every link, version links included, goes to the right store with the right code.
 
-Before you go live, also fill in `email` and `legalName` in [`src/data/site.ts`](src/data/site.ts).
+## Change something
+
+| To change | Open |
+| --- | --- |
+| A product, its text, its price | [`src/data/products.json`](src/data/products.json), one product per line |
+| Email, follower numbers, social links | [`src/data/site.ts`](src/data/site.ts) |
+| Store codes and discounts | [`src/data/sellers.ts`](src/data/sellers.ts) |
+| Merch | [`src/data/merch.ts`](src/data/merch.ts) |
+| The machines in the opening fly-by | the `acts` list in [`src/components/Hero.astro`](src/components/Hero.astro) |
+
+Add your YouTube, TikTok, Instagram and Facebook links in `site.ts` and they appear in the footer.
+
+Photos sit in `public/photos` (`<product>-1.webp` and up). Products cut out of their background sit in `public/cut`. They belong to the makers and stores. Affiliate programs usually let partners use product photos, but check each program's terms.
+
+## Keep prices fresh
+
+```sh
+npm run prices          # every store
+npm run prices geprc    # one store
+```
+
+This reads the stores' own data and updates prices and stock. FMS and HobbyKing often answer with a bot check. The script respects that, leaves their prices alone and tells you. Ask their affiliate teams for a product feed.
 
 ## Sell something yourself, with your own markup
 
@@ -27,63 +52,20 @@ Do this only for a store that has given you a dealer or dropship account.
 
 1. In `src/data/sellers.ts`, change that store's `mode` from `'affiliate'` to `'store'`.
 2. Set your profit in [`src/data/pricing.ts`](src/data/pricing.ts). It starts at 15% or $20, whichever is more, plus the card fee.
-3. In [`src/data/products.json`](src/data/products.json), add what you really pay as `cost`, and the brand's minimum advertised price as `map` if it has one. Your price never goes below `map`.
-4. Put your Stripe secret key on the server, never in a file: `npx wrangler secret put STRIPE_SECRET_KEY`
+3. In `products.json`, add what you really pay as `cost`, and the brand's minimum advertised price as `map` if it has one. Your price never goes below `map`.
+4. Fill in `legalName` in `src/data/site.ts`. The site will not build without it once you take money.
+5. Put your Stripe secret key on the server, never in a file: `npx wrangler secret put STRIPE_SECRET_KEY`
 
-"Add to cart", the cart, checkout and the policy pages then switch on for that store. Read `src/pages/shipping-returns.astro` first, because those promises become yours.
-
-## Keep prices fresh
-
-```
-npm run prices                         # show what has changed
-npm run prices -- --write              # save it
-npm run prices -- --seller horizon --feed horizon.csv --write
-```
-
-The first two read the public product data of the stores that publish it. The third reads the product feed from an affiliate dashboard, which is how to do Horizon, Tower and AMain. Price jumps over 35% are held back for you to check.
-
-`npm run prices -- --seller motionrc --new` lists everything a store sells that you do not have yet.
-
-## Add a product
-
-1. Copy a similar entry in `src/data/products.json` and change the facts. Write your own description.
-2. Pick a `model`: a body shape from `src/three/plane.ts` or `src/three/car.ts`, and its colors.
-3. `npm run render -- your-product-slug` draws its pictures. With `npm run dev` running, `npm run og -- your-product-slug` draws its link preview.
-
-The front page picks are in `src/data/featured.ts`.
-
-**Pictures and text.** The FMS, Motion RC and Horizon websites all forbid copying their photos and descriptions without permission. That is why every picture here is our own 3D model and every description is original. Many affiliate and dealer programs do give you permission to use their photos. Get it in writing first.
+Buy buttons for that store turn into "Add to cart", and a cart, checkout, shipping and returns page switch on. Stripe emails you each order. You place it with the supplier.
 
 ## Run it
 
-```
+```sh
 npm install
-npm run dev       # http://localhost:4321
-npm test          # prices, links, parts matching, checkout, flight
-npm run check     # type check
-npm run build     # the finished site, in dist/
+npm run dev        # http://localhost:4321
+npm test
+npm run build      # writes dist/
+npx wrangler deploy
 ```
 
-`npm run render` and `npm run og` also need Playwright with Chromium.
-
-## Put it online
-
-`dist/` works on any static host while every store is in affiliate mode. For checkout, use Cloudflare Workers, which `wrangler.jsonc` is set up for:
-
-```
-npm run build && npx wrangler deploy
-```
-
-Then add `rcflydesign.com` to the Worker in the Cloudflare dashboard.
-
-## What is where
-
-| | |
-|---|---|
-| `src/data/` | Products, stores, prices, guides. Most changes happen here. |
-| `src/pages/`, `src/components/` | Pages and their parts |
-| `src/three/` | The 3D models, the flying scene and the truck jump |
-| `src/lib/fit.ts` | Works out which battery, charger and radio fit each model |
-| `src/lib/match.ts` | The match finder |
-| `worker/` | Stripe checkout |
-| `public/renders/` | Product pictures, made by `npm run render` |
+`wrangler deploy` puts it on Cloudflare. Any host that serves static files works too, as long as you are not using the cart.

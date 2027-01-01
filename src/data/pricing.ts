@@ -11,7 +11,7 @@ export const rules: { base: Rule; bySeller: Record<string, Partial<Rule>>; byTyp
   base: { markup: 0.15, minProfit: 20 },
   bySeller: {},
   /** Small items carry bigger margins in this hobby. */
-  byType: { battery: { markup: 0.3, minProfit: 6 }, charger: { markup: 0.25, minProfit: 8 }, receiver: { markup: 0.25, minProfit: 6 }, accessory: { markup: 0.35, minProfit: 4 } },
+  byType: { battery: { markup: 0.3, minProfit: 6 }, charger: { markup: 0.25, minProfit: 8 }, module: { markup: 0.25, minProfit: 6 }, extra: { markup: 0.35, minProfit: 4 } },
 };
 
 export interface Priceable { price: number; type: string; seller: string; /** What you pay the supplier. */ cost?: number; /** Minimum advertised price. */ map?: number; /** A price you set by hand. Wins over everything except `map`. */ fixedPrice?: number }

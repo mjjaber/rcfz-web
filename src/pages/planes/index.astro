@@ -1,7 +1,0 @@
----
-import Base from '../../layouts/Base.astro';
-import Shelf from '../../components/Shelf.astro';
-import { planes as items, TYPES } from '../../lib/catalog';
-const types = Object.keys(TYPES).filter(t => items.some(p => p.type === t));
----
-<Base title="RC planes" description="RC trainers, warbirds, jets, gliders and bush planes, with real specs, skill level and what each box leaves out."><Shelf items={items} title="Planes" intro="From 25-gram indoor flyers to twin-fan jets. Every one shows how hard it is to fly and what you still need to buy." tone="yellow" types={types} hideType /></Base>

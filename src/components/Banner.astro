@@ -1,0 +1,21 @@
+---
+import { TONE, cuts, type Dept, type Product } from '../lib/catalog';
+interface Props { title: string; intro?: string; dept?: Dept; show: Product[] }
+const { title, intro, dept, show } = Astro.props, sky = !dept || dept === 'planes' || dept === 'helicopters', three = show.filter(p => cuts[p.slug]).slice(0, 3);
+// Same visual weight whatever the shape: wide machines get more width, tall ones less.
+const at = [[3, 50, 37], [41, 29, 17.5], [1.5, 17, 14]], w = (p: Product, base: number) => { const [a, b] = cuts[p.slug]!; return Math.min(base * 1.12, base * Math.sqrt(a / b / 2)); };
+---
+<section class:list={['banner', { sky }]} data-banner style={dept && !sky ? `background:${TONE[dept][0]}` : undefined}>{sky && <img class="bg" src="/scene/sky.webp" srcset="/scene/sky-s.webp 1000w, /scene/sky.webp 2400w" sizes="100vw" alt="" width="2400" height="1600" />}
+  {three.map((p, i) => <img class={`m m${i}`} src={i ? `/cut/${p.slug}-s.webp` : `/cut/${p.slug}.webp`} alt="" width={cuts[p.slug]![0]} height={cuts[p.slug]![1]} style={`right:${at[i][0]}%;top:${at[i][1]}%;width:${w(p, at[i][2]).toFixed(1)}vw;--z:${[46, 20, 11][i]}px`} fetchpriority={i ? undefined : 'high'} />)}
+  <div class="wrap"><h1 style={`--f:${title.length < 8 ? 10.5 : title.length < 12 ? 8 : 6}vw`}>{title}</h1>{intro && <p class="lede">{intro}</p>}</div>
+</section>
+<script>
+  const b = document.querySelector<HTMLElement>('[data-banner]');
+  if (b && matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(); b.style.setProperty('--mx', ((e.clientX - r.left) / r.width - .5).toFixed(3)); b.style.setProperty('--my', ((e.clientY - r.top) / r.height - .5).toFixed(3)); });
+</script>
+<style>
+  .banner { position: relative; height: clamp(300px, 50svh, 560px); overflow: hidden; isolation: isolate; background: #7cc1f2; } .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; } .wrap { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: clamp(20px, 3.4vw, 48px); gap: 14px; } h1 { font-size: clamp(2.9rem, var(--f), 11rem); line-height: .84; letter-spacing: -.03em; } .lede { font-weight: 600; max-width: 38ch; }
+  .m { position: absolute; height: auto; translate: calc(var(--mx, 0) * var(--z)) calc(-50% + var(--my, 0) * var(--z)); transition: translate .5s cubic-bezier(.2, .7, .2, 1); z-index: -1; filter: drop-shadow(0 26px 18px rgba(4, 18, 40, .2)); }
+  @media (prefers-reduced-motion: no-preference) { .m { animation: fly 1.1s cubic-bezier(.16, .84, .28, 1) both; } .m1 { animation-delay: .1s; animation-duration: 1.4s; } .m2 { animation-delay: .2s; animation-duration: 1.7s; } @keyframes fly { from { transform: translateX(70vw) rotate(7deg); } } @supports (animation-timeline: scroll()) { .wrap { animation: sink linear both; animation-timeline: scroll(root); animation-range: 0 60svh; } @keyframes sink { to { transform: translateY(24%); } } } }
+  @media (max-width: 760px) { .banner { height: 300px; } .lede { font-size: 1rem; max-width: 30ch; } .m0 { width: 66vw !important; right: -6% !important; top: 41% !important; } .m1 { width: 27vw !important; right: 44% !important; top: 20% !important; } .m2 { width: 24vw !important; right: 3% !important; top: 13% !important; } h1 { font-size: clamp(2.7rem, calc(var(--f) * 1.55), 5rem); } .wrap { padding-bottom: 18px; gap: 8px; } }
+</style>

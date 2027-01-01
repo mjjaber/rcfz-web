@@ -1,4 +1,4 @@
-export interface StoreItem { name: string; cents: number; image: string }
+export interface StoreItem { name: string; cents: number; image: string; slug?: string }
 export interface Store { shipping: { flat: number; freeOver: number }; items: Record<string, StoreItem> }
 export type Lines = Record<string, number>;
 export const MAX_QTY = 10;

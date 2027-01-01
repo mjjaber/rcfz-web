@@ -1,0 +1,34 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+---
+<Base title="Saved models" description="Models you saved, side by side." noindex>
+  <section class="wrap head"><h1>Your hangar</h1><p class="lede" data-lede>Save a model with the heart and it lands here, next to the others.</p></section>
+  <section class="wrap body" data-hangar>
+    <div class="none" data-none><p><a class="btn" href="/shop/">Look through the shop<Icon n="arrow" /></a></p></div>
+    <div class="scroll" data-full hidden tabindex="0" role="region" aria-label="Saved models side by side"><table data-t></table></div>
+    <p class="acts" data-full hidden><button class="btn ink" type="button" data-share><span>Copy a link to this list</span></button><button class="link" type="button" data-empty>Empty the hangar</button></p>
+  </section>
+</Base>
+<script>
+  import { saved, write } from '../lib/hangar';
+  import { money, root } from '../lib/client';
+  interface Row { n: string; p: number | null; f: boolean; w: number; st: boolean | null; buy: string; at: string; code: string; off: string; d: string; cut: number; r: [string, string][] }
+  const all: Record<string, Row> = (await import(/* @vite-ignore */ new URL(`${root}compare.js`, location.href).href)).default, t = document.querySelector<HTMLTableElement>('[data-t]')!, full = document.querySelectorAll<HTMLElement>('[data-full]'), none = document.querySelector<HTMLElement>('[data-none]')!, lede = document.querySelector('[data-lede]')!;
+  // A shared link shows someone else's list without touching your own.
+  const shared = new URLSearchParams(location.search).get('m')?.split(',').filter(s => all[s]) ?? [];
+  const el = <K extends keyof HTMLElementTagNameMap>(tag: K, txt = '', cls = '') => { const x = document.createElement(tag); if (txt) x.textContent = txt; if (cls) x.className = cls; return x; };
+  const draw = () => {
+    const mine = !shared.length, list = (mine ? saved() : shared).filter(s => all[s]); full.forEach(x => (x.hidden = !list.length)); none.hidden = list.length > 0; document.querySelector<HTMLElement>('[data-empty]')!.hidden = !mine;
+    const sum = list.reduce((a, s) => a + (all[s].p ?? 0), 0); lede.textContent = list.length ? `${list.length} ${mine ? 'saved' : 'shared with you'}, ${money(Math.round(sum * 100) / 100)} for the lot.` : 'Save a model with the heart and it lands here, next to the others.'; if (!list.length) { t.replaceChildren(); return; }
+    const head = el('tr'); head.append(el('td')); for (const s of list) { const r = all[s], th = el('th'), a = el('a'), im = new Image(); th.scope = 'col'; a.href = `${root}p/${s}/`; im.src = r.cut ? `${root}cut/${s}-s.webp` : `${root}photos/${s}-t.webp`; im.alt = ''; im.className = r.cut ? 'cut' : ''; a.append(im, el('b', r.n)); th.append(a); if (mine) { const x = el('button', 'Remove', 'link'); x.type = 'button'; x.setAttribute('aria-label', `Remove ${r.n}`); x.addEventListener('click', () => write(saved().filter(v => v !== s))); th.append(x); } head.append(th); }
+    const rows: HTMLElement[] = [head], low = Math.min(...list.map(s => all[s].p ?? Infinity)); const pr = el('tr'), ph = el('th', 'Price'); ph.scope = 'row'; pr.append(ph); for (const s of list) { const r = all[s], td = el('td'); td.append(el('b', r.p == null ? 'At the store' : (r.f ? 'From ' : '') + money(r.p), 'pr num')); if (list.length > 1 && r.p === low) td.append(el('span', 'Lowest here', 'low')); if (r.st === false) td.append(el('span', 'Sold out when we looked')); if (r.buy) { const a = el('a', `Buy at ${r.at}`, 'btn s'); a.href = r.buy; a.target = '_blank'; a.rel = 'sponsored nofollow noopener'; td.append(a); } if (r.code) td.append(el('span', `${r.off} with ${r.code}`)); pr.append(td); } rows.push(pr);
+    all[list[0]].r.forEach(([k], i) => { if (!list.some(s => all[s].r[i][1])) return; const tr = el('tr'), th = el('th', k); th.scope = 'row'; tr.append(th); for (const s of list) tr.append(el('td', all[s].r[i][1] || 'Not listed')); rows.push(tr); }); t.replaceChildren(...rows);
+  };
+  addEventListener('hangar', draw); addEventListener('storage', draw); document.querySelector('[data-empty]')!.addEventListener('click', () => write([]));
+  document.querySelector('[data-share]')!.addEventListener('click', async e => { const b = (e.currentTarget as HTMLElement).querySelector('span')!, url = `${location.origin}${location.pathname}?m=${(shared.length ? shared : saved()).join(',')}`; try { await navigator.clipboard.writeText(url); b.textContent = 'Copied'; } catch { b.textContent = url; } setTimeout(() => (b.textContent = 'Copy a link to this list'), 2500); }); draw();
+</script>
+<style is:global>
+  .head { padding-block: clamp(34px, 5vw, 84px) 30px; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 40px; } .head h1 { padding-left: clamp(0px, 9vw, 120px); } @media (max-width: 760px) { .head h1 { padding-left: 96px; } } .body { padding-bottom: 140px; }
+  [data-t] { border-collapse: collapse; } [data-t] th, [data-t] td { text-align: left; vertical-align: top; padding: 14px 26px 14px 0; border-bottom: 1px solid var(--line); min-width: 228px; max-width: 290px; } [data-t] tr > :first-child { position: sticky; left: 0; z-index: 1; min-width: 118px; background: #fff; color: var(--mute); font-weight: 600; } [data-t] img { width: 228px; height: 171px; object-fit: cover; border-radius: 16px; background: var(--tint); margin-bottom: 12px; } [data-t] img.cut { object-fit: contain; padding: 14px; } [data-t] a:not(.btn) { text-decoration: none; display: block; line-height: 1.2; } [data-t] .pr { display: block; font-size: 1.4rem; } [data-t] td span { display: block; font-size: .95rem; margin-top: 4px; } [data-t] .low { font-weight: 750; } [data-t] .btn { margin-top: 12px; } [data-t] .link { padding-left: 0; font-weight: 500; } .acts { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-top: 34px; } @media (max-width: 620px) { [data-t] th, [data-t] td { min-width: 170px; } [data-t] tr > :first-child { min-width: 84px; padding-right: 12px; } [data-t] img { width: 160px; height: 120px; } }
+</style>

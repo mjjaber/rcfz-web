@@ -1,79 +1,61 @@
 ---
+import { get, full, money, products, type Product } from '../lib/catalog';
+import Icon from './Icon.astro';
+interface Act { p: Product; img: string; w: number; h: number; word?: string; dir: 1 | -1; size: number; max: number; y?: number; r?: number }
+const acts: Act[] = [
+  { p: get('fms-red-tail-p-51d-v8-1450mm'), img: 'p51', w: 1500, h: 667, dir: -1, size: 76, max: 150, y: 3, r: 2 },
+  { p: get('xfly-f-22-raptor-twin-40mm'), img: 'f22', w: 1700, h: 557, word: 'Raptor', dir: 1, size: 84, max: 165, y: 2, r: -3 },
+  { p: get('fms-super-scorpion-v2-90mm'), img: 'scorpion', w: 1200, h: 851, word: 'Scorpion', dir: 1, size: 54, max: 96, y: 0, r: 0 },
+  { p: get('flywing-bell-206-v3-470-2-blade'), img: 'bell206', w: 1200, h: 583, word: 'Bell 206', dir: -1, size: 62, max: 118, y: 2, r: -2 },
+  { p: get('geprc-vapor-d5'), img: 'vapor', w: 1200, h: 550, word: 'Vapor', dir: 1, size: 60, max: 118, y: 2, r: 0 },
+];
+/** How wide each word is, in multiples of its font size, so every name fills the screen without being cut. */
+const FIT: Record<string, number> = { Raptor: 5.45, Scorpion: 6.9, 'Bell 206': 5.95, Vapor: 4.6 };
+/** Traffic far behind: real planes from the shop, small and slow. */
+const far = [['airliner', 560, 163, 1, 9, 15, 74, -30], ['spitfire', 560, 270, -1, 7, 30, 58, -12], ['su27', 560, 285, -1, 5, 9, 41, -25], ['hawk', 560, 167, 1, 8, 42, 49, -40]] as const;
 ---
-<section class="hero" aria-label="Fly a plane">
-  <img class="poster" src="/hero.webp" alt="A red and white aerobatic RC plane towing a banner over green fields" width="2000" height="1125" fetchpriority="high" />
-  <canvas data-sky aria-hidden="true"></canvas>
-  <div class="shade" aria-hidden="true"></div>
-  <div class="wrap in">
-    <div class="say"><p class="fast d num" aria-hidden="true"><b data-big>38</b> mph</p><p class="how" aria-hidden="true">Arrows steer, down to climb. W and S set the throttle. Esc lets go.</p><h1>Grab the sticks.</h1><p class="lede">That plane is live. Fly it, crash it, get another one free. Then find a real one.</p>
-      <div class="go"><a class="btn" href="/planes/">Shop planes</a><a class="btn y" href="/cars/">Shop cars</a></div></div>
-    <div class="tx" data-tx role="group" aria-label="Transmitter. Arrow keys steer, W and S set the throttle, A and D work the rudder.">
-      <button class="hold" type="button" data-hold hidden>Pause</button>
-      <div class="ant" aria-hidden="true"></div><div class="case">
-        <div class="gim" data-g="l"><span class="lab">Throttle<br />and rudder</span><div class="well"><div class="stick"></div></div></div>
-        <div class="mid"><div class="lcd num" aria-hidden="true"><p><b data-t="mph">34</b> mph</p><p><b data-t="ft">70</b> ft</p><p class="msg" data-t="msg">Demo flight</p></div><button class="grab" type="button" data-grab>Take control</button></div>
-        <div class="gim" data-g="r"><span class="lab">Climb<br />and roll</span><div class="well"><div class="stick"></div></div></div>
-      </div>
-    </div>
+<section class="air" data-air style={`--n:${acts.length - 1}`}>
+  <div class="stage">
+    <div class="sky" data-sky><img src="/scene/sky.webp" srcset="/scene/sky-s.webp 1000w, /scene/sky.webp 2400w" sizes="(max-width: 620px) 100vw, 120vw" alt="" width="2400" height="1600" fetchpriority="high" /></div>
+    <div class="far" aria-hidden="true">{far.map(([n, w, h, dir, s, y, t, d]) => <img class={dir > 0 ? 'e' : 'w'} src={`/scene/${n}-s.webp`} alt="" width={w / 2} height={Math.round(h / 2)} style={`--s:${s}vw;--y:${y}%;--t:${t}s;--d:${d}s`} />)}</div>
+    <h1 class="word" data-word>Just fly</h1>
+    {acts.slice(1).map(a => <p class="word" data-word aria-hidden="true" style={`--k:${FIT[a.word!] ?? a.word!.length * .9}`}>{a.word}</p>)}
+    {acts.map((a, i) => <div class:list={['fly', { first: !i }]} data-fly data-dir={a.dir} data-r={a.r} style={`--w:min(${a.size}vw, ${a.max}svh);--ar:${a.w}/${a.h};--mw:${Math.min(128, a.size * 1.6)}vw;--y:${a.y}%`}><img src={`/scene/${a.img}.webp`} srcset={`/scene/${a.img}-s.webp ${a.w / 2}w, /scene/${a.img}.webp ${a.w}w`} sizes={`(max-width: 620px) 120vw, ${a.size}vw`} alt={i ? '' : `${full(a.p)} in flight`} width={a.w} height={a.h} loading={i > 1 ? 'lazy' : 'eager'} decoding="async" /></div>)}
+    <div class="say wrap" data-say-first><p class="lede">{products.length} RC planes, jets, helicopters, drones and trucks, from the channel with 350,000 followers.</p><p class="acts"><a class="btn" href="/planes/">See the planes</a><a class="btn white" href="/top-picks/">What we fly</a></p></div>
+    <div class="cards">{acts.map((a, i) => <a class:list={['card', { on: !i }]} data-card href={`/p/${a.p.slug}/`}><span><b>{full(a.p)}</b><span class="num">{a.p.from && 'From '}{a.p.show == null ? 'Price at store' : money(a.p.show)}</span></span><Icon n="arrow" /></a>)}</div>
   </div>
-  <p class="sr" aria-live="polite" data-say></p>
 </section>
 <script>
-  import { webgl, calm } from '../lib/device';
-  import type { HeroApi, Telemetry } from '../three/hero';
-  const root = document.querySelector<HTMLElement>('.hero')!, canvas = root.querySelector<HTMLCanvasElement>('[data-sky]')!, tx = root.querySelector<HTMLElement>('[data-tx]')!, grab = root.querySelector<HTMLButtonElement>('[data-grab]')!, say = root.querySelector('[data-say]')!, big = root.querySelector<HTMLElement>('[data-big]')!;
-  const T = (k: string) => root.querySelector<HTMLElement>(`[data-t="${k}"]`)!, mph = T('mph'), ft = T('ft'), msg = T('msg'), knob = { l: root.querySelector<HTMLElement>('[data-g="l"] .stick')!, r: root.querySelector<HTMLElement>('[data-g="r"] .stick')! };
-  const place = (el: HTMLElement, x: number, y: number) => (el.style.transform = `translate(${x * 62}%, ${-y * 62}%)`);
-  async function boot() {
-    if (!webgl()) { tx.hidden = true; return; }
-    const [{ createHero }] = await Promise.all([import('../three/hero'), document.fonts.load('900 40px "Anybody Variable"', 'RCFLYDESIGN.COM')]); const api: HeroApi = createHero(canvas); root.classList.add('on');
-    if (calm()) { api.still(); grab.textContent = 'Fly it'; } else api.start();
-    let started = !calm(), last = '', shown = 0; const hold = root.querySelector<HTMLButtonElement>('[data-hold]')!; hold.hidden = false; const label = () => (hold.textContent = started ? 'Pause' : 'Play'); label();
-    const rest = () => { api.stop(); if (calm()) api.still(); started = false; label(); }, run = () => { api.resume(); started = true; label(); };
-    hold.addEventListener('click', () => { if (started) { if (api.live) live(false); rest(); } else run(); });
-    api.onSticks = s => { place(knob.l, s.rud, s.thr * 2 - 1); place(knob.r, s.ail, -s.ele); };
-    api.onTelemetry = (t: Telemetry) => {
-      if (++shown % 4) return; mph.textContent = String(t.mph); ft.textContent = String(t.feet);
-      const m = t.state === 'demo' ? 'Demo flight' : t.state === 'crashed' ? 'Crashed. New plane coming.' : t.gates === 5 ? 'All 5 gates. Show-off.' : t.homing ? 'Edge of the field' : t.feet > 385 ? '400 ft is the legal limit' : t.gates ? `Gates: ${t.gates} of 5` : 'You have control'; if (m !== last) { msg.textContent = last = m; if (t.state !== 'demo') say.textContent = m; }
-      // The readout stretches with airspeed.
-      if (t.state !== 'demo') { big.textContent = String(t.mph); big.parentElement!.style.fontStretch = `${Math.round(Math.max(50, Math.min(150, 50 + (t.mph - 18) * 2.6)))}%`; }
+  import { calm } from '../lib/device';
+  const root = document.querySelector<HTMLElement>('[data-air]');
+  if (root && !calm()) {
+    root.classList.add('live');
+    const q = (s: string) => [...root.querySelectorAll<HTMLElement>(s)], flies = q('[data-fly]'), words = q('[data-word]'), cards = q('[data-card]'), sky = q('[data-sky]')[0], say = q('[data-say-first]')[0], n = flies.length - 1;
+    let p = 0, mx = 0, my = 0, tx = 0, ty = 0, on = true, now = 0, fresh = true; const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+    addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { tx = e.clientX / innerWidth - .5; ty = e.clientY / innerHeight - .5; } }, { passive: true });
+    const draw = (t: number) => {
+      const goal = clamp(-root.getBoundingClientRect().top / (root.offsetHeight - innerHeight)); p = fresh ? goal : p + (goal - p) * .13; fresh = false; mx += (tx - mx) * .06; my += (ty - my) * .06; const W = innerWidth, H = innerHeight, small = W < 700;
+      sky.style.transform = `translate3d(${(-mx * 18).toFixed(1)}px, ${(-p * 9 - my * .8).toFixed(2)}%, 0) scale(${(1.02 + p * .12).toFixed(3)})`;
+      flies.forEach((el, i) => {
+        const u = (p * .965 - i / n * .965) * n / .965, a = Math.abs(u), dir = +el.dataset.dir!, hide = a > 1.12; el.style.visibility = hide ? 'hidden' : 'visible'; if (hide) return;
+        const e = Math.sign(u) * Math.pow(a, 1.75), far = u < 0, s = far ? 1 - .8 * Math.pow(a, .9) : 1 + 1.25 * a * a, bob = Math.sin(t / 900 + i * 1.7), x = dir * e * (far ? .72 : 1.5) * W + mx * (small ? 0 : 46), y = (far ? -.16 * a : -.2 * a * a) * H + bob * 7 + my * 26;
+        el.style.transform = `translate(-50%, -50%) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${s.toFixed(3)}) rotate(${(+el.dataset.r! + bob * .8 + mx * 3 - dir * e * 9).toFixed(2)}deg)`; el.style.filter = a > .55 && !far ? `blur(${((a - .55) * 9).toFixed(1)}px)` : '';
+      });
+      words.forEach((el, i) => { const u = (p * .965 - i / n * .965) * n / .965, a = Math.abs(u), dir = +flies[i].dataset.dir!, o = clamp(1.35 - a * 2.1); el.style.visibility = o > 0 ? 'visible' : 'hidden'; el.style.opacity = o.toFixed(3); el.style.transform = `translate(-50%, -50%) translate3d(${(-dir * u * .34 * W - mx * 22).toFixed(1)}px, ${(-my * 12).toFixed(1)}px, 0) scale(${(1 + (u > 0 ? a * .5 : -a * .2)).toFixed(3)})`; });
+      const k = clamp(Math.round(p * n), 0, n); if (k !== now) { cards[now].classList.remove('on'); cards[k].classList.add('on'); now = k; } const so = clamp(1 - p * n * 2.4); say.style.opacity = so.toFixed(3); say.style.visibility = so > .02 ? 'visible' : 'hidden';
+      if (on) requestAnimationFrame(draw);
     };
-    const live = (o: boolean) => { if (o) { if (!started) run(); api.engage(); } else { api.release(); if (calm()) rest(); } root.classList.toggle('live', o); grab.textContent = o ? 'Let go' : calm() ? 'Fly it' : 'Take control'; };
-    setInterval(() => { if (root.classList.contains('live') && !api.live) live(false); }, 800);
-    grab.addEventListener('click', () => live(!api.live));
-    // Sticks.
-    for (const side of ['l', 'r'] as const) {
-      const g = root.querySelector<HTMLElement>(`[data-g="${side}"]`)!, well = g.querySelector<HTMLElement>('.well')!; let id = -1;
-      const move = (e: PointerEvent) => { const r = well.getBoundingClientRect(), R = r.width * 0.36, c = (v: number) => Math.max(-1, Math.min(1, v)), x = c((e.clientX - r.left - r.width / 2) / R), y = c(-(e.clientY - r.top - r.height / 2) / R), cut = (v: number) => (Math.abs(v) < 0.08 ? 0 : v); place(knob[side], x, y); if (side === 'l') { api.sticks.rud = cut(x); api.sticks.thr = (y + 1) / 2; } else { api.sticks.ail = cut(x); api.sticks.ele = cut(-y) * 0.9; } };
-      well.addEventListener('pointerdown', e => { id = e.pointerId; well.setPointerCapture(id); if (!api.live) live(true); move(e); e.preventDefault(); }); well.addEventListener('pointermove', e => { if (e.pointerId === id) move(e); });
-      const up = (e: PointerEvent) => { if (e.pointerId !== id) return; id = -1; if (side === 'l') { api.sticks.rud = 0; place(knob.l, 0, api.sticks.thr * 2 - 1); } else { api.sticks.ail = api.sticks.ele = 0; place(knob.r, 0, 0); } }; well.addEventListener('pointerup', up); well.addEventListener('pointercancel', up);
-    }
-    // Keys steer only once someone has taken control, so typing and scrolling are never hijacked.
-    const down = new Set<string>(), wasd = ['KeyW', 'KeyA', 'KeyS', 'KeyD'], arrows = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
-    addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey || (e.target as Element).closest('input,select,textarea') || scrollY > innerHeight * 0.55) return; if (e.code === 'Escape' && api.live) return live(false); if (!api.live || !(wasd.includes(e.code) || arrows.includes(e.code))) return; e.preventDefault(); down.add(e.code); });
-    addEventListener('keyup', e => down.delete(e.code)); addEventListener('blur', () => down.clear()); let keyed = false;
-    setInterval(() => { if (!api.live) return; const s = api.sticks, h = (c: string) => +down.has(c); if (!down.size && !keyed) return; keyed = down.size > 0; const ease = (a: number, b: number) => a + (b - a) * 0.3; s.ail = down.size || Math.abs(s.ail) > 0.05 ? ease(s.ail, h('ArrowRight') - h('ArrowLeft')) : 0; s.ele = ease(s.ele, (h('ArrowDown') - h('ArrowUp')) * 0.85); s.rud = ease(s.rud, h('KeyD') - h('KeyA')); s.thr = Math.max(0, Math.min(1, s.thr + (h('KeyW') - h('KeyS')) * 0.03)); if (!down.size) s.ail = s.ele = s.rud = 0; place(knob.l, s.rud, s.thr * 2 - 1); place(knob.r, s.ail, -s.ele); }, 33);
-    (window as any).__hero = api;
+    new IntersectionObserver(([e]) => { const was = on; on = e.isIntersecting; if (on && !was) requestAnimationFrame(draw); }).observe(root); requestAnimationFrame(draw);
   }
-  'requestIdleCallback' in window ? requestIdleCallback(boot, { timeout: 900 }) : setTimeout(boot, 200);
 </script>
 <style>
-  .hero { position: relative; height: clamp(620px, 100svh, 1080px); overflow: hidden; background: linear-gradient(#1667d9, #63b6fb 62%, #ffe7bf 74%, #86ba52 74.500%); color: var(--ink); }
-  .poster, canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } canvas { opacity: 0; transition: opacity .5s; } .on canvas { opacity: 1; }
-  .shade { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 95% at 0% 100%, rgba(8, 30, 72, .86), rgba(8, 30, 72, .62) 34%, rgba(8, 30, 72, 0) 62%); }
-  .hold { position: absolute; right: 8px; bottom: calc(100% + 12px); min-height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: rgba(255, 255, 255, .92); color: var(--ink); font: 750 .95rem/1 var(--display); } .hold[hidden], .live .hold { display: none; }
-  .in { position: relative; height: 100%; display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; pointer-events: none; } .in > * { pointer-events: auto; }
-  .say { padding-bottom: clamp(28px, 5vh, 60px); color: #fff; max-width: 720px; } h1, .fast { font-size: clamp(2.7rem, 5.300vw, 5.900rem); font-weight: 900; font-stretch: 118%; text-shadow: 0 2px 0 rgba(11, 35, 80, .5), 0 6px 30px rgba(11, 35, 80, .35); text-wrap: nowrap; }
-  .fast { display: none; font-size: clamp(3rem, 7.600vw, 8.400rem); line-height: .9; transition: font-stretch .25s linear; } .how { display: none; margin-top: 12px; font-weight: 650; text-shadow: 0 1px 2px rgba(11, 35, 80, .8), 0 0 14px rgba(11, 35, 80, .5); } .live .fast, .live .how { display: block; } .live h1 { position: absolute; opacity: 0; pointer-events: none; } .say .lede { margin-top: 16px; font-weight: 600; max-width: 34ch; text-shadow: 0 1px 2px rgba(11, 35, 80, .7), 0 0 18px rgba(11, 35, 80, .5); } .go { display: flex; gap: 14px; margin-top: 26px; flex-wrap: wrap; }
-  .tx { position: relative; flex: none; width: min(500px, 42vw); margin-bottom: -26px; } .ant { position: absolute; left: 50%; bottom: 92%; width: 9px; height: 96px; margin-left: -4px; border-radius: 6px 6px 0 0; background: linear-gradient(90deg, #565d69, #20242c); } .ant::before { content: ''; position: absolute; top: -5px; left: -3px; width: 15px; height: 15px; border-radius: 50%; background: #2b3039; }
-  .case { position: relative; display: grid; grid-template-columns: 1fr .92fr 1fr; gap: 10px; align-items: center; padding: 20px 20px 50px; border-radius: 46px 46px 0 0; background: linear-gradient(#ffd352, #ffc21a 30%, #f0ad00); box-shadow: inset 0 3px 0 #ffe89a, inset 0 0 0 3px rgba(122, 83, 0, .16), 0 -10px 50px rgba(11, 35, 80, .22); }
-  .gim { text-align: center; } .lab { display: block; font-size: 13px; line-height: 1.15; font-weight: 650; margin-bottom: 8px; } .well { position: relative; aspect-ratio: 1; border-radius: 50%; touch-action: none; cursor: grab; background: radial-gradient(circle, #0a0c10 0 20%, #262b34 21% 58%, #12151a 59% 66%, #8d95a3 67% 70%, #3a404b 71%); box-shadow: 0 3px 0 rgba(122, 83, 0, .4), inset 0 6px 16px #000; } .well:active { cursor: grabbing; } .well::before, .well::after { content: ''; position: absolute; background: rgba(255, 255, 255, .13); } .well::before { left: 22%; right: 22%; top: calc(50% - 1px); height: 2px; } .well::after { top: 22%; bottom: 22%; left: calc(50% - 1px); width: 2px; }
-  .stick { position: absolute; z-index: 1; inset: 31%; border-radius: 50%; background: radial-gradient(circle at 36% 28%, #fff, #c9ced6 32%, #7d8592 70%, #565d69); box-shadow: 0 8px 14px rgba(0, 0, 0, .6), inset 0 0 0 5px rgba(0, 0, 0, .1); will-change: transform; } .stick::after { content: ''; position: absolute; inset: 26%; border-radius: 50%; background: repeating-conic-gradient(#8d95a3 0 15deg, #c9ced6 0 30deg); opacity: .8; }
-  .lcd { background: #cfe0c6; color: #1c2c1f; border-radius: 10px; padding: 10px 10px 8px; box-shadow: inset 0 2px 7px rgba(0, 0, 0, .4), 0 0 0 4px #2b3039; font-size: 14px; line-height: 1.2; text-align: center; } .lcd b { font: 850 1.45rem/1.05 var(--display); display: inline-block; min-width: 2.2ch; text-align: right; } .msg { min-height: 2.4em; margin-top: 4px; display: grid; place-items: center; font-weight: 600; font-size: 13px; }
-  .grab { width: 100%; min-height: 46px; margin-top: 14px; border: 0; border-radius: 12px; background: var(--red); color: #fff; font: 800 .98rem/1.05 var(--display); box-shadow: 0 4px 0 var(--red-deep); } .grab:active { transform: translateY(4px); box-shadow: none; } .live .grab { background: var(--navy); box-shadow: 0 4px 0 #04122f; }
-  .live .say .lede, .live .go { display: none; }
-  @media (min-width: 861px) and (max-width: 1500px) { h1 { font-size: 4.8vw; } }
-  @media (min-width: 861px) and (max-width: 1279px) { h1 { font-size: 4.4vw; } }
-  @media (max-width: 860px) { .shade { display: none; } .say { color: var(--ink); } .say h1, .say .lede, .fast { text-shadow: 0 0 22px rgba(255, 255, 255, .45); } .hero { height: clamp(640px, 100svh, 900px); } .in { flex-direction: column; align-items: stretch; justify-content: space-between; gap: 0; padding-top: 78px; } .say { padding: 0; max-width: none; text-align: center; } h1 { font-size: clamp(1.9rem, 10.2vw, 4rem); font-stretch: 92%; } .how { display: none !important; } .fast { font-size: 16vw; margin-top: 8px; } .say .lede { margin: 8px auto 0; font-size: 1.02rem; } .go { margin-top: 14px; justify-content: center; } .go .btn { min-height: 48px; } .tx { width: min(100%, 460px); margin: 0 auto -28px; } .case { padding: 14px 14px 46px; border-radius: 36px 36px 0 0; } .ant { height: 40px; } }
-  @media (max-height: 700px) and (max-width: 860px) { .say .lede { display: none; } }
+  .air { --tip: 44px; position: relative; margin-top: calc(-1 * var(--bar)); } .air.live { height: calc(100svh + var(--n) * 92vh); } .stage { position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: hidden; background: #5aa7e4; isolation: isolate; }
+  .sky { position: absolute; inset: -2% -3% -14%; will-change: transform; } .sky img { width: 100%; height: 100%; object-fit: cover; }
+  .word { position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%); width: max-content; color: #fff; font-family: var(--sans); font-weight: 900; font-stretch: 125%; font-style: italic; text-transform: uppercase; line-height: .8; letter-spacing: -.03em; font-size: min(15.6vw, 52svh); will-change: transform; white-space: nowrap; user-select: none; } p.word { font-size: min(calc(93vw / var(--k)), 50svh); visibility: hidden; }
+  .fly { position: absolute; left: 50%; top: calc(50% + var(--y)); width: var(--w); aspect-ratio: var(--ar); transform: translate(-50%, -50%); visibility: hidden; will-change: transform; pointer-events: none; } .fly.first { visibility: visible; } .fly img { width: 100%; height: 100%; } .live .fly.first img { animation: in 1.5s cubic-bezier(.16, .84, .28, 1) both; } @keyframes in { from { transform: translate3d(95vw, 22vh, 0) scale(.42) rotate(-9deg); } }
+  .far img { position: absolute; top: var(--y); width: var(--s); opacity: .9; animation: e var(--t) linear var(--d) infinite; left: 0; } .far .w { animation-name: w; } @keyframes e { from { transform: translateX(-20vw); } to { transform: translateX(120vw); } } @keyframes w { from { transform: translateX(120vw); } to { transform: translateX(-20vw); } }
+  .say { position: absolute; inset: auto 0 calc(var(--tip) + clamp(20px, 4vh, 48px)); display: flex; flex-wrap: wrap; align-items: end; gap: 18px 40px; pointer-events: none; } .say > * { pointer-events: auto; } .say .lede { font-weight: 650; max-width: 36ch; } .acts { display: flex; flex-wrap: wrap; gap: 10px; }
+  .cards { position: absolute; right: max(var(--gut), calc((100vw - 1680px) / 2 + var(--gut))); bottom: calc(var(--tip) + clamp(20px, 4vh, 48px)); width: min(340px, calc(100vw - 2 * var(--gut))); } .card { position: absolute; right: 0; bottom: 0; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 18px; border-radius: 14px; background: #fff; text-decoration: none; line-height: 1.25; visibility: hidden; opacity: 0; transform: translateY(14px); transition: opacity .3s, transform .4s var(--ease), visibility .3s; } .card.on { visibility: visible; opacity: 1; transform: none; } .card b { display: block; font-weight: 800; } .card:hover { background: var(--amber); } .card :global(svg) { flex: none; }
+  @media (max-width: 820px) { .say { bottom: calc(var(--tip) + 108px); } .say .lede { font-size: 1.06rem; } .word { top: 33%; } .fly { top: calc(40% + var(--y)); width: var(--mw); } .cards { left: var(--gut); right: auto; bottom: calc(var(--tip) + 16px); } }
+  @media (max-width: 620px) { .word { font-size: 16.4vw; top: 27%; } .fly { top: calc(37% + var(--y)); } .acts .btn { flex: 1; padding-inline: 14px; white-space: nowrap; } .acts { width: 100%; } .far img { width: calc(var(--s) * 2); } }
 </style>

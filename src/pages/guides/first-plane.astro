@@ -1,18 +1,17 @@
 ---
 import Guide from '../../components/Guide.astro';
 import Tile from '../../components/Tile.astro';
-import { planes } from '../../lib/catalog';
-const starters = planes.filter(p => p.level === 1 && /^RTF/.test(p.ready) && p.type !== 'glider').sort((a, b) => a.show - b.show).slice(0, 6);
+import { inDept } from '../../lib/catalog';
+const starters = inDept('planes').filter(p => p.type === 'trainer' && p.level === 1 && p.stock !== false && p.show).sort((a, b) => +!!b.pick - +!!a.pick || +(b.ready === 'RTF' || b.ready === 'RS') - +(a.ready === 'RTF' || a.ready === 'RS') || a.show! - b.show!).slice(0, 4);
 ---
 <Guide slug="first-plane">
-  <Fragment slot="art"><div class="wrap"><ul class="starters">{starters.map(p => <li><Tile p={p} /></li>)}</ul></div></Fragment>
   <h2>Buy a boring one first</h2>
   <p>The wing goes on top, the nose is soft foam, and it flies slowly enough for you to think. That is a trainer. A Mustang with a 1.5 m wing looks better on the shelf, and it will punish every mistake you are about to make.</p>
   <p>Look for three things: a high wing, a stabilizer that levels the plane when you let go of the stick, and "ready to fly" on the box. With those, the plane, radio and sometimes the battery come as one package that already works together.</p>
   <h2>What it really costs</h2>
-  <p>The sticker price is not always the whole price. {starters.filter(p => p.batteryIncluded).length > 0 && 'Some starter sets include everything.'} Others leave out the battery and charger. Every plane page here lists what the box leaves out, with parts that fit. Read <a href="/guides/whats-in-the-box/">what RTF, BNF and PNP mean</a> before you compare prices.</p>
+  <p>The sticker price is not always the whole price. Some starter sets include everything. Others leave out the battery and charger. Every page here says what the box leaves out. Read <a href="/guides/whats-in-the-box/">what RTF, BNF and PNP mean</a> before you compare prices.</p>
   <h2>Crash on a computer</h2>
-  <p>Everyone loses their first planes. A simulator lets you lose them for free. Plug in a controller, pick a high-wing trainer, and practice until you can fly toward yourself without the left and right sticks swapping in your head. That one skill is the difference between a good first day and a short one. You can also get a feel for the sticks on our <a href="/">front page</a>.</p>
+  <p>Everyone loses their first planes. A simulator lets you lose them for free. Plug in a controller, pick a high-wing trainer, and practice until you can fly toward yourself without the left and right sticks swapping in your head. That one skill is the difference between a good first day and a short one.</p>
   <h2>Where to fly</h2>
   <p>An RC flying club is the best answer. You get a mown runway, people who have made your mistakes already, and often a buddy box so an instructor can take over. Without a club, find open grass a few football fields wide, with no people, roads or power lines, and ask whoever owns it.</p>
   <p>Before the first flight, take the free FAA test and check whether your plane needs registering. Both are covered in <a href="/guides/faa-rules/">FAA rules for RC planes</a>.</p>
@@ -25,7 +24,6 @@ const starters = planes.filter(p => p.level === 1 && /^RTF/.test(p.ready) && p.t
     <li>Use small movements. Most crashes come from too much stick, not too little.</li>
     <li>Set a timer for about two thirds of the quoted flight time, then land while you still have power to try again.</li>
   </ul>
-  <h2>Ready to choose?</h2>
-  <p><a class="btn" href="/match/?k=plane">Find my first plane</a></p>
+  <section slot="after" class="wrap sect"><div class="top-line"><h2>Good first planes</h2><a class="more" href="/planes/?level=1">All beginner planes</a></div><ul class="grid">{starters.map(p => <li><Tile p={p} /></li>)}</ul></section>
 </Guide>
-<style is:global>.starters { display: grid; grid-template-columns: repeat(6, minmax(230px, 1fr)); gap: 14px; overflow-x: auto; padding-bottom: 40px; } .starters li { display: grid; } .starters .tile { background: #fff; color: var(--ink); }</style>
+

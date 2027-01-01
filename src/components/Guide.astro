@@ -1,17 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
 import { guides } from '../data/guides';
-const { slug } = Astro.props as { slug: string }; const g = guides.find(x => x.slug === slug)!, rest = guides.filter(x => x.slug !== slug);
+const { slug } = Astro.props as { slug: string }, g = guides.find(x => x.slug === slug)!, rest = guides.filter(x => x.slug !== slug);
 ---
-<Base title={g.title} description={g.blurb} schema={{ '@context': 'https://schema.org', '@type': 'Article', headline: g.title, description: g.blurb, datePublished: '2027-01-01' }}>
-  <article class="guide" style={`--c:${g.color};--t:${g.ink}`}>
-    <header><div class="wrap"><h1>{g.title}</h1><p class="lede">{g.blurb}</p></div><slot name="art" /></header>
-    <div class="wrap text"><slot /></div>
-  </article>
-  <nav class="wrap rest" aria-label="More guides"><h2>More guides</h2><ul>{rest.map(r => <li><a href={`/guides/${r.slug}/`}><b class="d">{r.title}</b><span>{r.blurb}</span></a></li>)}</ul></nav>
+<Base title={g.title} description={g.blurb} image={g.photo}>
+  <article><header class="wrap"><h1>{g.title}</h1><p class="lede">{g.blurb}</p></header><figure class:list={['ph', { flat: g.flat }]}><img src={g.photo} alt={g.alt} width={g.w} height={g.h} style={`object-position:${g.pos ?? '50% 50%'}`} /></figure>
+    <div class="wrap prose"><slot /></div><slot name="after" /></article>
+  <nav class="wrap rest" aria-label="More guides"><h2>More guides</h2><ul>{rest.map(x => <li><a href={`/guides/${x.slug}/`}><span class:list={['pic', { flat: x.flat }]}><img src={x.photo} alt="" width={x.w} height={x.h} loading="lazy" /></span><b>{x.title}</b></a></li>)}</ul></nav>
 </Base>
-<style is:global>
-  .guide header { background: var(--c); color: var(--t); padding-top: clamp(40px, 7vw, 100px); overflow: hidden; } .guide h1 { max-width: 15ch; } .guide header .lede { margin: 20px 0 clamp(36px, 5vw, 70px); }
-  .guide .text { padding-block: clamp(40px, 6vw, 84px); display: grid; grid-template-columns: minmax(0, 72ch); justify-content: center; font-size: 1.09rem; line-height: 1.65; } .guide .text > * + * { margin-top: 1.05em; } .guide .text h2 { font-size: clamp(1.6rem, 3vw, 2.500rem); margin-top: 1.9em; margin-bottom: .1em; } .guide .text > h2:first-child { margin-top: 0; } .guide .text ul { list-style: disc; padding-left: 1.2em; } .guide .text li + li { margin-top: .5em; } .guide .text a { text-underline-offset: 4px; } .guide table { width: 100%; border-collapse: collapse; font-size: 1rem; } .guide th, .guide td { text-align: left; padding: 12px 10px 12px 0; border-bottom: 1px solid var(--line); vertical-align: top; } .guide th { font-weight: 700; } .guide .scroll { overflow-x: auto; }
-  .rest { padding-bottom: 110px; } .rest h2 { font-size: clamp(1.7rem, 3vw, 2.600rem); margin-bottom: 20px; } .rest ul { border-top: 2px solid var(--ink); } .rest a { display: grid; grid-template-columns: 1fr 1.3fr; gap: 20px; align-items: baseline; padding: 20px 0; border-bottom: 1px solid var(--line); text-decoration: none; } .rest b { font-size: 1.35rem; } .rest a:hover b { text-decoration: underline; text-underline-offset: 5px; } @media (max-width: 700px) { .rest a { grid-template-columns: 1fr; gap: 6px; } }
+<style>
+  header { padding-block: clamp(34px, 5vw, 84px) 34px; } header h1 { padding-left: clamp(0px, 9vw, 120px); } header .lede { margin-top: 20px; } .ph { height: min(64svh, 54vw); overflow: hidden; } .ph { background: var(--tint); } .ph img { width: 100%; height: 100%; object-fit: cover; } .ph.flat img { object-fit: contain; mix-blend-mode: multiply; } .rest { padding-bottom: 130px; } .rest h2 { margin-bottom: 26px; } .rest ul { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; } .rest a { text-decoration: none; } .pic { display: block; aspect-ratio: 4 / 3; overflow: hidden; background: var(--tint); border-radius: var(--r); margin-bottom: 12px; } .pic img { width: 100%; height: 100%; object-fit: cover; } .pic.flat img { object-fit: contain; mix-blend-mode: multiply; } .rest b { font-weight: 800; } .rest a:hover b { text-decoration: underline; text-underline-offset: 4px; } @media (max-width: 760px) { header h1 { padding-left: 96px; } .rest ul { grid-template-columns: 1fr 1fr; } }
 </style>

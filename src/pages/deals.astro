@@ -1,0 +1,6 @@
+---
+import Base from '../layouts/Base.astro';
+import Shelf from '../components/Shelf.astro';
+import { deals, checked } from '../lib/catalog';
+---
+<Base title="Deals" description={`${deals.length} RC models and parts the stores have marked down right now.`}><Shelf items={deals} title="Deals" intro={`Marked down by the stores themselves when we checked on ${checked}.`} /></Base>

@@ -1,0 +1,24 @@
+---
+import Icon from './Icon.astro';
+---
+<dialog class="seek" aria-label="Search" data-seek>
+  <form method="dialog"><Icon n="search" size={28} /><input type="search" name="q" placeholder="Mustang, crawler, 6S battery…" aria-label="Search every product" autocomplete="off" enterkeyhint="search" /><button value="close" aria-label="Close search"><Icon n="close" size={26} /></button></form>
+  <p class="sr" role="status" data-tell></p><ul data-hits></ul><p class="no" data-none hidden>Nothing matches. Try a shorter word, or <a href="/shop/">look through everything</a>.</p>
+</dialog>
+<script>
+  import { finds } from '../lib/search';
+  import { catalog, money, root } from '../lib/client';
+  const box = document.querySelector<HTMLDialogElement>('[data-seek]')!, input = box.querySelector('input')!, list = box.querySelector('ul')!, none = box.querySelector<HTMLElement>('[data-none]')!, tell = box.querySelector('[data-tell]')!;
+  const show = async () => {
+    const q = input.value.trim(), all = await catalog(), hit = q ? all.filter(p => finds(`${p.b} ${p.n} ${p.x}`, q)).map(p => ({ p, k: (finds(`${p.b} ${p.n}`, q) ? 0 : 2) + (p.q ? 0 : 1) })).sort((a, b) => a.k - b.k).map(x => x.p) : []; if (q !== input.value.trim()) return;
+    none.hidden = !q || hit.length > 0; tell.textContent = q ? `${hit.length} result${hit.length === 1 ? '' : 's'}` : '';
+    list.replaceChildren(...hit.slice(0, 24).map(p => { const li = document.createElement('li'), a = document.createElement('a'), im = new Image(112, 84), d = document.createElement('span'), b = document.createElement('b'), s = document.createElement('span'); a.href = `${root}p/${p.s}/`; im.src = p.c ? `${root}cut/${p.s}-s.webp` : `${root}photos/${p.s}-t.webp`; im.alt = ''; im.className = p.c ? 'cut' : p.z ? 'flat' : ''; b.textContent = p.n; s.textContent = `${p.b}, ${p.p == null ? 'price at store' : (p.f ? 'from ' : '') + money(p.p)}`; d.append(b, s); a.append(im, d); li.append(a); return li; }));
+  };
+  const open = () => { if (!box.open) box.showModal(); input.select(); catalog(); }; document.querySelectorAll('[data-find]').forEach(b => b.addEventListener('click', open));
+  addEventListener('keydown', e => { if (e.key === '/' && !(e.target as Element).closest('input, select, textarea') && !document.querySelector('dialog[open]')) { e.preventDefault(); open(); } });
+  let t = 0; input.addEventListener('input', () => { clearTimeout(t); t = window.setTimeout(show, 70); }); box.querySelector('form')!.addEventListener('submit', e => { if ((e as SubmitEvent).submitter?.getAttribute('value') === 'close') return; e.preventDefault(); list.querySelector('a')?.click(); }); input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); list.querySelector('a')?.click(); } if (e.key === 'ArrowDown') { e.preventDefault(); list.querySelector('a')?.focus(); } }); box.addEventListener('click', e => { if (e.target === box) box.close(); });
+</script>
+<style is:global>
+  .seek { width: 100%; max-width: none; max-height: min(86dvh, 900px); margin: 0; border: 0; padding: clamp(14px, 2.4vw, 34px) var(--gut) 30px; color: var(--ink); background: #fff; overflow: auto; } .seek::backdrop { background: rgba(7, 27, 54, .55); } .seek form { position: sticky; top: calc(-1 * clamp(14px, 2.4vw, 34px)); z-index: 2; background: #fff; display: flex; align-items: center; gap: 16px; border-bottom: 3px solid var(--ink); padding-block: 8px; } .seek input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: italic 900 clamp(1.3rem, 3.6vw, 3rem)/1.3 var(--sans); font-stretch: 120%; } .seek input::placeholder { color: #8fa3b8; } .seek input::-webkit-search-cancel-button { display: none; } .seek form button { border: 0; background: none; width: 48px; height: 48px; display: grid; place-items: center; }
+  .seek ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 6px 20px; margin-top: 18px; } .seek li a { display: flex; align-items: center; gap: 14px; padding: 7px; border-radius: 12px; text-decoration: none; } .seek li a:hover, .seek li a:focus-visible { background: var(--tint); } .seek li img { width: 92px; height: 69px; object-fit: cover; border-radius: 8px; flex: none; } .seek .flat { mix-blend-mode: multiply; } .seek li .cut { object-fit: contain; border-radius: 0; } .seek li b, .seek li span span { display: block; line-height: 1.25; } .seek li span span { color: var(--mute); font-size: .95rem; margin-top: 2px; } .seek .no { margin-top: 22px; }
+</style>

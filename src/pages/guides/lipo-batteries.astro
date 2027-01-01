@@ -3,8 +3,8 @@ import Guide from '../../components/Guide.astro';
 const V: [number, string, string][] = [[4.2, 'Full', 'Fly or drive it today'], [3.8, 'Storage', 'Where it should sit between outings'], [3.5, 'Time to stop', 'Land or park now'], [3.0, 'Damage', 'Below this the pack is hurt for good']];
 ---
 <Guide slug="lipo-batteries">
-  <div slot="art" class="wrap volts"><div class="cell" aria-hidden="true"></div><dl>{V.map(([v, n, d]) => <div style={`--y:${((4.2 - v) / 1.2) * 100}%`}><dt class="d num">{v.toFixed(1)} V <span>{n}</span></dt><dd>{d}</dd></div>)}</dl></div>
-  <p>Voltages are for one cell. A healthy pack keeps its cells within a few hundredths of a volt of each other.</p>
+  <div class="scroll"><table><caption class="sr">What each voltage means</caption><thead><tr><th>One cell reads</th><th>It is</th><th>So</th></tr></thead><tbody>{V.map(([v, n, d]) => <tr><td class="num"><b>{v.toFixed(1)} V</b></td><td>{n}</td><td>{d}</td></tr>)}</tbody></table></div>
+  <p>A healthy pack keeps its cells within a few hundredths of a volt of each other.</p>
   <h2>Reading the label</h2>
   <ul>
     <li><strong>3S</strong> is the number of cells in series. Each adds about 3.7 volts, so 3S is 11.1 V. More cells, more speed. Never use more than the model allows.</li>
@@ -18,7 +18,7 @@ const V: [number, string, string][] = [[4.2, 'Full', 'Fly or drive it today'], [
     <li>Charge at 1C unless the label says more. For a 2200mAh pack that is 2.2 amps.</li>
     <li>Stay in the room. Put the pack on something that does not burn, or in a LiPo bag.</li>
     <li>Let a hot pack cool before you charge it.</li>
-    <li>Some Smart packs have no balance plug, so they only work with their own brand's charger. Our product pages flag this.</li>
+    <li>Some Smart packs have no balance plug, so they only work with their own brand's charger.</li>
   </ul>
   <h2>Storing</h2>
   <p>Do not leave a pack full for days or flat at all. Use the charger's storage mode, which brings each cell to about 3.8 volts. Keep packs somewhere cool and dry, away from anything you would miss.</p>
@@ -27,4 +27,3 @@ const V: [number, string, string][] = [[4.2, 'Full', 'Fly or drive it today'], [
   <h2>After a crash</h2>
   <p>Take the battery out and set it somewhere fireproof outdoors. Damaged packs can catch fire minutes later. If it swells, smokes or gets hot, keep away from it.</p>
 </Guide>
-<style is:global>.volts { display: grid; grid-template-columns: clamp(90px, 14vw, 190px) 1fr; gap: clamp(20px, 4vw, 60px); padding-bottom: 90px; } .volts .cell { position: relative; height: 380px; border-radius: 22px; background: linear-gradient(#35a04a 0 16%, #9bcf6a 34%, #ffc21a 52%, #e4311d 88%); box-shadow: inset 0 0 0 7px #fff; } .volts .cell::before { content: ''; position: absolute; left: 32%; right: 32%; top: -20px; height: 20px; background: #fff; border-radius: 8px 8px 0 0; } .volts dl { position: relative; height: 380px; } .volts dl div { position: absolute; top: var(--y); transform: translateY(-50%); } .volts dt { font-size: clamp(1.3rem, 3vw, 2.400rem); } .volts dt span { color: var(--yellow); } .volts dd { opacity: .85; } .volts dl div:first-child { transform: none; } .volts dl div:last-child { transform: translateY(-80%); }</style>

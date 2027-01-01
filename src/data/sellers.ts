@@ -1,46 +1,21 @@
 /**
- * WHERE THE MONEY SETTINGS LIVE.
- *
- * Each store is in one of two modes:
- *
- *   affiliate  The button sends the shopper to the store. The store ships, handles returns, and pays you a commission.
- *              Join the program at `signup`, then paste the link format from its dashboard into `link`.
- *              Use {url} for the product address, or {encodedUrl} if the format puts the address inside another one.
- *                e.g.  '{url}?ref=YOURCODE'      or      'https://network.example/click?id=123&url={encodedUrl}'
- *              While `link` is empty the button still works, but you earn nothing from it.
- *
- *   store      You sell it. Your price (see pricing.ts) is shown, the shopper pays you, and you place the order with the
- *              supplier. Only switch a store to this once you hold a dealer or dropship account with them.
+ * THE STORES, AND HOW YOU GET PAID.
+ * link  Your referral code. It is added to every link to that store. For networks that wrap the link (AvantLink and
+ *       similar), paste the whole address with {encodedUrl} where the product address goes.
+ * mode  'affiliate' sends the shopper to the store and you earn a commission.
+ *       'store' sells the item in your own cart with your markup on top (see pricing.ts). Only use it for a store
+ *       that has agreed to ship your orders.
  */
-export type Mode = 'affiliate' | 'store';
-export interface Seller {
-  name: string; home: string; mode: Mode; link: string;
-  /** Published terms, for your own reference. Checked January 2027. */
-  program: string | null; signup: string | null; rate: string | null;
-}
-
+export interface Seller { name: string; home: string; link: string; mode: 'affiliate' | 'store'; code?: { text: string; off: string }; about: string }
 export const sellers: Record<string, Seller> = {
-  fms: { name: 'FMS Hobby', home: 'https://www.fmshobby.com/', mode: 'affiliate', link: '', program: 'FMS affiliate portal (GoAffPro)', signup: 'https://fmsrcaffiliates.goaffpro.com/', rate: 'Up to 5%' },
-  motionrc: { name: 'Motion RC', home: 'https://www.motionrc.com/', mode: 'affiliate', link: '', program: 'Motion RC affiliate program', signup: 'https://affiliate.motionrc.com/', rate: '10% on a new customer\'s first order, 30 days' },
-  horizon: { name: 'Horizon Hobby', home: 'https://www.horizonhobby.com/', mode: 'affiliate', link: '', program: 'AvantLink', signup: 'https://www.horizonhobby.com/affiliate/', rate: 'Up to 6%, up to 45 days' },
-  hobbyzone: { name: 'Hobby Zone', home: 'https://www.hobbyzone.com/', mode: 'affiliate', link: '', program: 'Hobby Zone affiliate program', signup: 'https://www.hobbyzone.com/affiliate-program/sign-up', rate: '4 to 6%, 30 days' },
-  redcat: { name: 'Redcat Racing', home: 'https://www.redcatracing.com/', mode: 'affiliate', link: '', program: 'Redcat affiliate program (GoAffPro)', signup: 'https://redcatracing.goaffpro.com/create-account', rate: '5%, 15 days, paid ads banned' },
-  rlaarlo: { name: 'Rlaarlo', home: 'https://www.rlaarlo.com/', mode: 'affiliate', link: '', program: 'Rlaarlo affiliate program (GoAffPro)', signup: 'https://rlaarlo.goaffpro.com/', rate: 'Up to 8%' },
-  amain: { name: 'AMain Hobbies', home: 'https://www.amainhobbies.com/', mode: 'affiliate', link: '', program: 'AMain affiliate program', signup: 'https://www.amainhobbies.com/become-an-affiliate/i755', rate: '5 to 7%, up to 15 days, full daily product feed' },
-  radiomaster: { name: 'RadioMaster', home: 'https://radiomasterrc.com/', mode: 'affiliate', link: '', program: 'UpPromote', signup: 'https://af.uppromote.com/radiomasterrc/register', rate: '3%, 15 days' },
-  tower: { name: 'Tower Hobbies', home: 'https://www.towerhobbies.com/', mode: 'affiliate', link: '', program: 'AvantLink', signup: 'https://www.towerhobbies.com/affiliate-program/', rate: 'Up to 6%, up to 45 days' },
-  hobbytown: { name: 'HobbyTown', home: 'https://www.hobbytown.com/', mode: 'affiliate', link: '', program: 'AMain and HobbyTown affiliate program', signup: 'https://www.amainhobbies.com/become-an-affiliate/i755', rate: '5 to 7%, up to 15 days' },
-  amazon: { name: 'Amazon', home: 'https://www.amazon.com/', mode: 'affiliate', link: '', program: 'Amazon Associates', signup: 'https://affiliate-program.amazon.com/', rate: 'About 3%, 24 hours' },
-  // No affiliate program found for these. Links work but earn nothing. AMain stocks most of them and does pay.
-  traxxas: { name: 'Traxxas', home: 'https://traxxas.com/', mode: 'affiliate', link: '', program: null, signup: null, rate: null },
-  rc4wd: { name: 'RC4WD', home: 'https://store.rc4wd.com/', mode: 'affiliate', link: '', program: null, signup: null, rate: null },
-  associated: { name: 'Team Associated', home: 'https://www.associatedelectrics.com/', mode: 'affiliate', link: '', program: null, signup: null, rate: null },
-  dynam: { name: 'Dynam RC', home: 'https://www.dynamrc.com/', mode: 'affiliate', link: '', program: null, signup: null, rate: null },
-  banana: { name: 'Banana Hobby', home: 'https://www.bananahobby.com/', mode: 'affiliate', link: '', program: null, signup: null, rate: null },
-  kyosho: { name: 'Kyosho America', home: 'https://kyoshoamerica.com/', mode: 'affiliate', link: '', program: null, signup: null, rate: null },
-  absolute: { name: 'Absolute Hobbyz', home: 'https://www.absolutehobbyz.com/', mode: 'affiliate', link: '', program: null, signup: null, rate: null },
-  hubhobby: { name: 'Hub Hobby', home: 'https://www.hubhobby.com/', mode: 'affiliate', link: '', program: null, signup: null, rate: null },
-  helidirect: { name: 'HeliDirect', home: 'https://www.helidirect.com/', mode: 'affiliate', link: '', program: null, signup: null, rate: null },
-  racedayquads: { name: 'RaceDayQuads', home: 'https://www.racedayquads.com/', mode: 'affiliate', link: '', program: null, signup: null, rate: null },
-  cen: { name: 'CEN Racing USA', home: 'https://cenracingusa.com/', mode: 'affiliate', link: '', program: null, signup: null, rate: null },
+  fms: { name: 'FMS', home: 'https://www.fmshobby.com/', link: 'ref=wleruxtt', mode: 'affiliate', code: { text: '$10RCFZ', off: '10% off' }, about: 'Foam warbirds, ducted-fan jets, trainers and scale crawlers.' },
+  flywing: { name: 'Flywing', home: 'https://flywingrc.com/', link: 'ref=RCFLIGHTZONE', mode: 'affiliate', code: { text: 'MICHAELJ', off: '10% off' }, about: 'GPS scale helicopters that hover on their own.' },
+  flywingusa: { name: 'Flywing USA', home: 'https://flywingusa.com/', link: 'ref=RCFLIGHTZONE', mode: 'affiliate', code: { text: 'MICHAELJ', off: '10% off' }, about: 'The same helicopters, sold from the US store.' },
+  hobbyking: { name: 'HobbyKing', home: 'https://hobbyking.com/en_us/', link: 'ref=nmi0zja&utm_source=tapfiliate&utm_medium=referral&utm_campaign=nmi0zja', mode: 'affiliate', about: 'Durafly, Avios, H-King, XFly, balsa kits, crawlers, boats and Turnigy batteries.' },
+  geprc: { name: 'GEPRC', home: 'https://geprc.com/', link: 'ref=kqxqxwmj', mode: 'affiliate', about: 'FPV drones, from palm-size filming rigs to long range.' },
+  caddx: { name: 'CaddxFPV', home: 'https://caddxfpv.com/', link: 'ref=RCFLIGHTZONE', mode: 'affiliate', about: 'Walksnail goggles, cameras and video links.' },
+  betafpv: { name: 'BetaFPV', home: 'https://betafpv.com/', link: 'sca_ref=11142823.PP6aML6XrN', mode: 'affiliate', about: 'Tiny whoops and first FPV kits.' },
+  enginediy: { name: 'EngineDIY', home: 'https://www.enginediy.com/', link: 'ref=gjvbzwwy', mode: 'affiliate', about: 'Helicopters from Flywing, Goosky, JCZK and RC ERA.' },
+  /** No code yet. Join at https://af.uppromote.com/radiomasterrc/register and paste it into link. */
+  radiomaster: { name: 'RadioMaster', home: 'https://radiomasterrc.com/', link: '', mode: 'affiliate', about: 'Radios and ExpressLRS modules.' },
 };

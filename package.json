@@ -1,5 +1,5 @@
 {
-  "name": "rcflydesign",
+  "name": "rc-flight-zone",
   "private": true,
   "type": "module",
   "version": "1.0.0",
@@ -9,20 +9,15 @@
     "preview": "astro preview",
     "check": "astro check",
     "test": "vitest run",
-    "prices": "node scripts/prices.mjs",
-    "render": "node scripts/render.cjs",
-    "og": "node scripts/og.cjs"
+    "prices": "node scripts/prices.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
-    "@fontsource-variable/anybody": "^6.0.2",
-    "@fontsource-variable/instrument-sans": "^6.0.1",
-    "astro": "^7.5.8",
-    "three": "^0.188.0"
+    "@fontsource-variable/archivo": "^6.0.2",
+    "astro": "^7.5.8"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "@types/three": "^0.188.0",
     "sharp": "^0.35.6",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"

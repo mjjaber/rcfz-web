@@ -1,0 +1,9 @@
+---
+import Base from '../../layouts/Base.astro';
+import Shelf from '../../components/Shelf.astro';
+import { DEPTS, deptList, inDept, type Dept } from '../../lib/catalog';
+import { typeIntro } from '../../lib/words';
+export const getStaticPaths = () => deptList.flatMap(dept => Object.keys(DEPTS[dept].types).filter(t => inDept(dept).some(p => p.type === t)).map(type => ({ params: { dept, type } })));
+const dept = Astro.params.dept as Dept, type = Astro.params.type!, name = DEPTS[dept].types[type], items = inDept(dept).filter(p => p.type === type);
+---
+<Base title={`RC ${name.toLowerCase()}`} description={`${items.length} ${name.toLowerCase()} with real photos and prices. ${typeIntro[type] ?? ''}`}><Shelf items={items} title={name} intro={typeIntro[type]} dept={dept} current={type} /></Base>

@@ -1,7 +1,0 @@
----
-import Base from '../../layouts/Base.astro';
-import Shelf from '../../components/Shelf.astro';
-import { cars as items, TYPES } from '../../lib/catalog';
-const types = Object.keys(TYPES).filter(t => items.some(p => p.type === t));
----
-<Base title="RC cars and trucks" description="RC crawlers, monster trucks, buggies, drift cars and desert trucks, with speed, scale and what each box leaves out."><Shelf items={items} title="Cars and trucks" intro="Crawl over rocks, clear the ramp, or go sideways in a parking lot." tone="clay" types={types} hideType /></Base>

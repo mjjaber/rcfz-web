@@ -1,19 +1,15 @@
 ---
 import Base from '../layouts/Base.astro';
-import { hasStore, hasAffiliate, anyEarn, amazonEarns, products } from '../lib/catalog';
+import { hasStore, hasAffiliate, picks, checked } from '../lib/catalog';
 import { site } from '../data/site';
-const stores = [...new Map(products.filter(p => p.mode === 'affiliate').map(p => [p.seller.name, p.seller])).values()].sort((a, b) => a.name.localeCompare(b.name));
 ---
-<Base title="How this site makes money" description="Who sells what you find here, how we get paid, and how we choose and check listings.">
+<Base title="How this site makes money" description="Who sells what you find here, how we get paid, and where the prices and photos come from.">
   <article class="wrap prose"><h1>How this site makes money</h1>
-    {hasAffiliate && <><p class="lede">We are a guide to other people's stores. When you press "See it at", you go to the store, pay the store, and the store ships it.</p>
-    <h2>Commissions</h2>{anyEarn ? <><p>Some of those stores pay us a commission when you buy through our links. It comes out of the store's pocket, and your price is the same as if you had gone there directly. Pages that pay us say so above the button.{amazonEarns && ' As an Amazon Associate we earn from qualifying purchases.'}</p>
-    <p>A commission never decides what we say about a model. Plenty of listings here pay us nothing.</p></> : <p>Right now no store pays us for these links. We plan to join some stores' commission programs. When we do, pages that pay us will say so above the button, and your price will stay the same.</p>}<p>We are not owned by any maker or store on this site.</p></>}
+    {hasAffiliate && <><p class="lede">{site.name} takes part in affiliate programs. When you click a link and make a purchase, we may earn a commission. You pay the same price, and it helps support the channel.</p>
+    <h2>Who you are buying from</h2><p>When a button says "Buy at", it takes you to that store. You pay the store, and the store ships it and handles returns. The full list is on <a href="/stores/">stores and codes</a>.</p>
+    <h2>Our picks and everything else</h2><p>The {picks.length} models marked "Channel pick" are ones we have flown and filmed. The short verdict on each is ours. We list everything else because it belongs in a good shop, and we have not tested it. Those specs are the maker's.</p></>}
     {hasStore && <><h2>Things we sell ourselves</h2><p>Where the button says "Add to cart", you are buying from {site.name}. We set the price, take your payment, and are responsible for getting it to you. See <a href="/shipping-returns/">shipping and returns</a>.</p></>}
-    <h2>Prices</h2><p>We checked prices on {site.pricesChecked}. Stores change them without telling us, so the price on the store's page is the real one.</p>
-    <h2>Pictures</h2><p>Every model on this site is our own 3D illustration, built from published sizes and color schemes. They show the shape, the size and the character of the thing. They are not photos, and small details will differ, so look at the store's photos before you pay.</p>
-    <h2>What we write</h2><p>The descriptions are ours, based on makers' and stores' published specs. We say "rated" or "the maker says" for speeds because we have not clocked them ourselves. We do not publish star ratings or reviews we have not collected.</p>
-    {stores.length > 0 && <><h2>The stores</h2><ul class="stores">{stores.map(s => <li><a href={s.home} rel="nofollow noopener" target="_blank">{s.name}</a></li>)}</ul></>}
-  </article>
+    <h2>Prices</h2><p>We last checked prices on {checked}. Stores change them without telling us, so the price on the store's page is the real one. A crossed-out price is the store's own earlier price.</p>
+    <h2>Photos</h2><p>The product photos come from the makers and stores. They belong to them.</p></article>
 </Base>
-<style>.stores { columns: 3 180px; } .stores li { padding: 6px 0; }</style>
+<style>.prose h1 { padding-left: clamp(0px, 9vw, 120px); max-width: 20ch; } @media (max-width: 760px) { .prose h1 { padding-left: 96px; } }</style>

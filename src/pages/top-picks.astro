@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import Code from '../components/Code.astro';
+import { keep } from '../lib/words';
+import { picks, full, money, tile, type Product } from '../lib/catalog';
+const parts: [string, string, string][] = [['top', 'Top of the list', '/shop/'], ['planes', 'Planes', '/planes/'], ['helicopters', 'Helicopters', '/helicopters/'], ['drones', 'Drones', '/drones/']];
+const price = (p: Product) => p.show == null ? `See the price at ${p.seller.name}` : (p.from ? 'From ' : '') + money(p.show);
+---
+<Base title="Top picks" description="The planes, helicopters and drones RC Flight Zone has flown and still recommends, in the channel's own words.">
+  <section class="wrap head"><h1>Top picks</h1><p class="lede">Flown, filmed and still recommended. The words are ours.</p></section>
+  {parts.map(([k, t, h]) => { const list = picks.filter(p => p.pick!.page === k); return list.length > 0 && <section class="wrap part"><div class="top-line"><h2>{t}</h2><a class="more" href={h}>Everything in {k === 'top' ? 'the shop' : t.toLowerCase()}</a></div><ul>{list.map(p => <li><a href={`/p/${p.slug}/`}><span class:list={['pic', { flat: p.flat }]}><img src={tile(p)} alt={full(p)} width="560" height="420" loading="lazy" decoding="async" /></span>{p.pick!.note && <span class="d say"><Fragment set:html={keep(p.pick!.note)} /></span>}<b>{full(p)}</b><span class="num">{price(p)}{p.stock === false && ', sold out when we looked'}</span></a>{p.seller.code && <p>{p.seller.code.off} with <Code text={p.seller.code.text} label={`${p.seller.code.off} at ${p.seller.name}`} /></p>}</li>)}</ul></section>; })}
+</Base>
+<style>
+  .head { padding-block: clamp(34px, 5vw, 84px) 20px; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 40px; } .head h1 { padding-left: clamp(0px, 9vw, 120px); } .part { padding-block: clamp(30px, 4vw, 60px) clamp(40px, 5vw, 80px); } ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(34px, 4vw, 66px) clamp(16px, 2.2vw, 36px); } li > a { display: block; text-decoration: none; } .pic { display: block; aspect-ratio: 4 / 3; border-radius: 20px; overflow: hidden; background: var(--tint); } .pic img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease); } .pic.flat img { mix-blend-mode: multiply; } a:hover .pic img { transform: scale(1.05); } .say { display: block; margin: 18px 0 14px; font-size: clamp(1.35rem, 2vw, 2.05rem); line-height: 1.05; } li b { display: block; font-weight: 800; margin-top: 16px; } .say + b { margin-top: 0; } li p { display: flex; align-items: center; gap: 9px; margin-top: 10px; font-weight: 650; } li p :global(.code:hover) { background: var(--tint); }
+  @media (max-width: 900px) { ul { grid-template-columns: 1fr 1fr; } } @media (max-width: 760px) { .head h1 { padding-left: 96px; } } @media (max-width: 560px) { ul { grid-template-columns: 1fr; } }
+</style>

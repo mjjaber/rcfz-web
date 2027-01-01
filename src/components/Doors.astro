@@ -1,0 +1,15 @@
+---
+import { DEPTS, deptList, inDept, get, photo, type Dept } from '../lib/catalog';
+import Icon from './Icon.astro';
+const art: Record<Dept, { src: string; cut?: boolean; pos?: string; bg?: string }> = {
+  planes: { src: photo(get('fms-pa-18-super-cub-1700mm'), get('fms-pa-18-super-cub-1700mm').action), pos: '58% 40%' }, helicopters: { src: photo(get('flywing-bell-206-v3-470-2-blade'), get('flywing-bell-206-v3-470-2-blade').action), pos: '55% 50%' },
+  drones: { src: '/scene/moz7.webp', cut: true, bg: '#ffc233' }, cars: { src: photo(get('rochobby-mashigan-1-10'), get('rochobby-mashigan-1-10').action), pos: '50% 60%' }, boats: { src: photo(get('tfl-explorer-1158'), get('tfl-explorer-1158').action), pos: '60% 50%' }, gear: { src: '/scene/tx16.webp', cut: true, bg: '#8ccdf8' },
+};
+---
+<section class="doors" aria-label="Departments"><ul>{deptList.map(d => <li><a href={`/${d}/`} style={art[d].bg && `background:${art[d].bg}`}><img class:list={{ cut: art[d].cut }} src={art[d].src} alt="" loading="lazy" decoding="async" style={art[d].pos && `object-position:${art[d].pos}`} /><span class:list={['lab', { on: !art[d].cut }]}><b class="d">{d === 'cars' ? 'Cars' : DEPTS[d].title}</b><span>{inDept(d).length} to look at <Icon n="arrow" size={19} /></span></span></a></li>)}</ul></section>
+<style>
+  .doors ul { display: flex; height: clamp(440px, 74svh, 820px); gap: 6px; } .doors li { flex: 1 1 0; min-width: 0; transition: flex-grow .6s var(--ease); } .doors li:first-child { flex-grow: 1.7; } .doors a { position: relative; display: block; height: 100%; overflow: hidden; text-decoration: none; background: var(--tint); } .doors img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .9s var(--ease); } .doors img.cut { object-fit: contain; inset: 4% -8% 22%; width: 116%; height: 74%; }
+  .lab { position: absolute; inset: auto 0 0; padding: 90px 20px 20px; } .lab.on { color: #fff; background: linear-gradient(transparent, rgba(5, 22, 46, .78)); } .lab b { display: block; font-size: clamp(1.25rem, 1.72vw, 2.1rem); white-space: nowrap; } .lab > span { display: inline-flex; align-items: center; gap: 7px; margin-top: 8px; font-weight: 650; white-space: nowrap; }
+  @media (hover: hover) and (min-width: 861px) { .doors ul:hover li { flex-grow: 1; } .doors ul li:hover { flex-grow: 2.3; } .doors a:hover img { transform: scale(1.05); } }
+  @media (max-width: 860px) { .doors ul { height: auto; display: grid; grid-template-columns: 1fr 1fr; } .doors a { height: auto; aspect-ratio: 1; } .doors li:first-child { grid-column: 1 / -1; } .doors li:first-child a { aspect-ratio: 16 / 10; } .doors li:last-child { grid-column: 1 / -1; } .doors li:last-child a { aspect-ratio: 16 / 8; } .doors li:last-child img.cut { inset: -6% 0 auto 34%; width: 74%; height: 130%; } .lab { padding: 60px 14px 14px; } .lab b { font-size: clamp(1.3rem, 5.6vw, 2.2rem); } .doors img.cut { height: 72%; } }
+</style>

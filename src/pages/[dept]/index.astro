@@ -1,0 +1,8 @@
+---
+import Base from '../../layouts/Base.astro';
+import Shelf from '../../components/Shelf.astro';
+import { DEPTS, deptList, inDept, type Dept } from '../../lib/catalog';
+export const getStaticPaths = () => deptList.map(dept => ({ params: { dept } }));
+const dept = Astro.params.dept as Dept, d = DEPTS[dept], items = inDept(dept);
+---
+<Base title={`RC ${d.title.toLowerCase()}`} description={`${items.length} RC ${d.title.toLowerCase()} with real photos and prices. ${d.intro}`}><Shelf items={items} title={d.title} intro={d.intro} dept={dept} /></Base>

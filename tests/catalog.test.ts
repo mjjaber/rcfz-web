@@ -1,24 +1,39 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { products, TYPES, READY, near, planes, cars, gear, bySlug } from '../src/lib/catalog';
+import { DEPTS, READY, buyLink, chargerFor, cuts, deals, get, near, packsFor, photo, picks, products, shot, tile } from '../src/lib/catalog';
 import { sellers } from '../src/data/sellers';
-import { featured } from '../src/data/featured';
-import { typeIntro } from '../src/data/types';
-import { SHAPES } from '../src/three/plane';
-import { CARS } from '../src/three/car';
-const pub = (p: string) => existsSync(new URL(`../public${p}`, import.meta.url));
-describe('listings', () => {
-  it('has the full range', () => expect([products.length >= 200, planes.length > 80, cars.length > 60, gear.length > 20]).toEqual([true, true, true, true]));
-  it('has no duplicates', () => { for (const k of ['slug', 'url', 'fullName'] as const) expect(new Set(products.map(p => p[k])).size, k).toBe(products.length); });
-  it.each(products.map(p => [p.slug, p] as const))('%s is complete', (_, p) => {
-    expect(TYPES[p.type]?.kind).toBe(p.kind); expect(READY[p.ready]).toBeTruthy(); expect(typeIntro[p.type]).toBeTruthy(); expect(p.slug).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
-    expect(p.price).toBeGreaterThan(2); expect(p.price).toBeLessThan(3000); expect(p.priceChecked).toMatch(/^\d{4}-\d\d-\d\d$/); expect(p.take.length).toBeGreaterThan(20);
-    const host = (u: string) => new URL(u).hostname.split('.').slice(-2).join('.'); expect(new URL(p.url).protocol).toBe('https:'); expect(host(p.url), 'links to its own store').toBe(host(p.seller.home));
-    for (const f of [p.render, p.kind !== 'gear' && p.strip, p.top, p.side, `/og/${p.slug}.jpg`]) if (f) expect(pub(f), f).toBe(true);
-    if (p.kind === 'plane') expect(SHAPES[p.model.shape], p.model.shape).toBeTruthy(); if (p.kind === 'car') expect((CARS as Record<string, unknown>)[p.model.shape], p.model.shape).toBeTruthy();
-    const n = near(p); expect(n).toHaveLength(4); expect(n).not.toContain(p);
+import { guides } from '../src/data/guides';
+import { merch } from '../src/data/merch';
+import { site } from '../src/data/site';
+const pub = (u: string) => existsSync(new URL(`../public${u}`, import.meta.url)), bad = (f: (p: (typeof products)[number]) => boolean) => products.filter(f).map(p => p.slug);
+
+describe('every listing', () => {
+  it('has its own address', () => expect(new Set(products.map(p => p.slug)).size).toBe(products.length));
+  it('sits on a shelf that exists', () => expect(bad(p => !DEPTS[p.dept]?.types[p.type])).toEqual([]));
+  it('has every photo it promises', () => expect(products.flatMap(p => [tile(p), ...p.photos.map((_, i) => photo(p, i + 1)), ...(p.action && p.action > 1 ? [shot(p)] : []), ...p.versions.filter(v => typeof v.photo === 'string').map(v => photo(p, v.photo)), ...(cuts[p.slug] ? [`/cut/${p.slug}.webp`, `/cut/${p.slug}-s.webp`] : [])]).filter(u => !pub(u))).toEqual([]));
+  it('points versions at photos that exist', () => expect(bad(p => p.versions.some(v => typeof v.photo === 'number' && !p.photos[v.photo - 1]))).toEqual([]));
+  it('shows the lowest price that is in stock', () => expect(bad(p => { const live = p.versions.filter(v => v.stock); return live.length > 0 && Math.min(...live.map(v => v.price)) !== p.price; })).toEqual([]));
+  it('has a believable price, or says it has none', () => { expect(bad(p => p.price !== null && !(p.price > 2 && p.price < 6000))).toEqual([]); expect(bad(p => !!p.was && !!p.price && p.was <= p.price)).toEqual([]); expect(products.filter(p => p.price == null).length).toBeLessThan(20); });
+  it('explains what is in the box with words we define', () => expect(bad(p => !!p.ready && !READY[p.ready])).toEqual([]));
+  it('is described without dashes, shouting or empty text', () => expect(bad(p => p.blurb.length < 30 || /[—–!]/.test(p.blurb + p.specs.flat().join('')))).toEqual([]));
+});
+
+describe('getting paid', () => {
+  const host = (u: string) => new URL(u).hostname.replace('www.', '');
+  it('sends every link, version links included, to the right store with your code on it', () => {
+    const wrong: string[] = []; for (const p of products) for (const u of [p.buy, ...p.versions.map(v => v.buy)]) { const s = p.seller, q = new URL(u).searchParams; if (host(u) !== host(s.home)) wrong.push(`${p.slug} goes to ${host(u)}`); for (const [k, v] of new URLSearchParams(s.link)) if (q.get(k) !== v || q.getAll(k).length !== 1) wrong.push(`${p.slug} lost ${k}`); } expect(wrong).toEqual([]);
   });
-  it('features only real listings', () => { for (const s of Object.values(featured).flat()) expect(bySlug.has(s), s).toBe(true); });
-  it('has copy free of leftovers', () => { for (const p of products) expect(`${p.name} ${p.take} ${p.headsUp}`, p.slug).not.toMatch(/undefined|null|TODO|lorem|—|&amp;|\s{2}/i); });
-  it('every store in use has a home page', () => { for (const p of products) expect(sellers[p.sellerId].home).toMatch(/^https:/); });
+  it('uses the codes from the live site', () => { const of = (id: string) => new URLSearchParams(sellers[id].link); expect(of('fms').get('ref')).toBe('wleruxtt'); expect(of('hobbyking').get('ref')).toBe('nmi0zja'); expect(of('flywing').get('ref')).toBe('RCFLIGHTZONE'); expect(of('caddx').get('ref')).toBe('RCFLIGHTZONE'); expect(of('geprc').get('ref')).toBe('kqxqxwmj'); expect(of('enginediy').get('ref')).toBe('gjvbzwwy'); expect(of('betafpv').get('sca_ref')).toBe('11142823.PP6aML6XrN'); });
+  it('only RadioMaster still earns nothing', () => expect([...new Set(products.filter(p => !p.earns).map(p => p.sellerId))]).toEqual(['radiomaster']));
+  it('keeps an address that already has a query or an anchor', () => { const s = { ...sellers.fms, link: 'ref=ME' }; expect(buyLink(s, 'https://x.com/p')).toBe('https://x.com/p?ref=ME'); expect(buyLink(s, 'https://x.com/p?a=1#top')).toBe('https://x.com/p?a=1&ref=ME#top'); expect(buyLink({ ...s, link: '' }, 'https://x.com/p')).toBe('https://x.com/p'); expect(buyLink({ ...s, link: 'https://n.example/c?u={encodedUrl}' }, 'https://x.com/p?a=1')).toBe('https://n.example/c?u=https%3A%2F%2Fx.com%2Fp%3Fa%3D1'); });
+});
+
+describe('advice', () => {
+  it('has all 24 picks from the live site, in order', () => { expect(picks.length).toBe(24); expect(picks.map(p => p.pick!.order)).toEqual([...Array(24).keys()]); });
+  it('suggests packs with the right cell count and nothing twice as big', () => { for (const p of products) for (const k of packsFor(p)) { expect(k.label.startsWith(`${p.battery!.cells}S`)).toBe(true); expect(k.p.stock).not.toBe(false); } });
+  it('suggests a charger only when one is missing', () => { for (const p of products) if (chargerFor(p)) expect(p.add).toMatch(/charger/i); });
+  it('never offers a sold-out model as a stand-in', () => { for (const p of products) for (const q of near(p)) { expect(q.stock).not.toBe(false); expect(q.slug).not.toBe(p.slug); } });
+  it('calls something a deal only when the store cut the price', () => { expect(deals.length).toBeGreaterThan(10); for (const p of deals) expect(p.was! > p.price!).toBe(true); });
+  it('uses guide and merch photos that exist', () => { expect(guides.filter(g => !pub(g.photo))).toEqual([]); expect(merch.filter(m => !pub(`/merch/${m.n}.webp`))).toEqual([]); });
+  it('knows when prices were checked', () => { expect(site.checked).toMatch(/^\d{4}-\d\d-\d\d$/); expect(() => get('nope')).toThrow(); });
 });

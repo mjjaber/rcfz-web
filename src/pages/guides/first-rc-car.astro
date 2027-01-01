@@ -1,28 +1,26 @@
 ---
 import Guide from '../../components/Guide.astro';
 import Tile from '../../components/Tile.astro';
-import { cars } from '../../lib/catalog';
-const pick = (t: string, max = 9999) => cars.filter(p => p.type === t && p.show < max).sort((a, b) => a.level - b.level || a.show - b.show)[0];
-const set = ['crawler', 'monster-truck', 'short-course', 'buggy', 'street-car', 'desert-truck'].map(t => pick(t)).filter(Boolean);
+import { inDept } from '../../lib/catalog';
+const cars = inDept('cars').filter(p => p.stock !== false && p.show), set = ['crawler', 'truck', 'racer', 'drift'].map(t => cars.filter(p => p.type === t).sort((a, b) => a.level - b.level || +!!b.action - +!!a.action || a.show! - b.show!)[0]).filter(Boolean);
 ---
 <Guide slug="first-rc-car">
-  <Fragment slot="art"><div class="wrap"><ul class="starters">{set.map(p => <li><Tile p={p} /></li>)}</ul></div></Fragment>
   <h2>Start with the ground, not the truck</h2>
   <p>The best RC car is the one that suits the place you will really use it. A street car on gravel is miserable. A crawler in an empty parking lot is a very slow walk.</p>
   <div class="scroll"><table><thead><tr><th>You have</th><th>Look at</th><th>Why</th></tr></thead><tbody>
     <tr><td>A living room</td><td><a href="/cars/crawler/">Small crawlers</a></td><td>1:24 and 1:18 trucks climb books and cushions at walking pace.</td></tr>
     <tr><td>Rocks, roots, trails</td><td><a href="/cars/crawler/">1:10 crawlers</a></td><td>Locked axles and low gears. The fun is picking a line.</td></tr>
-    <tr><td>A dirt lot or rough field</td><td><a href="/cars/monster-truck/">Monster trucks</a></td><td>Big tires and long suspension forgive bad landings.</td></tr>
-    <tr><td>Packed dirt or a track</td><td><a href="/cars/buggy/">Buggies</a> and <a href="/cars/short-course/">short course</a></td><td>Lower and wider, so they corner instead of rolling.</td></tr>
-    <tr><td>Clean pavement</td><td><a href="/cars/street-car/">Street and drift</a></td><td>Low, quick, and easily upset by pebbles.</td></tr>
+    <tr><td>A dirt lot or rough field</td><td><a href="/cars/truck/">Monster trucks</a></td><td>Big tires and long suspension forgive bad landings.</td></tr>
+    <tr><td>Packed dirt or a track</td><td><a href="/cars/racer/">Buggies and racers</a></td><td>Lower and wider, so they corner instead of rolling.</td></tr>
+    <tr><td>Clean pavement</td><td><a href="/cars/drift/">Drift cars</a></td><td>Low, quick, and easily upset by pebbles.</td></tr>
   </tbody></table></div>
   <h2>Small scale numbers mean big cars</h2>
-  <p>1:24 fits in your palm. 1:10 is roughly elbow to fingertips and is the most common size, so parts are easy to find. 1:8 and up is heavy, fast and expensive to feed. Each car page here shows the model drawn to scale next to a soda can.</p>
+  <p>1:24 fits in your palm. 1:10 is roughly elbow to fingertips and is the most common size, so parts are easy to find. 1:8 and up is heavy, fast and expensive to feed. The length in inches is on every car page.</p>
   <h2>Brushed or brushless</h2>
   <p>Brushed motors are cheaper, simple, and good at crawling slowly. Brushless motors are faster, run cooler and last longer. If this is for a child, look for a throttle limiter on the radio before you look at top speed.</p>
   <h2>Check the battery line</h2>
-  <p>Many bigger trucks are sold "ready to run" without a battery or charger. That can add $100 or more. Each page here lists what is missing and shows packs that fit. If you end up with a LiPo pack, read <a href="/guides/lipo-batteries/">LiPo batteries without drama</a> first.</p>
+  <p>Many bigger trucks are sold "ready to run" without a battery or charger. That can add $100 or more. Each page here says what is missing. If you end up with a LiPo pack, read <a href="/guides/lipo-batteries/">LiPo batteries without drama</a> first.</p>
   <h2>Buy the one with spare parts</h2>
   <p>You will break an arm or a driveshaft. Before you buy, search for the model name and "front arms". If nothing comes up, the truck becomes a shelf model the first time it meets a curb.</p>
-  <p><a class="btn" href="/match/?k=car">Find my first car</a></p>
+  <section slot="after" class="wrap sect"><div class="top-line"><h2>One of each to start from</h2><a class="more" href="/cars/?level=1">All beginner cars</a></div><ul class="grid">{set.map(p => <li><Tile p={p} /></li>)}</ul></section>
 </Guide>
