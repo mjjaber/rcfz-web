@@ -11,3 +11,9 @@ export function finds(text: string, query: string): boolean {
 /** "car" should open with cars, not with something that has carbon in its name. */
 const SHELF: Record<string, string> = { plane: 'planes', airplane: 'planes', heli: 'helicopters', helicopter: 'helicopters', copter: 'helicopters', drone: 'drones', quad: 'drones', quadcopter: 'drones', car: 'cars', truck: 'cars', crawler: 'cars', boat: 'boats', tank: 'cars', excavator: 'cars', digger: 'cars', engine: 'engines', v8: 'engines', v12: 'engines', receiver: 'gear', battery: 'gear', batterie: 'gear', lipo: 'gear', charger: 'gear', radio: 'gear', transmitter: 'gear', goggle: 'gear', gear: 'gear' };
 export const shelfOf = (query: string): string | undefined => query.toLowerCase().split(/\s+/).map(w => SHELF[w.replace(/s$/, '')]).find(Boolean);
+/** "plane under 200" means a price, "under 1000mm" does not. Gives back the words without the price, and the limits. */
+export function priceIn(query: string): { words: string; min: number; max: number } {
+  let min = 0, max = Infinity; const num = '\\$?\\s*(\\d[\\d,]*)(?:\\.\\d+)?(?![\\d,.]|\\s*(?:mm|mah|cc|kv|cm|in|inch|inches|ft|feet|g|kg|lb|s|w|v|mw|channels?|ch)\\b)(?:\\s*(?:dollars|bucks|usd))?', n = (s: string) => +s.replace(/,/g, '');
+  const words = query.replace(new RegExp(`(?:\\b(?:under|below|less than|up to|cheaper than|max)|<)\\s*${num}`, 'gi'), (_, a) => { max = n(a); return ' '; }).replace(new RegExp(`(?:\\b(?:over|above|more than|at least)|>)\\s*${num}`, 'gi'), (_, a) => { min = n(a); return ' '; }).replace(/\s+/g, ' ').trim();
+  return { words, min, max };
+}

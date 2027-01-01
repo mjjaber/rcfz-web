@@ -2,7 +2,7 @@
 import Tile from './Tile.astro';
 import Icon from './Icon.astro';
 import Banner from './Banner.astro';
-import { DEPTS, LEVELS, cutsOf, families, readyCost, READY, brandSlug, full, get, inDept, type Dept, type Product } from '../lib/catalog';
+import { DEPTS, LEVELS, cutsOf, families, familyOf, readyCost, READY, brandSlug, full, get, inDept, type Dept, type Product } from '../lib/catalog';
 interface Props { items: Product[]; title: string; intro?: string; dept?: Dept; current?: string; show?: string[] }
 const { items, title, intro, dept, current, show } = Astro.props;
 const tally = (f: (p: Product) => string | number | null) => { const m = new Map<string, number>(); items.forEach(p => { const v = f(p); if (v != null) m.set(String(v), (m.get(String(v)) ?? 0) + 1); }); return [...m]; };
@@ -24,7 +24,7 @@ const list = [...items].sort((a, b) => rank(a) - rank(b) || hash(a.slug) - hash(
     <label><span>Sort</span><select name="sort"><option value="">Best photos first</option><option value="low">Price, low first</option><option value="high">Price, high first</option>{dept !== 'gear' && dept !== 'engines' && <option value="go">Ready-to-go cost, low first</option>}{dept !== 'gear' && dept !== 'engines' && <option value="big">Biggest first</option>}<option value="off">Biggest markdown</option></select></label>
   </form>
   <p class="tally" role="status"><b class="num" data-n>{items.length}</b> <span data-w>{items.length === 1 ? 'item' : 'items'}</span><button class="link" type="button" data-clear hidden>Clear filters</button></p>
-  <ul class="grid">{list.map((p, i) => <li data-dept={p.dept} data-brand={brandSlug(p.brand)} data-level={p.dept === 'gear' ? '' : p.level} data-ready={p.ready ?? ''} data-price={p.show ?? ''} data-go={readyCost(p) ?? ''} data-size={p.size ?? 0} data-off={p.was && p.show ? (1 - p.show / p.was).toFixed(3) : 0} data-i={i} data-text={`${full(p)} ${p.typeName} ${DEPTS[p.dept].one} ${p.dept === 'gear' ? '' : LEVELS[p.level]} ${p.versions.map(v => v.label).join(' ')} ${p.specs.filter(s => /scale|cells|battery/i.test(s[0])).map(s => s[1]).join(' ')}`.toLowerCase()}><Tile p={p} h="h2" eager={i < 4} /></li>)}</ul>
+  <ul class="grid">{list.map((p, i) => <li data-dept={p.dept} data-brand={brandSlug(p.brand)} data-level={p.dept === 'gear' ? '' : p.level} data-ready={p.ready ?? ''} data-price={p.show ?? ''} data-go={readyCost(p) ?? ''} data-size={p.size ?? 0} data-off={p.was && p.show ? (1 - p.show / p.was).toFixed(3) : 0} data-i={i} data-text={`${full(p)} ${familyOf(p)?.name ?? ''} ${p.typeName} ${DEPTS[p.dept].one} ${p.dept === 'gear' ? '' : LEVELS[p.level]} ${p.versions.map(v => v.label).join(' ')} ${p.specs.filter(s => /scale|cells|battery/i.test(s[0])).map(s => s[1]).join(' ')}`.toLowerCase()}><Tile p={p} h="h2" eager={i < 4} /></li>)}</ul>
   <div class="none" hidden><h2>Nothing matches</h2><p class="lede">Loosen one filter and try again.</p></div>
   {dept && <nav class="ways" aria-label="Other ways to look"><h2>Other ways in</h2><ul>{cutsOf(dept).filter(c => c.id !== current).map(c => <li><a href={`/${dept}/${c.id}/`}>{c.title}</a></li>)}{families.filter(f => f.dept === dept).map(f => <li><a href={`/models/${f.id}/`}>{f.name}<span class="num">{f.all.length}</span></a></li>)}</ul></nav>}
 </section>
