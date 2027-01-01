@@ -10,4 +10,4 @@ const stores = [...new Map(products.filter(p => p.mode === 'affiliate').map(p =>
     <h2>Brands</h2><p>We review and film RC products. Tell us what it is and when it ships. <a href={`mailto:${site.email}?subject=Partner%20with%20RC%20Flight%20Zone`}>Partner with us</a></p>
     {stores.length > 0 && <><h2>About an order</h2><p>{hasStore ? 'If you bought from one of these stores through our link, contact them directly.' : 'We do not take orders ourselves, so the store that charged you is the one that can help with shipping, returns and broken parts.'}</p><ul class="stores">{stores.map(s => <li><a href={s.home} rel="nofollow noopener" target="_blank">{s.name}</a></li>)}</ul></>}</article>
 </Base>
-<style>.prose h1 { padding-left: clamp(0px, 9vw, 120px); } .stores { columns: 3 180px; list-style: none; padding: 0; } .stores li { padding: 6px 0; margin: 0; } @media (max-width: 760px) { .prose h1 { padding-left: 96px; } }</style>
+<style>.stores { columns: 3 180px; list-style: none; padding: 0; } .stores li { padding: 6px 0; margin: 0; } </style>

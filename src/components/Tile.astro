@@ -1,5 +1,6 @@
 ---
-import { LEVELS, TONE, cuts, full, money, goText, sizeText, tile, shot, type Product } from '../lib/catalog';
+import { LEVELS, TONE, cuts, full, money, sizeText, tile, shot, type Product } from '../lib/catalog';
+import { goText } from '../lib/kit';
 import Keep from './Keep.astro';
 /** `v` shows one version's price instead of the lowest one. */
 interface Props { p: Product; h?: 'h2' | 'h3'; eager?: boolean; v?: Product['versions'][number] }

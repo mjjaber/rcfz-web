@@ -1,6 +1,6 @@
 # RC Flight Zone
 
-The website for rcflightzone.com: 621 RC planes, helicopters, drones, cars, boats, mini engines and gear, all with the photos from the stores that sell them, and your referral code on every link.
+The website for rcflightzone.com: 619 RC planes, helicopters, drones, cars, boats, mini engines and gear, all with the photos from the stores that sell them, and your referral code on every link.
 
 It runs on [Astro](https://astro.build) and builds to plain files, so it is fast and can be hosted almost anywhere.
 
@@ -39,7 +39,16 @@ Famous machines (every P-51, every Huey) are listed in [`src/data/families.ts`](
 
 ## The "what gets it flying" list
 
-Every plane, helicopter, car and boat page adds up what the box leaves out: radio, radio cells, receiver, battery and charger, picked from your own listings. Each one is another link that pays you. The rules are in `billFor` in [`src/lib/catalog.ts`](src/lib/catalog.ts). It picks the cheapest receiver with enough channels and the pack closest in capacity, and shows no total when it cannot name every part. The radio it suggests is set in `RADIO` in the same file.
+Every plane, helicopter, car and boat page adds up what the box leaves out: radio, radio cells, receiver, battery and charger, picked from your own listings. Each one is another link that pays you. The rules are in [`src/lib/kit.ts`](src/lib/kit.ts). It picks the cheapest receiver with enough channels, then a pack with the right cells, plug and strength, then a charger that can fill it. Anything it cannot name is listed under "Not counted", and there is no total when a big part is missing. When the store sells a complete version for less than the parts, the page says so and offers it. The radio it suggests is set in `RADIO` in the same file.
+
+A visitor can untick what they already own. Their radio and charger stay unticked on other models those fit.
+
+## Pages that build themselves
+
+- A brand gets its own page once you list four of its products (`/brands/`).
+- Shelves such as "Planes under $200" and "Helicopters for beginners" come from `cutsOf` in [`src/lib/catalog.ts`](src/lib/catalog.ts).
+- The search box understands "helicopter under $100" and jumps to shelves, brands and guides.
+- `start` on a product picks the version its page opens on, so the color matches the main photo.
 
 Photos sit in `public/photos` (`<product>-1.webp` and up). Products cut out of their background sit in `public/cut`. They belong to the makers and stores. Affiliate programs usually let partners use product photos, but check each program's terms.
 

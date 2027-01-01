@@ -21,9 +21,11 @@ export const families: Family[] = [
   { id: 'bo-105', name: 'BO-105', many: 'BO-105s', dept: 'helicopters', line: 'The German twin that could fly loops.', find: /BO-?105/i },
   { id: 'ec-135', name: 'EC-135', many: 'EC-135s', dept: 'helicopters', line: 'Air ambulance looks, with the tail rotor tucked inside the fin.', find: /EC-?135/i },
   { id: 'as350', name: 'AS350', many: 'AS350s', dept: 'helicopters', line: 'The real one has landed on the top of Everest.', find: /AS-?350/i },
+  { id: 'aw-109', name: 'Agusta AW109', many: 'AW109s', dept: 'helicopters', line: 'Slim, twin-engined and quick.', find: /A[WG]?-?109/i },
+  { id: 'tiger-moth', name: 'Tiger Moth', many: 'Tiger Moths', dept: 'planes', line: 'The biplane a generation of British pilots learned on.', find: /Tiger Moth/i },
   { id: 'ford-bronco', name: 'Ford Bronco', many: 'Broncos', dept: 'cars', line: 'From a desk-size trail truck to one you need two hands to lift.', find: /Bronco/i },
   { id: 'land-cruiser', name: 'Toyota Land Cruiser', many: 'Land Cruisers', dept: 'cars', line: 'FJ40, FJ45, LC79 and LC80. All the square ones.', find: /Land Cruiser|FJ4\d|LC[78]\d/i },
-  { id: 'land-rover', name: 'Land Rover', many: 'Land Rovers', dept: 'cars', line: 'Camel Trophy yellow, and proud of the mud.', find: /Land Rover|Defender D?\d|Camel Trophy/i },
+  { id: 'land-rover', name: 'Land Rover', many: 'Land Rovers', dept: 'cars', line: 'Camel Trophy yellow, and proud of the mud.', find: /Land Rover|Range Rover|Defender D?\d|Camel Trophy/i },
   { id: 'jeep', name: 'Jeep', many: 'Jeeps', dept: 'cars', line: 'From the Willys to the Wrangler.', find: /Jeep|Wrangler|Willys/i },
   { id: 'f-100', name: 'Ford F-100', many: 'F-100s', dept: 'cars', line: 'The classic pickup, on trail tires and on monster tires.', find: /F-?100\b/i },
 ];

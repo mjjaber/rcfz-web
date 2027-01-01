@@ -8,6 +8,8 @@ export interface Raw {
   pick?: { note: string; page: string; order: number; /** The version the channel flew, when it is not the cheapest. */ version?: string }; /** A battery its maker rules out for aircraft. */ ground?: boolean; rating?: [number, number]; top?: boolean;
   /** For your own store only: what you pay, the brand's minimum advertised price, or a price you set by hand. */
   cost?: number; map?: number; fixedPrice?: number;
+  /** The version in the main photo, when it is not the first one at the lowest price. */ start?: string; /** What `size` measures, when it is not the usual thing for the department. */ sizeOf?: string;
+  /** The store lists the radio, battery and charger, but not what powers the radio. */ unsaid?: boolean;
 }
 /** The small copy of the catalog that search and the finder load in the browser. */
 export interface Slim { s: string; n: string; b: string; d: Dept; t: string; l: number; r: string | null; p: number | null; f: boolean; w?: number; a: boolean; x: string; z: boolean; q: boolean; m?: number; c?: [number, number, number] }

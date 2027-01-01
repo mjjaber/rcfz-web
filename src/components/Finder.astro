@@ -9,7 +9,7 @@ const say: Record<string, string> = { planes: 'plane', helicopters: 'helicopter'
   <form class="d" data-finder {...Object.fromEntries(deptList.map(d => [`data-${d}`, TONE[d][0]]))} aria-label="Find something to fly or drive">
     <span>I want a <select name="d" aria-label="What">{deptList.filter(d => d !== 'gear').map(d => <option value={d}>{say[d]}</option>)}</select></span> <span>for <select name="l" aria-label="Skill"><option value="1">a beginner</option><option value="2">an improver</option><option value="3">an expert</option></select></span> <span>under <select name="m" aria-label="Budget">{[100, 200, 300, 500, 1000, 0].map(n => <option value={n} selected={n === 300}>{n ? `$${n.toLocaleString('en-US')}` : 'any price'}</option>)}</select></span>
   </form>
-  <p class="how" role="status" data-how></p><ul class="grid" data-out>{first.map(p => <li><Tile p={p} /></li>)}</ul>
+  <p class="how" role="status" data-how></p><ul class="grid four" data-out>{first.map(p => <li><Tile p={p} /></li>)}</ul>
   <a class="btn ink" data-all href="/planes/?level=1&max=300"><span data-all-t>See them all</span><Icon n="arrow" /></a>
 </div></section>
 <script>

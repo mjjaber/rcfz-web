@@ -47,7 +47,7 @@ const ucp = async (url, p) => {
     const hit = (await ask('search_catalog', { query, context, pagination: { limit: 20 } })).products?.find(x => x.handle === handle);
     if (!hit) { await wait(700); continue; }
     let v = hit.variants ?? [];
-    if ((p.versions?.length ?? 1) > v.length) { const more = await ask('get_product', { id: hit.id, context }); v = (more.product ?? more.products?.[0])?.variants ?? v; }
+    if ((p.versions?.length ?? 1) > v.length) { const more = await ask('get_product', { id: hit.id, context }); const full = (more.product ?? more.products?.[0])?.variants ?? [], have = new Set(v.map(x => norm(x.title))); v = [...v, ...full.filter(x => !have.has(norm(x.title)))]; }
     return v.map(x => ({ ref: x.title, price: (x.price?.amount ?? 0) / 100, was: (x.list_price?.amount ?? 0) / 100, stock: x.availability?.available ?? null }));
   }
   return [];
