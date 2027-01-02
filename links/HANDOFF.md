@@ -76,5 +76,15 @@ Pull, `npm run links -- apply fms`, `npm test`, build, push, update the preview.
   - Generated links: all 60 made, saved in the portal and put in `links/caddx.csv`. All end in `?ref=RCFLIGHTZONE`, with no `utm_` tags. Failed products: none.
   - The portal counts 62 saved links: our 60, an older `www.` copy of the Goggles X + Gofilm 20 link, and a second copy of the Protos RTF kit link.
   - Commission: the portal shows 10% beside the referral link.
-- GEPRC (geprc.com): `links/geprc.csv` lists 124 product links, all still to make. The portal (`https://geprcfpv.goaffpro.com`) was signed out on 2027-01-02, so the owner has to sign in first.
-- BetaFPV (betafpv.com): `links/betafpv.csv` lists 54 product links, all still to make. The portal (`https://af.uppromote.com/betafpv`) is UpPromote, a different system. It was signed out on 2027-01-02, and its login has an "I am human" check, so the owner has to sign in.
+- GEPRC (geprc.com), read in the portal on 2027-01-02:
+  - Portal: `https://geprcfpv.goaffpro.com` (GoAffPro). The account opens normally and makes links.
+  - Referral code: `kqxqxwmj`. It is the code the site already uses.
+  - Generated links: all 124 made, saved in the portal and put in `links/geprc.csv`. All end in `?ref=kqxqxwmj`, with no `utm_` tags. Failed products: none.
+  - The portal counts 126 saved links: our 124 and 2 older copies. Its full list page shows only 78 of them. The other 48 were checked by generating each link again in the portal. All 48 were the same.
+  - Commission: the portal shows 5% beside the referral link.
+  - Coupon: the portal lists `rcflightzone`, 5% off. The site does not show it yet. It was not tried at checkout.
+- BetaFPV (betafpv.com), read in the portal on 2027-01-02:
+  - Portal: `https://af.secomapp.com/betafpv` (UpPromote). Use this address. The owner was signed in there and signed out at `https://af.uppromote.com/betafpv`. The login has an "I am human" check.
+  - Steps: Dashboard, "Get product link", paste the product link, "Generate", then "Copy & save". The saved list shows 5 links per page.
+  - Generated links: all 54 made and saved in the portal. Failed products: none. The portal lists 55: our 54 and 1 older link.
+  - Referral code: the `sca_ref` in the portal links is the one the site already uses. The portal also adds `utm_` tags, and one of them holds personal details. `links/betafpv.csv` stays empty until the owner decides whether the full links may go in this public repo.
