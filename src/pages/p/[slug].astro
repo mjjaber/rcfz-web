@@ -6,7 +6,7 @@ import Code from '../../components/Code.astro';
 import Icon from '../../components/Icon.astro';
 import Keep from '../../components/Keep.astro';
 import Size from '../../components/Size.astro';
-import { products, loose, sparesFor, DEPTS, LEVELS, READY, TONE, brandPages, brandSlug, checked, cuts, full, money, near, needsText, photo, sizeText, solid, startOf, tile, type Product } from '../../lib/catalog';
+import { codeFor, refurbished, products, loose, sparesFor, DEPTS, LEVELS, READY, TONE, brandPages, brandSlug, checked, cuts, full, money, near, needsText, photo, sizeText, solid, startOf, tile, type Product } from '../../lib/catalog';
 import { billFor, plugOf, wholeOf, type Part } from '../../lib/kit';
 import { searchName } from '../../lib/words';
 import { site } from '../../data/site';
@@ -42,7 +42,8 @@ const schema = { '@context': 'https://schema.org', '@type': 'Product', name: tit
           {p.versions.length > 1 && <fieldset><legend>Version{shots && <img class="mini" src={first || undefined} alt="" width="64" height="64" data-mini hidden={!first} />}</legend><div class="vers">{p.versions.map((v, i) => <label class:list={{ out: !v.stock }}><input type="radio" name="v" value={i} checked={i === start} data-price={money(v.show)} data-was={v.was && p.mode !== 'store' ? money(v.was) : ''} data-off={off(v.was, v.show)} data-buy={v.buy} data-add={`${p.slug}~${i}`} data-photo={v.photo ?? ''} data-stock={v.stock ? '1' : ''} data-needs={needsText(p, v)} data-sum={bill ? JSON.stringify([billFor(p, v)?.kit.map(k => k.role) ?? [], billFor(p, v)?.total ? v.show : 0, billFor(p, v)?.note ?? '']) : undefined} /><span>{v.label}{!v.stock && <small>Sold out</small>}</span></label>)}</div></fieldset>}
           <div class="pay"><p class="price num" aria-live="polite">{p.show == null ? <b class="ask">See today's price at {p.seller.name}</b> : <><b data-price>{money(price!)}</b><s data-was hidden={!was}><span class="sr">Was </span><span data-was-t>{was ? money(was) : ''}</span></s><span class="save" data-save hidden={!save}>{save}</span></>}</p>
             <Buy p={p} />
-            {p.seller.code && p.mode === 'affiliate' && <p class="cc">{p.seller.code.off} at checkout with <Code text={p.seller.code.text} label={`${p.seller.code.off} at ${p.seller.name}`} /></p>}
+            {refurbished(p) && p.seller.code && <p class="cc">Discount codes do not work on refurbished helicopters.</p>}
+            {codeFor(p) && <p class="cc">{codeFor(p)!.off} at checkout with <Code text={codeFor(p)!.text} label={`${codeFor(p)!.off} at ${p.seller.name}`} /></p>}
             {soldSwap && <p class="swap">Sold out when we looked. In stock and close to it: <a href={`/p/${soldSwap.slug}/`}>{full(soldSwap)}</a>{soldSwap.show != null && `, ${soldSwap.from ? 'from ' : ''}${money(soldSwap.show)}`}.</p>}
             {spares && <p class="swap"><a href={spares.href}>{spares.n} spare parts</a> listed for {spares.name}.</p>}
             <div class="two"><Keep slug={p.slug} name={title} text /></div>

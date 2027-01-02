@@ -1,5 +1,5 @@
 ---
-import { get, full, money, startOf, hasAffiliate } from '../lib/catalog';
+import { codeFor, get, full, money, startOf, hasAffiliate } from '../lib/catalog';
 import Buy from './Buy.astro';
 import Code from './Code.astro';
 import { keep } from '../lib/words';
@@ -16,7 +16,7 @@ const cards = [
   <ol>{cards.map(({ p, img, w, h, bg, ink, r }, i) => <li class:list={['pickc', { dark: ink === '#fff' }]} style={`--bg:${bg};--ink2:${ink};--i:${i}`}>
     <div class="wrap">
       <div class="txt"><blockquote class="d"><Fragment set:html={keep(p.pick!.note)} /></blockquote>
-        <div class="buy"><h3><a href={`/p/${p.slug}/`}>{full(p)}</a></h3><p class="pr num">{p.pick!.version ? `${money(p.versions[startOf(p)].show)} with the ${p.pick!.version}` : <>{p.from && 'From '}{money(p.show!)}{p.was && <s><span class="sr">Was </span>{money(p.was)}</s>}</>}</p><div class="go"><Buy p={p} cls={ink === '#fff' ? '' : 'ink'} />{p.seller.code && <span class="cc">{p.seller.code.off} with <Code text={p.seller.code.text} label={`${p.seller.code.off} at ${p.seller.name}`} /></span>}</div></div></div>
+        <div class="buy"><h3><a href={`/p/${p.slug}/`}>{full(p)}</a></h3><p class="pr num">{p.pick!.version ? `${money(p.versions[startOf(p)].show)} with the ${p.pick!.version}` : <>{p.from && 'From '}{money(p.show!)}{p.was && <s><span class="sr">Was </span>{money(p.was)}</s>}</>}</p><div class="go"><Buy p={p} cls={ink === '#fff' ? '' : 'ink'} />{codeFor(p) && <span class="cc">{codeFor(p)!.off} with <Code text={codeFor(p)!.text} label={`${codeFor(p)!.off} at ${p.seller.name}`} /></span>}</div></div></div>
       <a class="im" href={`/p/${p.slug}/`} tabindex="-1" aria-hidden="true"><img src={`/scene/${img}.webp`} srcset={`/scene/${img}-s.webp ${w / 2}w, /scene/${img}.webp ${w}w`} sizes="(max-width: 860px) 92vw, 54vw" alt="" width={w} height={h} loading="lazy" decoding="async" style={`--r:${r}deg`} /></a>
     </div></li>)}</ol>
 </section>

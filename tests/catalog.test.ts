@@ -1,7 +1,7 @@
 import ownLinks from '../src/data/links.json';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { DEPTS, READY, allDepts, buyLink, cuts, deptList, loose, shop, sparesFor, deals, get, near, needs, needsText, photo, picks, products, shot, startOf, tile } from '../src/lib/catalog';
+import { DEPTS, READY, allDepts, buyLink, codeFor, refurbished, cuts, deptList, loose, shop, sparesFor, deals, get, near, needs, needsText, photo, picks, products, shot, startOf, tile } from '../src/lib/catalog';
 import { billFor, chargerFor, goText, leads, packsFor, plugOf, readyCost, wholeOf } from '../src/lib/kit';
 import { sellers } from '../src/data/sellers';
 import { guides } from '../src/data/guides';
@@ -29,6 +29,11 @@ describe('getting paid', () => {
   it('uses the codes from the live site', () => { const of = (id: string) => new URLSearchParams(sellers[id].link); expect(of('fms').get('ref')).toBe('wleruxtt'); expect(of('hobbyking').get('ref')).toBe('nmi0zja'); expect(of('flywing').get('ref')).toBe('RCFLIGHTZONE'); expect(of('caddx').get('ref')).toBe('RCFLIGHTZONE'); expect(of('geprc').get('ref')).toBe('kqxqxwmj'); expect(of('enginediy').get('ref')).toBe('gjvbzwwy'); expect(of('betafpv').get('sca_ref')).toBe('11142823.PP6aML6XrN'); });
   it('only RadioMaster still earns nothing', () => expect([...new Set(products.filter(p => !p.earns).map(p => p.sellerId))]).toEqual(['radiomaster']));
   it('keeps an address that already has a query or an anchor', () => { const s = { ...sellers.fms, link: 'ref=ME' }; expect(buyLink(s, 'https://x.com/p')).toBe('https://x.com/p?ref=ME'); expect(buyLink(s, 'https://x.com/p?a=1#top')).toBe('https://x.com/p?a=1&ref=ME#top'); expect(buyLink({ ...s, link: '' }, 'https://x.com/p')).toBe('https://x.com/p'); expect(buyLink({ ...s, link: 'https://n.example/c?u={encodedUrl}' }, 'https://x.com/p?a=1')).toBe('https://n.example/c?u=https%3A%2F%2Fx.com%2Fp%3Fa%3D1'); });
+});
+
+describe('discount codes', () => {
+  it('are never offered on a refurbished product', () => { const r = products.filter(refurbished); expect(r.length).toBe(6); expect(r.filter(p => codeFor(p))).toEqual([]); expect(codeFor(get('flywing-bell-412-470l'))?.text).toBe('MICHAELJ'); });
+  it('reach product pages only through codeFor', () => { for (const f of ['components/Picks.astro', 'pages/top-picks.astro', 'pages/compare.js.ts']) expect(readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')).not.toContain('seller.code'); });
 });
 
 describe('spare parts', () => {

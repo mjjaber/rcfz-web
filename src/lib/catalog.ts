@@ -47,6 +47,9 @@ export const products: Product[] = (raw as unknown as Raw[]).map(r => {
 });
 const index = new Map(products.map(p => [p.slug, p]));
 export const get = (slug: string): Product => { const p = index.get(slug); if (!p) throw new Error(`No product called "${slug}"`); return p; };
+export const refurbished = (p: { specs: [string, string][] }) => p.specs.some(s => s[0] === 'Condition' && s[1] === 'Refurbished');
+/** The discount code that works on this product. Stores do not take codes on refurbished units. */
+export const codeFor = (p: Product) => p.mode === 'affiliate' && !refurbished(p) ? p.seller.code : undefined;
 /** Everything except spare parts. */
 export const shop = products.filter(p => p.dept !== 'parts');
 export const inDept = (d: Dept) => products.filter(p => p.dept === d);
