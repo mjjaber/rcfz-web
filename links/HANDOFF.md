@@ -70,3 +70,11 @@ Pull, `npm run links -- apply fms`, `npm test`, build, push, update the preview.
   - 10 of them are the same part listed twice by the store. Those have `duplicate_of` filled in. 10 items are out of stock.
   - Left out: the new AW-109, BELL-204 and BELL-206 ACE helicopters and the FY-RC02 transmitter. Their pages say they are not yet available in the owner's region.
   - Nothing was added from flywingusa.com, because tracking there is not confirmed.
+- CaddxFPV (caddxfpv.com), read in the portal on 2027-01-02:
+  - Portal: `https://caddxfpv.goaffpro.com` (GoAffPro, the same system as FMS and Flywing). The account opens normally and makes links.
+  - Referral code: `RCFLIGHTZONE`. It is the code the site already uses.
+  - Generated links: all 60 made, saved in the portal and put in `links/caddx.csv`. All end in `?ref=RCFLIGHTZONE`, with no `utm_` tags. Failed products: none.
+  - The portal counts 62 saved links: our 60, an older `www.` copy of the Goggles X + Gofilm 20 link, and a second copy of the Protos RTF kit link.
+  - Commission: the portal shows 10% beside the referral link.
+- GEPRC (geprc.com): `links/geprc.csv` lists 124 product links, all still to make. The portal (`https://geprcfpv.goaffpro.com`) was signed out on 2027-01-02, so the owner has to sign in first.
+- BetaFPV (betafpv.com): `links/betafpv.csv` lists 54 product links, all still to make. The portal (`https://af.uppromote.com/betafpv`) is UpPromote, a different system. It was signed out on 2027-01-02, and its login has an "I am human" check, so the owner has to sign in.
