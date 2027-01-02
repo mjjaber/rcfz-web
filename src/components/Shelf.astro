@@ -2,18 +2,18 @@
 import Tile from './Tile.astro';
 import Icon from './Icon.astro';
 import Banner from './Banner.astro';
-import { DEPTS, LEVELS, cutsOf, families, familyOf, READY, brandSlug, full, get, inDept, type Dept, type Product } from '../lib/catalog';
+import { DEPTS, LEVELS, cuts, cutsOf, families, familyOf, READY, brandSlug, full, get, inDept, loose, type Dept, type Product } from '../lib/catalog';
 import { readyCost } from '../lib/kit';
 interface Props { items: Product[]; title: string; intro?: string; dept?: Dept; current?: string; show?: string[] }
 const { items, title, intro, dept, current, show } = Astro.props;
 const tally = (f: (p: Product) => string | number | null) => { const m = new Map<string, number>(); items.forEach(p => { const v = f(p); if (v != null) m.set(String(v), (m.get(String(v)) ?? 0) + 1); }); return [...m]; };
-const brands = tally(p => p.brand).sort((a, b) => a[0].localeCompare(b[0])), levels = tally(p => (p.dept === 'gear' ? null : p.level)).sort(), ready = tally(p => p.ready).filter(([r]) => READY[r]), depts = tally(p => p.dept);
+const brands = tally(p => p.brand).sort((a, b) => a[0].localeCompare(b[0])), levels = tally(p => (loose(p) ? null : p.level)).sort(), ready = tally(p => p.ready).filter(([r]) => READY[r]), depts = tally(p => p.dept);
 // Photos first: picks, then things with a real action shot, then the rest. Shuffled by a fixed hash so one brand never fills the page.
-const hash = (s: string) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % 1000, rank = (p: Product) => (p.stock === false ? 9 : 0) + (p.pick ? 0 : p.action && (p.wow ?? 0) >= 4 ? 1 : p.action ? 2 : 3) + (p.wow === 0 ? 1 : 0);
+const hash = (s: string) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % 1000, rank = (p: Product) => (p.dept === 'parts' ? (dept ? 0 : 30) + (cuts[p.slug] ? 0 : 1) : 0) + (p.stock === false ? 9 : 0) + (p.pick ? 0 : p.action && (p.wow ?? 0) >= 4 ? 1 : p.action ? 2 : 3) + (p.wow === 0 ? 1 : 0);
 const list = [...items].sort((a, b) => rank(a) - rank(b) || hash(a.slug) - hash(b.slug)), types = dept ? Object.entries(DEPTS[dept].types).filter(([t]) => inDept(dept).some(p => p.type === t)) : [];
 ---
 <Banner title={title} intro={intro} dept={dept} show={show ? show.map(get) : list.filter((p, i, a) => a.findIndex(q => q.name.slice(0, 7) === p.name.slice(0, 7)) === i)} />
-{types.length > 1 && <nav class="kinds" aria-label={`Types of ${title.toLowerCase()}`}><ul class="wrap"><li><a href={`/${dept}/`} aria-current={!current ? 'page' : undefined}>All</a></li>{types.map(([t, n]) => <li><a href={`/${dept}/${t}/`} aria-current={current === t ? 'page' : undefined}>{n}</a></li>)}</ul></nav>}
+{types.length > 1 && <nav class="kinds" aria-label={`Types of ${title.toLowerCase()}`}><ul class="wrap"><li><a href={`/${dept}/`} aria-current={!current ? 'page' : undefined}>All</a></li>{types.map(([t, n]) => <li><a href={`/${dept}/${t}/`} aria-current={current === t ? 'page' : undefined}>{n}</a></li>)}{(dept === 'gear' || dept === 'helicopters') && <li><a href="/parts/">Spare parts</a></li>}</ul></nav>}
 <section class="shelf wrap" data-shelf>
   <form class="bar" hidden role="search" aria-label="Filter">
     <label class="q"><span class="sr">Search these</span><Icon n="search" size={20} /><input type="search" name="q" placeholder="Search these" autocomplete="off" /></label>
@@ -22,10 +22,10 @@ const list = [...items].sort((a, b) => rank(a) - rank(b) || hash(a.slug) - hash(
     {ready.length > 1 && <label><span>In the box</span><select name="ready"><option value="">Any</option>{ready.map(([r, n]) => <option value={r}>{READY[r].short} ({n})</option>)}</select></label>}
     {brands.length > 1 && <label><span>Brand</span><select name="brand"><option value="">Any</option>{brands.map(([b, n]) => <option value={brandSlug(b)}>{b} ({n})</option>)}</select></label>}
     <label><span>Price</span><select name="max"><option value="">Any</option>{[50, 100, 200, 300, 500, 1000].filter(n => items.some(p => p.show && p.show <= n) && items.some(p => p.show && p.show > n)).map(n => <option value={n}>Under ${n.toLocaleString('en-US')}</option>)}</select></label>
-    <label class="so"><span>Sort</span><select name="sort"><option value="">Best photos</option><option value="low">Lowest price</option><option value="high">Highest price</option>{dept !== 'gear' && dept !== 'engines' && <option value="go">Lowest full cost</option>}{dept !== 'gear' && dept !== 'engines' && <option value="big">Biggest</option>}<option value="off">Biggest markdown</option></select></label>
+    <label class="so"><span>Sort</span><select name="sort"><option value="">Best photos</option><option value="low">Lowest price</option><option value="high">Highest price</option>{dept !== 'gear' && dept !== 'parts' && dept !== 'engines' && <option value="go">Lowest full cost</option>}{dept !== 'gear' && dept !== 'parts' && dept !== 'engines' && <option value="big">Biggest</option>}<option value="off">Biggest markdown</option></select></label>
   </form>
   <p class="tally" role="status"><b class="num" data-n>{items.length}</b> <span data-w>{items.length === 1 ? 'item' : 'items'}</span><button class="link" type="button" data-clear hidden>Clear filters</button></p>
-  <ul class="grid">{list.map((p, i) => <li data-dept={p.dept} data-brand={brandSlug(p.brand)} data-level={p.dept === 'gear' ? '' : p.level} data-ready={p.ready ?? ''} data-price={p.show ?? ''} data-go={readyCost(p) ?? ''} data-size={p.size ?? 0} data-off={p.was && p.show ? (1 - p.show / p.was).toFixed(3) : 0} data-i={i} data-text={`${full(p)} ${familyOf(p)?.name ?? ''} ${p.typeName} ${DEPTS[p.dept].one} ${p.dept === 'gear' ? '' : LEVELS[p.level]} ${p.versions.map(v => v.label).join(' ')} ${p.specs.filter(s => /scale|cells|battery/i.test(s[0])).map(s => s[1]).join(' ')}`.toLowerCase()}><Tile p={p} h="h2" eager={i < 4} /></li>)}</ul>
+  <ul class="grid">{list.map((p, i) => <li data-dept={p.dept} data-brand={brandSlug(p.brand)} data-level={loose(p) ? '' : p.level} data-ready={p.ready ?? ''} data-price={p.show ?? ''} data-go={readyCost(p) ?? ''} data-size={p.size ?? 0} data-off={p.was && p.show ? (1 - p.show / p.was).toFixed(3) : 0} data-i={i} data-text={`${full(p)} ${familyOf(p)?.name ?? ''} ${p.typeName} ${DEPTS[p.dept].one} ${loose(p) ? '' : LEVELS[p.level]} ${p.versions.map(v => v.label).join(' ')} ${p.specs.filter(s => /scale|cells|battery|part code|^fits/i.test(s[0])).map(s => s[1]).join(' ')}`.toLowerCase()}><Tile p={p} h="h2" eager={i < 4} /></li>)}</ul>
   <div class="none" hidden><h2>Nothing matches</h2><p class="lede">Loosen one filter and try again.</p></div>
   {dept && <nav class="ways" aria-label="Other ways to look"><h2>Other ways in</h2><ul>{cutsOf(dept).filter(c => c.id !== current).map(c => <li><a href={`/${dept}/${c.id}/`}>{c.title}</a></li>)}{families.filter(f => f.dept === dept).map(f => <li><a href={`/models/${f.id}/`}>{f.name}<span class="num">{f.all.length}</span></a></li>)}</ul></nav>}
 </section>

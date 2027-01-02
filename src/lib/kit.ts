@@ -1,5 +1,5 @@
 /** The parts a model still needs, picked from our own listings, and what it costs with them. */
-import { full, hasPack, money, needs, products, type Product } from './catalog';
+import { full, hasPack, loose, money, needs, products, type Product } from './catalog';
 
 type Version = Product['versions'][number];
 type Role = 'radio' | 'cells' | 'receiver' | 'battery' | 'charger';
@@ -42,7 +42,7 @@ function amps(p: Product): number {
 export interface Pack { p: Product; v?: Version; mah: number; cells: number; plug?: string; off: number; pair: boolean; label: string; price: number; buy: string }
 /** Battery packs that suit a model, best first: right cell count, right plug, inside the capacity it asks for, and strong enough. */
 export function packsFor(p: Product, n = 3): Pack[] {
-  const b = p.battery, want = asks(p); if (!b || p.dept === 'gear' || /(?<!not )included/i.test(spec(p, 'Battery')) || p.ready === 'RTF') return [];
+  const b = p.battery, want = asks(p); if (!b || loose(p) || /(?<!not )included/i.test(spec(p, 'Battery')) || p.ready === 'RTF') return [];
   const air = p.dept !== 'cars' && p.dept !== 'boats', plug = plugOf(p), pull = amps(p), short = /shorty/i.test(`${spec(p, 'Battery')} ${p.add}`);
   const all = products.filter(q => q.type === 'battery' && q.stock !== false && !(air && q.ground)).flatMap(q => (q.versions.length ? q.versions.filter(v => v.stock) : [undefined]).map(v => {
     const t = v?.label ?? '', cells = +((t.match(/\b(\d)S\b/) ?? spec(q, 'Cells').match(/^(\d)S/))?.[1] ?? 0), mah = num((t.match(/([\d,]{3,6})\s*mAh/i) ?? spec(q, 'Capacity').match(/([\d,]{3,6})\s*mAh/i))?.[1] ?? '0'), c = +((t.match(/(\d+)C\b/) ?? spec(q, 'Discharge').match(/(\d+)C\b/))?.[1] ?? 0), own = plugsIn(t)[0] ?? plugsIn(spec(q, 'Connector'))[0];
@@ -55,7 +55,7 @@ export function packsFor(p: Product, n = 3): Pack[] {
 /** The cheapest charger in stock that handles the pack: enough cells, enough watts to fill it in about an hour, and its plug if any charger has it. */
 export function chargerFor(p: Product, a: string | null = p.add ?? '', pack?: Pack): Product | undefined {
   // Single cells use tiny plugs these chargers do not have, so none is suggested.
-  const b = p.battery; if (!b || b.cells < 2 || p.dept === 'gear' || !/charger/i.test(a ?? '')) return;
+  const b = p.battery; if (!b || b.cells < 2 || loose(p) || !/charger/i.test(a ?? '')) return;
   const watts = b.cells * 4.2 * Math.max(pack?.mah ?? 0, b.mah ?? 2200) / 1000, plug = pack?.plug ?? plugOf(p), all = products.filter(q => q.type === 'charger' && q.stock !== false && q.show && +(spec(q, 'Cells').match(/to (\d)S/)?.[1] ?? 0) >= b.cells && +(spec(q, 'Power').match(/(\d+)W/)?.[1] ?? 0) >= watts).sort((x, y) => x.show! - y.show!);
   return (plug && all.find(q => plugsIn(spec(q, 'Connector')).includes(plug))) || all[0];
 }
@@ -106,7 +106,7 @@ const going = new Map<string, Way | null>();
 function way(p: Product): Way | null {
   if (!going.has(p.slug)) {
     const to = p.dept === 'cars' ? 'drive' : p.dept === 'boats' ? 'sail' : 'fly', dear = (n: number) => n > (p.show ?? 0) * 1.001;
-    const ways = p.dept === 'gear' || p.dept === 'engines' || p.stock === false ? [] : (p.versions.length ? p.versions.filter(v => v.stock) : [undefined]).map((v): Way | null => {
+    const ways = loose(p) || p.dept === 'engines' || p.stock === false ? [] : (p.versions.length ? p.versions.filter(v => v.stock) : [undefined]).map((v): Way | null => {
       const a = needs(p, v), base = v?.show ?? p.show; if (a == null || base == null) return null;
       if (a === '') return { cost: base, say: dear(base) ? `Ready-to-${to} version ${money(base)}` : p.ready === 'RTA' ? 'All in the box, some assembly' : p.unsaid ? 'Radio, battery and charger included' : `Ready to ${to} as it comes` };
       if (ONLY_AA.test(a)) { const add = `ust add ${a.match(/^(?:(?:\d+|two|four|six|eight) )?AAA? batteries/i)?.[0].replace(/^(?=[A-Z][a-z])./, c => c.toLowerCase()) ?? 'AA batteries'}`; return { cost: base, say: dear(base) ? `${money(base)} version, j${add}` : `J${add}` }; }

@@ -1,5 +1,5 @@
 ---
-import { LEVELS, TONE, cuts, full, money, sizeText, tile, shot, type Product } from '../lib/catalog';
+import { LEVELS, loose, TONE, cuts, full, money, sizeText, tile, shot, type Product } from '../lib/catalog';
 import { goText } from '../lib/kit';
 import Keep from './Keep.astro';
 /** `v` shows one version's price instead of the lowest one. */
@@ -9,8 +9,8 @@ const { p, h: H = 'h3', eager = false, v } = Astro.props, size = sizeText(p), cu
 <div class="tile" style={`--tone:${TONE[p.dept][0]}`}>
   <div class:list={['pic', { cut, flat: !cut && p.flat }]}>{cut ? <img class="a" src={`/cut/${p.slug}-s.webp`} alt={full(p)} width={cut[0]} height={cut[1]} loading={eager ? 'eager' : 'lazy'} decoding="async" /> : <img class="a" src={tile(p)} alt={full(p)} width="560" height="420" loading={eager ? 'eager' : 'lazy'} decoding="async" />}{act && <img class="b" src={shot(p)} alt="" width="560" height="420" loading="lazy" decoding="async" />}{p.pick && <span class="tag">Channel pick</span>}</div>
   <Keep slug={p.slug} name={full(p)} />
-  <H><a href={`/p/${p.slug}/`}>{p.name}</a></H><p class="meta">{[p.brand, size].filter(Boolean).join(', ')}</p>
-  <p class="row">{p.show == null ? <b class="ask">Price at store</b> : <><b class="num">{p.from && !v && <small>From </small>}{money(v?.show ?? p.show)}{v && <small> with everything</small>}</b>{p.was && !v && <s class="num"><span class="sr">Was </span>{money(p.was)}</s>}</>}{p.stock === false ? <span class="lv">Sold out</span> : p.dept !== 'gear' && <span class="lv">{LEVELS[p.level]}</span>}</p>{go && <p class="go">{go}</p>}
+  <H><a href={`/p/${p.slug}/`}>{p.name}</a></H><p class="meta">{[p.brand, size, p.dept === 'parts' && p.specs.find(s => s[0] === 'Part code')?.[1]].filter(Boolean).join(', ')}</p>
+  <p class="row">{p.show == null ? <b class="ask">Price at store</b> : <><b class="num">{p.from && !v && <small>From </small>}{money(v?.show ?? p.show)}{v && <small> with everything</small>}</b>{p.was && !v && <s class="num"><span class="sr">Was </span>{money(p.was)}</s>}</>}{p.stock === false ? <span class="lv">Sold out</span> : !loose(p) && <span class="lv">{LEVELS[p.level]}</span>}</p>{go && <p class="go">{go}</p>}
 </div>
 <style is:global>
   .tile { position: relative; } .tile h3 a, .tile h2 a { text-decoration: none; } .tile h3 a::after, .tile h2 a::after { content: ''; position: absolute; inset: 0; z-index: 2; border-radius: var(--r); } .tile a:focus-visible { outline: 0; } .tile a:focus-visible::after { outline: 3px solid var(--ink); outline-offset: -3px; }

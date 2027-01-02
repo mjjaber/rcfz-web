@@ -16,7 +16,7 @@ export async function swarm(box: HTMLElement) {
   const sheet = new Image(); sheet.src = `${root}scene/all.webp?v=${box.dataset.swarm}`; const [list] = await Promise.all([catalog(), sheet.decode()]);
   let W = 0, H = 0, D = 1, mode: Mode = 'air', cx = 0, cy = 0, vx = 0, vy = 0, mx = 0, my = 0, px = -1, py = -1, rush = 0, on = false, last = 0, hot: It | null = null, pin = false, drag = false, moved = 0, spots: Spot[] = [], ticks: Tick[] = [], seed = 7;
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647), put = (o: It, z: number) => { o.x = (rnd() - 0.5) * 8.8; o.y = (rnd() - 0.5) * 5.4; o.z = z; };
-  const all = list.filter(p => p.c);
+  const all = list.filter(p => p.c && p.d !== 'parts');
   const its: It[] = all.map((p, k) => { const o: It = { p, w: p.c![0], h: p.c![1], i: p.c![2], x: 0, y: 0, z: 0, sx: 0, sy: 0, sw: 0, a: 0, f: [0, 0, 0, 0], t0: -1e9, wait: 0 }; put(o, NEAR + ((k + rnd()) / all.length) * (FAR - NEAR)); return o; });
   /** The part of a sheet cell the photo really covers, 0 to 1. */
   const fill = (o: It) => Math.min(156, (116 * o.w) / o.h) / CW;
@@ -26,7 +26,7 @@ export async function swarm(box: HTMLElement) {
     const set = (o: It, x: number, y: number, w: number) => (spots[its.indexOf(o)] = { x, y, w, a: 1 });
     const tickAt = (x: number, t: string, y = H - foot + 26) => { if (!ticks.length || Math.abs(x - ticks[ticks.length - 1].x) > (small ? 46 : 62)) ticks.push({ x, y, t }); };
     if (mode === 'size') {
-      const L = its.filter(o => o.p.m && o.p.d !== 'gear').sort((a, b) => a.p.m! - b.p.m!), wid = (o: It, k: number) => k * Math.pow(o.p.m!, 0.62), cols = (k: number) => { const C: It[][] = [[]]; let y = 0; for (const o of L) { const h = (wid(o, k) * o.h) / o.w + 5; if (y + h > AH && y) { C.push([]); y = 0; } C[C.length - 1].push(o); y += h; } return C; }, span = (C: It[][], k: number) => C.reduce((s, c) => s + Math.max(...c.map(o => wid(o, k))) + 7, 0);
+      const L = its.filter(o => o.p.m && o.p.d !== 'gear' && o.p.d !== 'parts').sort((a, b) => a.p.m! - b.p.m!), wid = (o: It, k: number) => k * Math.pow(o.p.m!, 0.62), cols = (k: number) => { const C: It[][] = [[]]; let y = 0; for (const o of L) { const h = (wid(o, k) * o.h) / o.w + 5; if (y + h > AH && y) { C.push([]); y = 0; } C[C.length - 1].push(o); y += h; } return C; }, span = (C: It[][], k: number) => C.reduce((s, c) => s + Math.max(...c.map(o => wid(o, k))) + 7, 0);
       let lo = 0.05, hi = 6; for (let n = 0; n < 22; n++) { const k = (lo + hi) / 2; if (span(cols(k), k) > AW) hi = k; else lo = k; } const C = cols(lo); let x = gut + (AW - span(C, lo)) / 2; const marks = [100, 305, 610, 914, 1219, 1524, 1829, 2438]; let m = 0;
       for (const c of C) { const w = Math.max(...c.map(o => wid(o, lo))), tall = c.reduce((s, o) => s + (wid(o, lo) * o.h) / o.w + 5, 0); let y = top + (AH - tall) / 2; for (const o of c) { const ow = wid(o, lo), oh = (ow * o.h) / o.w; set(o, x + w / 2, y + oh / 2, ow / fill(o)); y += oh + 5; } let hit = 0; while (m < marks.length && c[c.length - 1].p.m! >= marks[m]) hit = marks[m++]; if (hit) tickAt(x + w / 2 - 14, hit === 100 ? '4 in' : `${Math.round(hit / 304.8)} ft`); x += w + 7; } return;
     }

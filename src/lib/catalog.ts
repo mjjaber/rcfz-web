@@ -7,6 +7,7 @@ import { site } from '../data/site';
 import { families as rawFamilies, type Family } from '../data/families';
 import type { Dept, Raw, Slim, Version } from './types';
 export type { Dept } from './types';
+export type MainDept = Exclude<Dept, 'parts'>;
 
 export const DEPTS: Record<Dept, { title: string; one: string; intro: string; types: Record<string, string> }> = {
   planes: { title: 'Planes', one: 'plane', intro: 'Warbirds, jets, trainers, gliders and balsa kits.', types: { trainer: 'Trainers', warbird: 'Warbirds', jet: 'Jets', sport: 'Aerobatic', bush: 'Bush planes', glider: 'Gliders', biplane: 'Biplanes', seaplane: 'Seaplanes', wing: 'Wings and FPV', big: 'Big multi-engine' } },
@@ -16,8 +17,12 @@ export const DEPTS: Record<Dept, { title: string; one: string; intro: string; ty
   boats: { title: 'Boats', one: 'boat', intro: 'Brushless speedboats, bait boats, a hydrofoil and a sailboat.', types: { speedboat: 'Speedboats', fishing: 'Bait boats', sailboat: 'Sailboats', scale: 'Scale' } },
   engines: { title: 'Engines', one: 'mini engine', intro: 'Working engines small enough to hold, from a one-cylinder farm engine to a V12.', types: { veight: 'V8 and V12', four: 'Fours and sixes', twin: 'Twins', single: 'Singles', hitmiss: 'Farm engines', steam: 'Steam', jetengine: 'Jet engines', stirling: 'Stirling', buildkit: 'Build your own', aero: 'Airplane engines' } },
   gear: { title: 'Gear', one: 'piece of gear', intro: 'Radios, goggles, cameras, batteries and the parts inside a drone.', types: { radio: 'Radios', receiver: 'Receivers', module: 'Modules', goggles: 'Goggles', video: 'Cameras and video', battery: 'Batteries', charger: 'Chargers', flight: 'Flight controllers', motor: 'Motors', frame: 'Frames and bodies', extra: 'Extras' } },
+  parts: { title: 'Spare parts', one: 'spare part', intro: 'Blades, gears, canopies and screws for Flywing machines. Match the part code before you order.', types: { scale: '470 scale helicopters', fw450: 'FW450L', fw200: 'FW200', xwing: 'X-Wing Fighter', control: 'Flight controllers and GPS' } },
 };
-export const deptList = Object.keys(DEPTS) as Dept[];
+/** Spare parts have pages, filters and search like everything else, but stay out of the menus and the "all" counts, so screws never crowd out the machines. */
+export const allDepts = Object.keys(DEPTS) as Dept[], deptList = allDepts.filter((d): d is MainDept => d !== 'parts');
+/** Gear and spare parts: no skill level, no size, nothing else to add. */
+export const loose = (p: { dept: Dept }) => p.dept === 'gear' || p.dept === 'parts';
 export const LEVELS: Record<number, string> = { 1: 'Beginner', 2: 'Intermediate', 3: 'Advanced' };
 export const READY: Record<string, { short: string; means: string }> = {
   RTF: { short: 'Ready to fly', means: 'Comes with its radio, battery and charger.' }, RTR: { short: 'Ready to run', means: 'Built and painted, with its radio.' },
@@ -42,6 +47,8 @@ export const products: Product[] = (raw as unknown as Raw[]).map(r => {
 });
 const index = new Map(products.map(p => [p.slug, p]));
 export const get = (slug: string): Product => { const p = index.get(slug); if (!p) throw new Error(`No product called "${slug}"`); return p; };
+/** Everything except spare parts. */
+export const shop = products.filter(p => p.dept !== 'parts');
 export const inDept = (d: Dept) => products.filter(p => p.dept === d);
 export const picks = products.filter(p => p.pick).sort((a, b) => a.pick!.order - b.pick!.order);
 export const deals = products.filter(p => p.was && p.show && p.stock !== false && p.was / p.show > 1.08).sort((a, b) => b.was! / b.show! - a.was! / a.show!);
@@ -50,7 +57,7 @@ export const hasStore = products.some(p => p.mode === 'store'), hasAffiliate = p
 /** Products cut out of their studio background: width, height, place on the sheet. */
 export const cuts = cutData as unknown as Record<string, [number, number, number] | undefined>;
 /** Each department's color, and the text color that reads on it. */
-export const TONE: Record<Dept, [bg: string, ink: string]> = { planes: ['#6cc0fa', '#071b36'], helicopters: ['#0b4fa8', '#ffffff'], drones: ['#ffc233', '#071b36'], cars: ['#ff8a1f', '#071b36'], boats: ['#2fc4d0', '#071b36'], engines: ['#86d39a', '#071b36'], gear: ['#c3ddf2', '#071b36'] };
+export const TONE: Record<Dept, [bg: string, ink: string]> = { planes: ['#6cc0fa', '#071b36'], helicopters: ['#0b4fa8', '#ffffff'], drones: ['#ffc233', '#071b36'], cars: ['#ff8a1f', '#071b36'], boats: ['#2fc4d0', '#071b36'], engines: ['#86d39a', '#071b36'], gear: ['#c3ddf2', '#071b36'], parts: ['#d5dfe8', '#071b36'] };
 export const photo = (p: { slug: string }, n: number | string = 1) => `/photos/${p.slug}-${n}.webp`;
 export const tile = (p: { slug: string }) => `/photos/${p.slug}-t.webp`, shot = (p: { slug: string }) => `/photos/${p.slug}-a.webp`;
 export const money = (n: number) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
@@ -63,7 +70,7 @@ export const inches = (mm: number) => mm / 25.4;
 export const feet = (mm: number) => { const i = Math.round(inches(mm)); return i < 12 ? `${Math.round(inches(mm) * 10) / 10} in` : i % 12 ? `${Math.floor(i / 12)} ft ${i % 12} in` : `${i / 12} ft`; };
 /** "43 in wingspan", said the way the department says it. */
 export function sizeText(p: Product): string {
-  if (p.dept === 'engines') return p.specs.find(s => s[0] === 'Displacement')?.[1] ?? ''; if (!p.size || p.dept === 'gear') return ''; const i = inches(p.size), n = i >= 10 ? Math.round(i) : Math.round(i * 10) / 10;
+  if (p.dept === 'engines') return p.specs.find(s => s[0] === 'Displacement')?.[1] ?? ''; if (!p.size || loose(p)) return ''; const i = inches(p.size), n = i >= 10 ? Math.round(i) : Math.round(i * 10) / 10;
   if (p.dept === 'drones') return `${p.size} mm frame`; return `${n} in ${p.sizeOf ?? (p.dept === 'planes' ? 'wingspan' : p.dept === 'helicopters' ? 'rotor' : 'long')}`;
 }
 export const near = (p: Product, n = 8) => products.filter(q => q.slug !== p.slug && q.dept === p.dept && q.stock !== false).map(q => ({ q, d: (q.type === p.type ? 0 : 1.6) + Math.abs(q.level - p.level) * 0.6 + Math.abs(Math.log((q.show ?? 200) / (p.show ?? 200))) + (q.brand === p.brand ? 0 : 0.15) })).sort((a, b) => a.d - b.d).slice(0, n).map(x => x.q);
@@ -73,17 +80,17 @@ export const families: (Family & { all: Product[]; from: number | null })[] = ra
 /** Keeps model codes such as P-51D on one line. */
 export const solid = (t: string) => t.replace(/\b([A-Z]{1,3}|F\/A)-(?=\d)/g, '$1-\u2060');
 export const familyOf = (p: Product) => families.find(f => f.all.includes(p));
-const weight = (l: Product[]) => l.reduce((n, p) => n + (p.dept === 'gear' ? 0.3 : 1), 0);
+const weight = (l: Product[]) => l.reduce((n, p) => n + (p.dept === 'parts' ? 0.02 : p.dept === 'gear' ? 0.3 : 1), 0);
 /** Brands with four or more listings get a page of their own. Machines count for more than spare packs and antennas. */
 export const brandPages: { id: string; name: string; items: Product[]; main: Dept; kinds: string; from: number | null }[] = [...new Set(products.map(p => p.brand))].map(name => {
-  const items = products.filter(p => p.brand === name), by = deptList.map(d => [d, items.filter(p => p.dept === d).length] as const).filter(x => x[1]).sort((a, b) => b[1] - a[1]), prices = items.filter(p => p.stock !== false && p.show != null).map(p => p.show!);
-  const say = ([d, n]: readonly [Dept, number]) => d === 'gear' ? `${n} ${n === 1 ? 'piece of gear' : 'pieces of gear'}` : `${n} ${n === 1 ? { planes: 'plane', helicopters: 'helicopter', drones: 'drone', cars: 'car or truck', boats: 'boat', engines: 'engine' }[d] : d === 'cars' ? 'cars and trucks' : d}`, parts = by.map(say);
-  return { id: brandSlug(name), name, items, main: by[0][0], kinds: parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}` : parts[0], from: prices.length ? Math.min(...prices) : null };
+  const items = products.filter(p => p.brand === name), by = allDepts.map(d => [d, items.filter(p => p.dept === d).length] as const).filter(x => x[1]).sort((a, b) => b[1] - a[1]), prices = items.filter(p => p.stock !== false && p.show != null).map(p => p.show!);
+  const say = ([d, n]: readonly [Dept, number]) => d === 'gear' ? `${n} ${n === 1 ? 'piece of gear' : 'pieces of gear'}` : d === 'parts' ? `${n} ${n === 1 ? 'spare part' : 'spare parts'}` : `${n} ${n === 1 ? { planes: 'plane', helicopters: 'helicopter', drones: 'drone', cars: 'car or truck', boats: 'boat', engines: 'engine' }[d] : d === 'cars' ? 'cars and trucks' : d}`, parts = by.map(say);
+  return { id: brandSlug(name), name, items, main: (by.find(x => x[0] !== 'parts') ?? by[0])[0], kinds: parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}` : parts[0], from: prices.length ? Math.min(...prices) : null };
 }).filter(b => b.items.length > 3).sort((a, b) => weight(b.items) - weight(a.items) || a.name.localeCompare(b.name));
 /** Shelves cut by budget or skill, where a department has enough to fill one. */
 export const cutsOf = (d: Dept): { id: string; title: string; intro: string; items: Product[] }[] => {
   const all = inDept(d).filter(p => p.stock !== false), name = DEPTS[d].title;
-  return [...(d === 'gear' || d === 'engines' ? [] : [{ id: 'for-beginners', title: `${name} for beginners`, intro: 'Slow enough, stable enough and tough enough for a first go.', items: all.filter(p => p.level === 1) }]),
+  return [...(d === 'gear' || d === 'parts' || d === 'engines' ? [] : [{ id: 'for-beginners', title: `${name} for beginners`, intro: 'Slow enough, stable enough and tough enough for a first go.', items: all.filter(p => p.level === 1) }]),
     ...[50, 100, 200, 300, 500, 1000].map(n => ({ id: `under-${n}`, title: `${name} under $${n.toLocaleString('en-US')}`, intro: `Every price was read from the store on ${checked}.`, items: all.filter(p => p.show != null && p.show < n) }))].filter(c => c.items.length > 5 && c.items.length < all.length * 0.9);
 };
 
@@ -109,6 +116,11 @@ export function needsText(p: Product, v?: V): string {
   if (p.dept === 'engines' && r === 'Kit') return 'A kit. You put it together. Check the store page for what you need to start it.'; if (r === 'RTF') return 'Sold ready to fly. Check the store page for the battery, charger and any AA cells.'; if (r === 'RTR') return 'Sold ready to run. Check the store page for the battery, charger and any AA cells.'; if (READY[r]) return READY[r].means;
   return p.dept === 'drones' ? 'The store page does not say what is in the box. A drone like this normally needs goggles, a matching radio, batteries and a charger.' : 'The store page does not say what is in the box, so check before you buy.';
 }
+/** The shelf of spare parts for a machine, when we list one. */
+export const sparesFor = (p: Product): { href: string; n: number; name: string } | undefined => {
+  if (p.brand !== 'Flywing' || loose(p)) return; const t = /x-wing/i.test(p.name) ? 'xwing' : /FW450/i.test(p.name) ? 'fw450' : /FW200/i.test(p.name) ? 'fw200' : p.type === 'scale' && /470|V4/.test(p.name) ? 'scale' : ''; if (!t) return;
+  return { href: `/parts/${t}/`, n: products.filter(q => q.dept === 'parts' && q.type === t).length, name: t === 'scale' ? "Flywing's 470 scale helicopters" : `the ${DEPTS.parts.types[t]}` };
+};
 /** What people call these shelves when they search. */
 const ALSO: Record<string, string> = { motor: 'drone motors', flight: 'drone stack', frame: 'drone fuselage', stirling: 'hot air', steam: 'steam' };
-export const slim = (): Slim[] => products.map(p => ({ s: p.slug, n: p.name, b: p.brand, d: p.dept, t: p.type, l: p.level, r: p.ready, p: p.show, f: p.from, w: p.was, a: !!p.action && p.action > 1, x: `${familyOf(p) ? `${familyOf(p)!.name} ` : ''}${p.dept} ${DEPTS[p.dept].one} ${p.typeName} ${ALSO[p.type] ?? ''} ${p.dept === 'gear' ? '' : LEVELS[p.level]} ${READY[p.ready ?? '']?.short ?? ''} ${p.versions.map(v => v.label).join(' ')} ${p.specs.filter(s => /scale|battery|channels/i.test(s[0])).map(s => s[1]).join(' ')}`.toLowerCase(), z: p.flat, q: p.stock !== false, m: p.size, c: cuts[p.slug] }));
+export const slim = (): Slim[] => products.map(p => ({ s: p.slug, n: p.name, b: p.brand, d: p.dept, t: p.type, l: p.level, r: p.ready, p: p.show, f: p.from, w: p.was, a: !!p.action && p.action > 1, x: `${familyOf(p) ? `${familyOf(p)!.name} ` : ''}${p.dept} ${DEPTS[p.dept].one} ${p.typeName} ${ALSO[p.type] ?? ''} ${loose(p) ? '' : LEVELS[p.level]} ${READY[p.ready ?? '']?.short ?? ''} ${p.versions.map(v => v.label).join(' ')} ${p.specs.filter(s => /scale|battery|channels|part code|^fits/i.test(s[0])).map(s => s[1]).join(' ')}`.toLowerCase(), z: p.flat, q: p.stock !== false, m: p.size, c: cuts[p.slug] }));

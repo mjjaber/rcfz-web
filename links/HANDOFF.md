@@ -6,7 +6,7 @@
 
 - Work happens on the branch `claude/intelligent-wright-uatozl`, not on `main`. This repo is public, so nothing private goes in it: no passwords, earnings, emails or payment details.
 - The site is Astro. `npm install`, then `npm run dev` shows it, `npm test` checks it. The README explains the rest.
-- `src/data/products.json` holds all 862 products. `src/data/sellers.ts` holds each store and its referral code.
+- `src/data/products.json` holds all 1,113 products (880 machines and gear, 233 spare parts). `src/data/sellers.ts` holds each store and its referral code.
 - The site already builds every buy link as the product link plus the store's code. For FMS that is `?ref=wleruxtt` and GoAffPro's own `utm_` tags. The portal confirmed this code on 2027-01-01.
 
 ## Who does what

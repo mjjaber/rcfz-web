@@ -1,7 +1,7 @@
 import ownLinks from '../src/data/links.json';
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { DEPTS, READY, buyLink, cuts, deals, get, near, needs, needsText, photo, picks, products, shot, startOf, tile } from '../src/lib/catalog';
+import { DEPTS, READY, allDepts, buyLink, cuts, deptList, loose, shop, sparesFor, deals, get, near, needs, needsText, photo, picks, products, shot, startOf, tile } from '../src/lib/catalog';
 import { billFor, chargerFor, goText, leads, packsFor, plugOf, readyCost, wholeOf } from '../src/lib/kit';
 import { sellers } from '../src/data/sellers';
 import { guides } from '../src/data/guides';
@@ -13,10 +13,10 @@ describe('every listing', () => {
   it('has its own address', () => expect(new Set(products.map(p => p.slug)).size).toBe(products.length));
   it('sits on a shelf that exists', () => expect(bad(p => !DEPTS[p.dept]?.types[p.type])).toEqual([]));
   it('has every photo it promises', () => expect(products.flatMap(p => [tile(p), ...p.photos.map((_, i) => photo(p, i + 1)), ...(p.action && p.action > 1 ? [shot(p)] : []), ...p.versions.filter(v => typeof v.photo === 'string').map(v => photo(p, v.photo)), ...(cuts[p.slug] ? [`/cut/${p.slug}.webp`, `/cut/${p.slug}-s.webp`] : [])]).filter(u => !pub(u))).toEqual([]));
-  it('is cut out of its background for the fly-through, unless the photo does not allow it', () => { expect(products.filter(p => cuts[p.slug]).length).toBeGreaterThan(products.length * .85); expect(picks.filter(p => !cuts[p.slug])).toEqual([]); });
+  it('is cut out of its background for the fly-through, unless the photo does not allow it', () => { expect(shop.filter(p => cuts[p.slug]).length).toBeGreaterThan(shop.length * .85); expect(picks.filter(p => !cuts[p.slug])).toEqual([]); });
   it('points versions at photos that exist', () => expect(bad(p => p.versions.some(v => typeof v.photo === 'number' && !p.photos[v.photo - 1]))).toEqual([]));
   it('shows the lowest price that is in stock', () => expect(bad(p => { const live = p.versions.filter(v => v.stock); return live.length > 0 && Math.min(...live.map(v => v.price)) !== p.price; })).toEqual([]));
-  it('has a believable price, or says it has none', () => { expect(bad(p => p.price !== null && !(p.price > 2 && p.price < 12000))).toEqual([]); expect(bad(p => !!p.was && !!p.price && p.was <= p.price)).toEqual([]); expect(products.filter(p => p.price == null).length).toBeLessThan(20); });
+  it('has a believable price, or says it has none', () => { expect(bad(p => p.price !== null && !(p.price > (p.dept === 'parts' ? .5 : 2) && p.price < 12000))).toEqual([]); expect(bad(p => !!p.was && !!p.price && p.was <= p.price)).toEqual([]); expect(products.filter(p => p.price == null).length).toBeLessThan(20); });
   it('explains what is in the box with words we define', () => expect(bad(p => !!p.ready && !READY[p.ready])).toEqual([]));
   it('is described without dashes, shouting or empty text', () => expect(bad(p => p.blurb.length < 30 || /[—–!]/.test(p.blurb + p.specs.flat().join('')))).toEqual([]));
 });
@@ -31,10 +31,19 @@ describe('getting paid', () => {
   it('keeps an address that already has a query or an anchor', () => { const s = { ...sellers.fms, link: 'ref=ME' }; expect(buyLink(s, 'https://x.com/p')).toBe('https://x.com/p?ref=ME'); expect(buyLink(s, 'https://x.com/p?a=1#top')).toBe('https://x.com/p?a=1&ref=ME#top'); expect(buyLink({ ...s, link: '' }, 'https://x.com/p')).toBe('https://x.com/p'); expect(buyLink({ ...s, link: 'https://n.example/c?u={encodedUrl}' }, 'https://x.com/p?a=1')).toBe('https://n.example/c?u=https%3A%2F%2Fx.com%2Fp%3Fa%3D1'); });
 });
 
+describe('spare parts', () => {
+  const parts = products.filter(p => p.dept === 'parts');
+  it('stay out of the menus and the all counts', () => { expect(parts.length).toBeGreaterThan(200); expect(shop.length + parts.length).toBe(products.length); expect(deptList).not.toContain('parts'); expect(allDepts).toContain('parts'); });
+  it('always say what they fit, or that the store does not', () => expect(parts.filter(p => !p.specs.find(s => s[0] === 'Fits')?.[1]).map(p => p.slug)).toEqual([]));
+  it('are never suggested as a battery or charger', () => { for (const p of shop) for (const k of billFor(p)?.kit ?? []) expect(k.p.dept).not.toBe('parts'); });
+  it('are one click from the helicopter they belong to', () => { expect(sparesFor(get('flywing-fw450l-3d'))?.href).toBe('/parts/fw450/'); expect(sparesFor(get('flywing-bell-412-470l'))?.href).toBe('/parts/scale/'); expect(sparesFor(get('flywing-x-wing-fighter-fpv-set'))?.href).toBe('/parts/xwing/'); expect(sparesFor(get('fms-ranger-1220mm'))).toBeUndefined(); });
+  it('and refurbished helicopters say so in their name', () => expect(products.filter(p => p.specs.some(s => s[0] === 'Condition' && s[1] === 'Refurbished')).map(p => /Refurbished$/.test(p.name))).toEqual(Array(6).fill(true)));
+});
+
 describe('advice', () => {
   it('has all 24 picks from the live site, in order', () => { expect(picks.length).toBe(24); expect(picks.map(p => p.pick!.order)).toEqual([...Array(24).keys()]); });
   it('suggests packs with the right cell count and nothing twice as big', () => { for (const p of products) for (const k of packsFor(p)) { expect(k.label.startsWith(`${p.battery!.cells}S`)).toBe(true); expect(k.p.stock).not.toBe(false); if (p.dept !== 'cars' && p.dept !== 'boats') expect(k.p.ground).toBeFalsy(); } });
-  it('says what is missing from every box', () => { for (const p of products) if (p.dept !== 'gear') for (const v of [undefined, ...p.versions]) { const t = needsText(p, v); expect(t).toMatch(/^[A-Z].+\.$/); expect(t).not.toMatch(/\b(dC|uSB|aA|eSC|rTF)\b|undefined/); } });
+  it('says what is missing from every box', () => { for (const p of products) if (!loose(p)) for (const v of [undefined, ...p.versions]) { const t = needsText(p, v); expect(t).toMatch(/^[A-Z].+\.$/); expect(t).not.toMatch(/\b(dC|uSB|aA|eSC|rTF)\b|undefined/); } });
   it('follows the version you choose', () => {
     const at = (s: string, label: string) => { const p = get(s), v = p.versions.find(x => x.label === label)!; expect(v, label).toBeTruthy(); return [needs(p, v), billFor(p, v)] as const; };
     expect(at('geprc-elegant50-v2', 'DJI O4 Pro camera')[0]).not.toMatch(/camera/i); expect(at('geprc-elegant50-v2', 'No camera (WTFPV)')[0]).toMatch(/camera/i); expect(at('flywing-bell-412-470l', 'PairReady, 3 batteries')).toEqual(['Radio (no charger listed)', null]); expect(at('rochobby-mashigan-1-10', 'RTR kit, battery and charger')).toEqual(['4 AA batteries for the radio', null]); expect(at('fms-ranger-1220mm', 'Green, RTF')).toEqual(['', null]);

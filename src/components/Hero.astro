@@ -1,5 +1,5 @@
 ---
-import { DEPTS, cuts, deals, deptList, full, get, inDept, money, products, type Dept, type Product } from '../lib/catalog';
+import { DEPTS, cuts, deals, deptList, full, get, inDept, money, products, shop, type Dept, type MainDept, type Product } from '../lib/catalog';
 import Icon from './Icon.astro';
 /** The first screen has one job: show what is for sale, with prices, before anyone scrolls. */
 interface Act { p: Product; src: string; small?: string; w: number; h: number }
@@ -9,18 +9,18 @@ const cut = (slug: string): Act => ({ p: get(slug), src: `/cut/${slug}.webp`, sm
 const acts: Act[] = [scene('fms-red-tail-p-51d-v8-1450mm', 'p51', 1500, 667), cut('fms-toyota-land-cruiser-lc80-fcx10-pro'), scene('flywing-bell-206-v3-470-2-blade', 'bell206', 1200, 583), cut('enjomor-gs-v12-72cc'), scene('geprc-vapor-d5', 'vapor', 1200, 550)];
 /** The priced row underneath. Sold-out ones drop out by themselves. */
 const row = ['fms-power-wagon-fcx24s', 'fms-j-10-vigorous-dragon-64mm', 'betafpv-air65-ii', 'flywing-airwolf-450', 'fms-ranger-1220mm', 'enginediy-m60a3-battle-tank-1-16', 'avios-red-arrows-hawk-105mm', 'cison-small-block-v8-44cc', 'durafly-d-h-100-vampire-v3-70mm', 'tfl-explorer-1158', 'fms-land-rover-camel-trophy-fcx10', 'avios-pby-catalina-coast-guard-1900mm', 'geprc-moz7-v2', 'walksnail-goggles-l-moonlight-kit-gm3-gimbal'].map(s => products.find(p => p.slug === s)).filter((p): p is Product => !!p && p.stock !== false && p.show != null && !!cuts[p.slug]);
-const face: Record<Dept, string> = { planes: 'fms-f4u-corsair-1400mm', helicopters: 'flishrc-hh-60-jayhawk-fl500', drones: 'geprc-moz7-v2', cars: 'fms-ford-bronco-1-7', boats: 'volantexrc-vectors-speedboat-450mm', engines: 'retrol-hot-bulb-style-tractor-engine', gear: 'radiomaster-tx15-max-radio' };
+const face: Record<MainDept, string> = { planes: 'fms-f4u-corsair-1400mm', helicopters: 'flishrc-hh-60-jayhawk-fl500', drones: 'geprc-moz7-v2', cars: 'fms-ford-bronco-1-7', boats: 'volantexrc-vectors-speedboat-450mm', engines: 'retrol-hot-bulb-style-tractor-engine', gear: 'radiomaster-tx15-max-radio' };
 const low = (d: Dept) => Math.min(...inDept(d).filter(p => p.stock !== false && p.show != null).map(p => p.show!));
 const price = (p: Product) => `${p.from ? 'From ' : ''}${money(p.show!)}`;
 ---
 <section class="open" data-open>
   <img class="sky" src="/scene/sky.webp" srcset="/scene/sky-s.webp 1000w, /scene/sky.webp 2400w" sizes="100vw" alt="" width="2400" height="1600" fetchpriority="high" />
   <div class="wrap main">
-    <div class="say"><h1>RC planes, helicopters and trucks for sale</h1><p class="lede">{products.length} to choose from, picked by the channel with 350,000 followers.</p><p class="acts"><a class="btn" href="/shop/">Shop all {products.length}</a><a class="btn white" href="/deals/">See {deals.length} deals</a></p></div>
+    <div class="say"><h1>RC planes, helicopters and trucks for sale</h1><p class="lede">{shop.length} to choose from, picked by the channel with 350,000 followers.</p><p class="acts"><a class="btn" href="/shop/">Shop all {shop.length}</a><a class="btn white" href="/deals/">See {deals.length} deals</a></p></div>
     <div class="show">{acts.map((a, i) => <a class:list={['act', { on: !i }]} data-act href={`/p/${a.p.slug}/`} inert={i > 0}><img src={i ? undefined : a.src} data-full={i ? a.src : undefined} srcset={i ? undefined : `${a.small} ${Math.round(a.w / 2)}w, ${a.src} ${a.w}w`} sizes="(max-width: 860px) 92vw, 54vw" alt="" width={a.w} height={a.h} fetchpriority={i ? undefined : 'high'} /><span class="tag"><span><b>{full(a.p)}</b><span class="num">{price(a.p)}</span></span><Icon n="arrow" /></span></a>)}
       <button class="hold" type="button" data-hold aria-label="Pause the slideshow" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor"><path class="pa" d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z" /><path class="pl" d="M8 5l11 7-11 7z" /></svg></button></div>
   </div>
-  <nav class="wrap depts" aria-label="Departments"><ul><li class="all"><a href="/shop/"><span><b>All {products.length}</b></span></a></li>{deptList.map(d => <li><a href={`/${d}/`}>{cuts[face[d]] && <img src={`/cut/${face[d]}-s.webp`} alt="" width={cuts[face[d]]![0]} height={cuts[face[d]]![1]} decoding="async" />}<span><b>{d === 'cars' ? 'Cars' : DEPTS[d].title}</b><small class="num">from {money(low(d))}</small></span></a></li>)}</ul></nav>
+  <nav class="wrap depts" aria-label="Departments"><ul><li class="all"><a href="/shop/"><span><b>All {shop.length}</b></span></a></li>{deptList.map(d => <li><a href={`/${d}/`}>{cuts[face[d]] && <img src={`/cut/${face[d]}-s.webp`} alt="" width={cuts[face[d]]![0]} height={cuts[face[d]]![1]} decoding="async" />}<span><b>{d === 'cars' ? 'Cars' : DEPTS[d].title}</b><small class="num">from {money(low(d))}</small></span></a></li>)}</ul></nav>
   <div class="wrap rail"><ul data-rail aria-label="For sale now" tabindex="0">{row.map((p, i) => <li><a href={`/p/${p.slug}/`}><span class="pic"><img src={`/cut/${p.slug}-s.webp`} alt="" width={cuts[p.slug]![0]} height={cuts[p.slug]![1]} loading={i > 6 ? 'lazy' : undefined} decoding="async" />{p.was && 1 - p.show! / p.was > .045 && <span class="off">{Math.round((1 - p.show! / p.was) * 100)}% off</span>}</span><b><span class="sr">{p.brand} </span>{p.name}</b><span class="num pr">{price(p)}{p.was && <s><span class="sr">Was </span>{money(p.was)}</s>}</span></a></li>)}</ul><button class="next" type="button" data-next aria-label="Show more products"><Icon n="arrow" /></button></div>
 </section>
 <script>

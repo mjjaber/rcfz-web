@@ -1,7 +1,7 @@
 ---
-import { DEPTS, deptList, inDept, get, photo, type Dept } from '../lib/catalog';
+import { DEPTS, deptList, inDept, get, photo, type MainDept } from '../lib/catalog';
 import Icon from './Icon.astro';
-const art: Record<Dept, { src: string; cut?: boolean; pos?: string; bg?: string }> = {
+const art: Record<MainDept, { src: string; cut?: boolean; pos?: string; bg?: string }> = {
   planes: { src: photo(get('fms-pa-18-super-cub-1700mm'), get('fms-pa-18-super-cub-1700mm').action), pos: '58% 40%' }, helicopters: { src: photo(get('flywing-bell-206-v3-470-2-blade'), get('flywing-bell-206-v3-470-2-blade').action), pos: '55% 50%' },
   drones: { src: '/scene/moz7.webp', cut: true, bg: '#ffc233' }, cars: { src: photo(get('rochobby-mashigan-1-10'), get('rochobby-mashigan-1-10').action), pos: '50% 60%' }, boats: { src: photo(get('tfl-explorer-1158'), get('tfl-explorer-1158').action), pos: '60% 50%' }, engines: { src: '/cut/enjomor-gs-v12-72cc.webp', cut: true, bg: '#86d39a' }, gear: { src: '/scene/tx16.webp', cut: true, bg: '#8ccdf8' },
 };

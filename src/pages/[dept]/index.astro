@@ -1,9 +1,9 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Shelf from '../../components/Shelf.astro';
-import { DEPTS, deptList, inDept, type Dept } from '../../lib/catalog';
-export const getStaticPaths = () => deptList.map(dept => ({ params: { dept } }));
+import { DEPTS, allDepts, inDept, type Dept } from '../../lib/catalog';
+export const getStaticPaths = () => allDepts.map(dept => ({ params: { dept } }));
 const dept = Astro.params.dept as Dept, d = DEPTS[dept], items = inDept(dept);
-const show: Partial<Record<Dept, string[]>> = { helicopters: ['jczk-schweizer-300c-pro', 'flywing-airwolf-470l', 'flywing-mh-60t-jayhawk-470l'], drones: ['geprc-vapor-d5', 'geprc-cinelog30-v3', 'geprc-darkstar22'], cars: ['fms-ford-bronco-fcx18-ii', 'enginediy-m60a3-battle-tank-1-16', 'zd-racing-rx-12-rally-car-1-12'], engines: ['enjomor-gs-v12-72cc', 'retrol-b04-air-cooled-hit-and-miss-engine', 'rocking-whale-rw-v4-four-cylinder-steam-engine'], gear: ['radiomaster-tx15-max-radio', 'walksnail-goggles-l-gm3-gimbal', 'turnigy-apex-4s-lipo-packs'] };
+const show: Partial<Record<Dept, string[]>> = { helicopters: ['jczk-schweizer-300c-pro', 'flywing-airwolf-470l', 'flywing-mh-60t-jayhawk-470l'], drones: ['geprc-vapor-d5', 'geprc-cinelog30-v3', 'geprc-darkstar22'], cars: ['fms-ford-bronco-fcx18-ii', 'enginediy-m60a3-battle-tank-1-16', 'zd-racing-rx-12-rally-car-1-12'], engines: ['enjomor-gs-v12-72cc', 'retrol-b04-air-cooled-hit-and-miss-engine', 'rocking-whale-rw-v4-four-cylinder-steam-engine'], gear: ['radiomaster-tx15-max-radio', 'walksnail-goggles-l-gm3-gimbal', 'turnigy-apex-4s-lipo-packs'], parts: ['flywing-fv330-canopy-for-fw450l-v3-orange', 'flywing-fs32-swashplate-for-scale-helicopters', 'flywing-ace-helicopter-flight-controller'] };
 ---
 <Base title={`RC ${d.title.toLowerCase()}`} description={`${items.length} RC ${d.title.toLowerCase()} with store photos and prices. ${d.intro}`}><Shelf items={items} title={d.title} intro={d.intro} dept={dept} show={show[dept]} /></Base>

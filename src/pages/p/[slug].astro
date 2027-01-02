@@ -6,17 +6,17 @@ import Code from '../../components/Code.astro';
 import Icon from '../../components/Icon.astro';
 import Keep from '../../components/Keep.astro';
 import Size from '../../components/Size.astro';
-import { products, DEPTS, LEVELS, READY, TONE, brandPages, brandSlug, checked, cuts, full, money, near, needsText, photo, sizeText, solid, startOf, tile, type Product } from '../../lib/catalog';
+import { products, loose, sparesFor, DEPTS, LEVELS, READY, TONE, brandPages, brandSlug, checked, cuts, full, money, near, needsText, photo, sizeText, solid, startOf, tile, type Product } from '../../lib/catalog';
 import { billFor, plugOf, wholeOf, type Part } from '../../lib/kit';
 import { searchName } from '../../lib/words';
 import { site } from '../../data/site';
 export const getStaticPaths = () => products.map(p => ({ params: { slug: p.slug }, props: { p } }));
-const { p } = Astro.props as { p: Product }, d = DEPTS[p.dept], title = full(p), like = near(p, 4);
+const { p } = Astro.props as { p: Product }, d = DEPTS[p.dept], title = full(p), like = near(p, 4), spares = sparesFor(p);
 const pics = [...p.photos.map((x, i) => ({ n: String(i + 1), w: x[0], h: x[1], flat: x[2] })), ...[...new Set(p.versions.map(v => v.photo).filter((x): x is string => typeof x === 'string'))].map(n => ({ n, w: 1000, h: 1000, flat: true }))];
-const start = startOf(p), now = p.versions[start], price = now?.show ?? p.show, was = now ? now.was : p.was, act = p.action ? p.photos[p.action - 1] : null, wide = act && act[0] >= 790 && (p.wow ?? 0) >= 3, shots = p.versions.some(v => v.photo != null), first = now?.photo == null ? '' : photo(p, now.photo), more = searchName(p.dept, p.type, p.typeName).replace(/^RC (?!3D|FPV)/, '').replace(/^(?!V8|RC\b|FPV|3D)[A-Z]/, c => c.toLowerCase());
-const facts = [[p.dept === 'engines' ? 'Displacement' : 'Size', sizeText(p)], ['Skill', p.dept === 'gear' ? '' : LEVELS[p.level]], ['In the box', p.ready ? READY[p.ready].short : '']].filter(f => f[0] && f[1]);
+const start = startOf(p), now = p.versions[start], price = now?.show ?? p.show, was = now ? now.was : p.was, act = p.action ? p.photos[p.action - 1] : null, wide = act && act[0] >= 790 && (p.wow ?? 0) >= 3, shots = p.versions.some(v => v.photo != null), first = now?.photo == null ? '' : photo(p, now.photo), more = searchName(p.dept, p.type, p.typeName).replace(/^RC (?!3D|FPV)/, '').replace(/^(?!Flywing|V8|RC\b|FPV|3D)[A-Z]/, c => c.toLowerCase());
+const facts = [[p.dept === 'engines' ? 'Displacement' : 'Size', sizeText(p)], ['Skill', loose(p) ? '' : LEVELS[p.level]], ['In the box', p.ready ? READY[p.ready].short : '']].filter(f => f[0] && f[1]);
 const off = (a?: number, b?: number | null) => (p.mode !== 'store' && a && b && 1 - b / a > .045 ? `${Math.round((1 - b / a) * 100)}% off` : ''), save = off(was, price);
-const cut = cuts[p.slug], sky = p.dept === 'planes' || p.dept === 'helicopters', soldSwap = p.stock === false ? near(p, 1)[0] : undefined;
+const cut = cuts[p.slug], sky = p.dept === 'planes' || p.dept === 'helicopters', soldSwap = p.stock === false && p.dept !== 'parts' ? near(p, 1)[0] : undefined;
 // The whole bill: this model, a battery that fits and a charger that can fill it. Some versions already include them.
 const mine = billFor(p, now), bills = [mine, ...p.versions.map(v => billFor(p, v))].filter(b => !!b), parts: Part[] = (['radio', 'cells', 'receiver', 'battery', 'charger'] as const).flatMap(r => bills.flatMap(b => b.kit).find(k => k.role === r) ?? []), bill = bills.length ? { kit: parts } : null;
 // Sometimes the store sells a version with everything in the box for less than the parts.
@@ -38,12 +38,13 @@ const schema = { '@context': 'https://schema.org', '@type': 'Product', name: tit
           {p.pick && p.pick.note && <blockquote>“{p.pick.note.replace(/!$/, '.')}”<cite>RC Flight Zone</cite></blockquote>}
           <p class="blurb">{p.blurb}</p>
           <dl class="facts">{facts.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
-          {(p.dept !== 'gear' || p.add) && <p class="adds"><span data-means>{needsText(p, now)}</span>{bill && <> <a href="#kit" data-tokit hidden={!mine}>See the full cost</a></>}</p>}
+          {(!loose(p) || p.add) && <p class="adds"><span data-means>{needsText(p, now)}</span>{bill && <> <a href="#kit" data-tokit hidden={!mine}>See the full cost</a></>}</p>}
           {p.versions.length > 1 && <fieldset><legend>Version{shots && <img class="mini" src={first || undefined} alt="" width="64" height="64" data-mini hidden={!first} />}</legend><div class="vers">{p.versions.map((v, i) => <label class:list={{ out: !v.stock }}><input type="radio" name="v" value={i} checked={i === start} data-price={money(v.show)} data-was={v.was && p.mode !== 'store' ? money(v.was) : ''} data-off={off(v.was, v.show)} data-buy={v.buy} data-add={`${p.slug}~${i}`} data-photo={v.photo ?? ''} data-stock={v.stock ? '1' : ''} data-needs={needsText(p, v)} data-sum={bill ? JSON.stringify([billFor(p, v)?.kit.map(k => k.role) ?? [], billFor(p, v)?.total ? v.show : 0, billFor(p, v)?.note ?? '']) : undefined} /><span>{v.label}{!v.stock && <small>Sold out</small>}</span></label>)}</div></fieldset>}
           <div class="pay"><p class="price num" aria-live="polite">{p.show == null ? <b class="ask">See today's price at {p.seller.name}</b> : <><b data-price>{money(price!)}</b><s data-was hidden={!was}><span class="sr">Was </span><span data-was-t>{was ? money(was) : ''}</span></s><span class="save" data-save hidden={!save}>{save}</span></>}</p>
             <Buy p={p} />
             {p.seller.code && p.mode === 'affiliate' && <p class="cc">{p.seller.code.off} at checkout with <Code text={p.seller.code.text} label={`${p.seller.code.off} at ${p.seller.name}`} /></p>}
             {soldSwap && <p class="swap">Sold out when we looked. In stock and close to it: <a href={`/p/${soldSwap.slug}/`}>{full(soldSwap)}</a>{soldSwap.show != null && `, ${soldSwap.from ? 'from ' : ''}${money(soldSwap.show)}`}.</p>}
+            {spares && <p class="swap"><a href={spares.href}>{spares.n} spare parts</a> listed for {spares.name}.</p>}
             <div class="two"><Keep slug={p.slug} name={title} text /></div>
             <p class="fine">{p.mode === 'store' ? <>Sold by {site.name}. <a href="/shipping-returns/">Shipping and returns</a></> : <>{p.earns && 'We may earn a commission, and your price stays the same. '}{p.show != null ? `Price checked ${checked}.` : 'We could not read a live price for this one.'}</>}</p></div>
         </div>

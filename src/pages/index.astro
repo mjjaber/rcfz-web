@@ -11,14 +11,14 @@ import Reel from '../components/Reel.astro';
 import Tile from '../components/Tile.astro';
 import Code from '../components/Code.astro';
 import Icon from '../components/Icon.astro';
-import { products, deals, cuts, families } from '../lib/catalog';
+import { products, shop, deals, cuts, families } from '../lib/catalog';
 import { sellers } from '../data/sellers';
 import { merch } from '../data/merch';
 import { site } from '../data/site';
 const top = [...new Map(deals.filter(p => p.dept !== 'gear').map(p => [p.slug, p])).values()].slice(0, 8);
 const stores = Object.entries(sellers).filter(([id]) => id !== 'flywingusa').map(([id, s]) => ({ id, ...s, n: products.filter(p => p.sellerId === id || (id === 'flywing' && p.sellerId === 'flywingusa')).length, peek: products.filter(p => cuts[p.slug] && p.stock !== false && (p.sellerId === id || (id === 'flywing' && p.sellerId === 'flywingusa'))).sort((a, b) => +!!b.pick - +!!a.pick || (b.wow ?? 0) - (a.wow ?? 0) || (b.show ?? 0) - (a.show ?? 0)).filter((p, i, a) => a.findIndex(q => q.type === p.type) === i || a.length < 6).slice(0, 3) })).sort((a, b) => b.n - a.n);
 ---
-<Base over title={`${site.name}: RC planes, helicopters, drones and trucks`} description={`${products.length} RC planes, jets, helicopters, FPV drones, crawlers, boats and working mini engines, with the stores' photos, prices and the channel's own picks.`} schema={{ '@context': 'https://schema.org', '@type': 'Organization', name: site.name, url: site.url, logo: `${site.url}/icon-512.png`, email: site.email }}>
+<Base over title={`${site.name}: RC planes, helicopters, drones and trucks`} description={`${shop.length} RC planes, jets, helicopters, FPV drones, crawlers, boats and working mini engines, with the stores' photos, prices and the channel's own picks.`} schema={{ '@context': 'https://schema.org', '@type': 'Organization', name: site.name, url: site.url, logo: `${site.url}/icon-512.png`, email: site.email }}>
   <Hero />
   {top.length > 3 && <section class="sect wrap"><div class="top-line"><h2>Marked down</h2><a class="more" href="/deals/">All {deals.length} deals<Icon n="arrow" size={19} /></a></div><ul class="grid four">{top.map(p => <li><Tile p={p} /></li>)}</ul></section>}
   <Budget /><Doors /><Picks /><Swarm /><Finder />

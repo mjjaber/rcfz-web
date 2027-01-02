@@ -1,10 +1,10 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Shelf from '../../components/Shelf.astro';
-import { DEPTS, cutsOf, deptList, inDept, type Dept } from '../../lib/catalog';
+import { DEPTS, cutsOf, allDepts, inDept, type Dept } from '../../lib/catalog';
 import { searchName, typeIntro } from '../../lib/words';
-export const getStaticPaths = () => deptList.flatMap(dept => [...Object.keys(DEPTS[dept].types).filter(t => inDept(dept).some(p => p.type === t)), ...cutsOf(dept).map(c => c.id)].map(type => ({ params: { dept, type } })));
-const dept = Astro.params.dept as Dept, type = Astro.params.type!, slice = cutsOf(dept).find(c => c.id === type), name = slice?.title ?? DEPTS[dept].types[type], items = slice?.items ?? inDept(dept).filter(p => p.type === type), intro = slice?.intro ?? typeIntro[type];
+export const getStaticPaths = () => allDepts.flatMap(dept => [...Object.keys(DEPTS[dept].types).filter(t => inDept(dept).some(p => p.type === t)), ...cutsOf(dept).map(c => c.id)].map(type => ({ params: { dept, type } })));
+const dept = Astro.params.dept as Dept, type = Astro.params.type!, slice = cutsOf(dept).find(c => c.id === type), name = slice?.title ?? DEPTS[dept].types[type] + (dept === 'parts' && type !== 'control' ? ' parts' : ''), items = slice?.items ?? inDept(dept).filter(p => p.type === type), intro = slice?.intro ?? typeIntro[type];
 const say = slice ? (dept === 'engines' ? name.replace(/^Engines/, 'Mini engines') : `RC ${name[0].toLowerCase()}${name.slice(1)}`) : searchName(dept, type, name), n = items.length;
 ---
 <Base title={say} description={`${say}: ${n === 1 ? 'one model' : `${n} models`} with store photos and today's prices side by side. ${intro ?? ''}`.trim()}><Shelf items={items} title={name} intro={intro} dept={dept} current={type} /></Base>

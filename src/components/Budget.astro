@@ -1,9 +1,9 @@
 ---
-import { cuts, products, type Product } from '../lib/catalog';
+import { cuts, loose, products, type Product } from '../lib/catalog';
 import Icon from './Icon.astro';
 /** Big price doors: what can I get for the money I have? Each one shows four different kinds of machine that really fit under it. */
 const taken = new Set<string>(), steps = [[50, 'var(--amber)'], [100, '#6cc0fa'], [200, 'var(--orange)'], [500, '#86d39a']] as const;
-const fits = (p: Product, max: number) => p.show != null && p.stock !== false && p.show <= max && p.dept !== 'gear';
+const fits = (p: Product, max: number) => p.show != null && p.stock !== false && p.show <= max && !loose(p);
 const doors = steps.map(([max, bg]) => {
   const all = products.filter(p => fits(p, max)), one: Product[] = [];
   const can = all.filter(p => cuts[p.slug] && !taken.has(p.slug)).sort((a, b) => b.show! - a.show!);

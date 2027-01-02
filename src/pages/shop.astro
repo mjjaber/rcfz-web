@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
 import Shelf from '../components/Shelf.astro';
-import { products } from '../lib/catalog';
+import { products, shop } from '../lib/catalog';
 ---
-<Base title="Everything" description={`All ${products.length} RC planes, helicopters, drones, cars, boats, engines and gear, with store photos and prices.`}><Shelf items={products} title="Everything" intro="Every department on one page." /></Base>
+<Base title="Everything" description={`All ${shop.length} RC planes, helicopters, drones, cars, boats, engines and gear, with store photos and prices.`}><Shelf items={shop} title="Everything" intro="Every department on one page." /></Base>
