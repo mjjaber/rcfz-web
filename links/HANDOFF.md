@@ -82,10 +82,10 @@ Pull, `npm run links -- apply fms`, `npm test`, build, push, update the preview.
   - Generated links: all 124 made, saved in the portal and put in `links/geprc.csv`. All end in `?ref=kqxqxwmj`, with no `utm_` tags. Failed products: none.
   - The portal counts 126 saved links: our 124 and 2 older copies. Its full list page shows only 78 of them. The other 48 were checked by generating each link again in the portal. All 48 were the same.
   - Commission: the portal shows 5% beside the referral link.
-  - Coupon: the portal lists `rcflightzone`, 5% off. On 2027-01-02 the owner chose to show it on the site. To do that, add `code` for `geprc` in `src/data/sellers.ts`. It was not tried at checkout.
+  - Coupon: the portal lists `rcflightzone`, 5% off. The site shows it since commit `61d6d31`. It was not tried at checkout.
 - BetaFPV (betafpv.com), read in the portal on 2027-01-02:
   - Portal: `https://af.secomapp.com/betafpv` (UpPromote). Use this address. The owner was signed in there and signed out at `https://af.uppromote.com/betafpv`. The login has an "I am human" check.
   - Steps: Dashboard, "Get product link", paste the product link, "Generate", then "Copy & save". The saved list shows 5 links per page.
   - Generated links: all 54 made and saved in the portal. Failed products: none. The portal lists 55: our 54 and 1 older link.
   - Referral code: the `sca_ref` in the portal links is the one the site already uses. The portal also adds `utm_source=socialmedia&utm_medium=socialmedia&utm_campaign=affiliate-michael-jaber`. All 54 links in `links/betafpv.csv` end that way.
-  - On 2027-01-02 the owner chose to use the full portal links, with the `utm_` tags. The site still has to be switched: change `link` for `betafpv` in `src/data/sellers.ts` to the full ending.
+  - On 2027-01-02 the owner chose to use the full portal links, with the `utm_` tags. The site uses them since commit `61d6d31`.
