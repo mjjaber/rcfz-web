@@ -82,7 +82,7 @@ Pull, `npm run links -- apply fms`, `npm test`, build, push, update the preview.
   - Generated links: all 124 made, saved in the portal and put in `links/geprc.csv`. All end in `?ref=kqxqxwmj`, with no `utm_` tags. Failed products: none.
   - The portal counts 126 saved links: our 124 and 2 older copies. Its full list page shows only 78 of them. The other 48 were checked by generating each link again in the portal. All 48 were the same.
   - Commission: the portal shows 5% beside the referral link.
-  - Coupon: the portal lists `rcflightzone`, 5% off. The site does not show it yet. It was not tried at checkout.
+  - Coupon: the portal lists `rcflightzone`, 5% off. On 2027-01-02 the owner chose to show it on the site. To do that, add `code` for `geprc` in `src/data/sellers.ts`. It was not tried at checkout.
 - BetaFPV (betafpv.com), read in the portal on 2027-01-02:
   - Portal: `https://af.secomapp.com/betafpv` (UpPromote). Use this address. The owner was signed in there and signed out at `https://af.uppromote.com/betafpv`. The login has an "I am human" check.
   - Steps: Dashboard, "Get product link", paste the product link, "Generate", then "Copy & save". The saved list shows 5 links per page.
