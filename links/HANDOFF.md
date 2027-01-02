@@ -87,4 +87,5 @@ Pull, `npm run links -- apply fms`, `npm test`, build, push, update the preview.
   - Portal: `https://af.secomapp.com/betafpv` (UpPromote). Use this address. The owner was signed in there and signed out at `https://af.uppromote.com/betafpv`. The login has an "I am human" check.
   - Steps: Dashboard, "Get product link", paste the product link, "Generate", then "Copy & save". The saved list shows 5 links per page.
   - Generated links: all 54 made and saved in the portal. Failed products: none. The portal lists 55: our 54 and 1 older link.
-  - Referral code: the `sca_ref` in the portal links is the one the site already uses. The portal also adds `utm_` tags, and one of them holds personal details. `links/betafpv.csv` stays empty until the owner decides whether the full links may go in this public repo.
+  - Referral code: the `sca_ref` in the portal links is the one the site already uses. The portal also adds `utm_source=socialmedia&utm_medium=socialmedia&utm_campaign=affiliate-michael-jaber`. All 54 links in `links/betafpv.csv` end that way.
+  - On 2027-01-02 the owner chose to use the full portal links, with the `utm_` tags. The site still has to be switched: change `link` for `betafpv` in `src/data/sellers.ts` to the full ending.
