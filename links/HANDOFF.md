@@ -49,12 +49,14 @@ Pull, `npm run links -- apply fms`, `npm test`, build, push, update the preview.
   - Commission: 5% standard. 9% on the store's "1:12 Scale Rc Car" collection. 10% on the ROCHOBBY 1:7 Ridge Racer U4 and the EAZYRC 1:18 Chevrolet Colorado Brushless. 0% on gift cards and Worry-Free Purchase.
   - How long a click counts: the portal shows no cookie length. Its general GoAffPro terms (dated March 2019) say the product must go in the cart within 24 hours of the click, and the order must be placed within 89 days. FMS may use a different setting, so ask them to confirm.
   - Coupons: the portal lists `$10RCFZ` ($10 off) and `RCFLIGHTZONE` (10% off). Neither was tried at checkout. The site used to say `$10RCFZ` was 10% off. That is corrected to $10.
+  - Still to make: the 17 gear rows (simulator controller and batteries). The portal was signed out on 2027-01-02, so the owner has to sign in first.
   - Failed products: none. The portal made a link for every address. Nobody opened the 70 store pages to confirm each product is still for sale.
 - Flywing (flywingrc.com), read in the portal on 2027-01-01:
   - Portal: `https://flywing.goaffpro.com` (GoAffPro, the same system as FMS). The account opens normally and makes links, so it looks active. The portal shows no status label.
   - Referral code: `RCFLIGHTZONE`. It is the code the site already uses.
-  - Generated links: 3 made and saved (Airwolf, Bell 412, BO-105). All end in `?ref=RCFLIGHTZONE`, with no `utm_` tags, unlike FMS.
-  - Check result: "Every link is exactly what the site already uses." Nothing to change for the 27 flywingrc.com products.
+  - Generated links, finished on 2027-01-02: all 278 made, saved in the portal and put in `links/flywing.csv`. All end in `?ref=RCFLIGHTZONE`, with no `utm_` tags, unlike FMS. Failed products: none.
+  - Check result: "Every link is exactly what the site already uses." Nothing to change on the site.
+  - Portal count: the portal lists 279 saved links. 278 are ours. The other is an older flywingusa.com EC-135 link that was already there. The History on the Marketing Tools page shows only the latest 9. The arrow next to "History" opens the full list: `https://flywing.goaffpro.com/shop/RCFLIGHTZONE`.
   - Commission: 3% on every product. The portal lists no exceptions.
   - How long a click counts: the portal shows no cookie length. Its general GoAffPro terms are the same March 2019 text as for FMS: in the cart within 24 hours, ordered within 89 days.
   - Coupon: the portal lists `MICHAELJ` but does not say how much it takes off. The site says 10% off. That was not tried at checkout.
