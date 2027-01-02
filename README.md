@@ -14,9 +14,9 @@ Your codes are already in, copied from the old site. They live in [`src/data/sel
 | Flywing, Flywing USA | `ref=RCFLIGHTZONE` | `MICHAELJ` |
 | HobbyKing | `ref=nmi0zja` | |
 | CaddxFPV | `ref=RCFLIGHTZONE` | |
-| GEPRC | `ref=kqxqxwmj` | |
+| GEPRC | `ref=kqxqxwmj` | `rcflightzone` |
 | EngineDIY | `ref=gjvbzwwy` | |
-| BetaFPV | `sca_ref=11142823.PP6aML6XrN` | |
+| BetaFPV | `sca_ref=11142823.PP6aML6XrN` plus the portal's `utm_` tags | |
 | RadioMaster | none yet | |
 
 A portal can also give a separate link for each product. Those go in `links/<store>.csv`, and `npm run links` checks them and puts them on the site. See `links/HANDOFF.md`.
